@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Word check self-test</title>
+<style>body{font:14px/1.5 ui-monospace,Menlo,monospace;margin:16px;background:#f6f3eb;color:#211f1b}pre{white-space:pre-wrap}</style></head>
+<body>
+<pre id="o">Starting…</pre>
+<script src="asr.js"></script>
+<script>
+(async () => {
+  const o = document.getElementById('o'), log = s => { o.textContent += '\n' + s; };
+  const q = new URLSearchParams(location.search);
+  const C = {
+    tiny: { model: 'onnx-community/whisper-tiny.en', dtype: { encoder_model: 'q8', decoder_model_merged: 'q8' } },
+    tinyfp: { model: 'onnx-community/whisper-tiny.en', dtype: { encoder_model: 'fp32', decoder_model_merged: 'q8' } },
+    base: { model: 'onnx-community/whisper-base.en', dtype: { encoder_model: 'q8', decoder_model_merged: 'q8' } }
+  };
+  const which = q.get('m') || 'tiny';
+  const B2 = 'The hippopotamus opened its enormous mouth and yawned in the muddy river.';
+  const B12 = 'We made a delicious salad with avocado, cucumber and tomatoes.';
+  const B11 = 'The scientist did an experiment to see which ball would bounce the highest.';
+  const S31 = 'A brown cow lived on a farm near town. Every morning, she shouted, “Moo!” The sound was so loud that the owl woke up. “Please be quiet now,” said the owl with a frown.';
+  const B15 = 'On Wednesday, we will have a celebration for my grandmother’s birthday.';
+  const tests = [
+    ['Michael reads b-2', 'p/b-2.mp3', B2],
+    ['child voice reads b-2', 'test/child-b2.mp3', B2],
+    ['child, mistakes in b-12', 'test/child-b12-mistakes.mp3', B12],
+    ['child, only half of b-11', 'test/child-b11-half.mp3', B11],
+    ['child, stumbles in b-15', 'test/child-b15-stumble.mp3', B15],
+    ['child reads story 3-1', 'test/child-3-1.mp3', S31],
+    ['GIBBERISH adult vs b-2', 'test/gib-adult.mp3', B2],
+    ['GIBBERISH child vs b-12', 'test/gib-child.mp3', B12]
+  ];
+  log('model: ' + which + ' ' + JSON.stringify(C[which]));
+  const t0 = performance.now();
+  EchoASR.onchange((s, p) => { document.title = s + ' ' + Math.round(p * 100) + '%'; });
+  EchoASR.init(C[which]);
+  const ok = await EchoASR.ready();
+  log('ready: ' + ok + ' in ' + Math.round(performance.now() - t0) + ' ms' + (EchoASR.err ? ' error: ' + EchoASR.err : ''));
+  if (!ok) { window.DONE = true; return; }
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const rows = [];
+  for (const [name, url, target] of tests) {
+    try {
+      const ab = await ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());
+      const f = EchoASR.resample(ab.getChannelData(0), ab.sampleRate);
+      const r = await EchoASR.run(f);
+      const c = EchoASR.check(target, r ? r.text : '');
+      rows.push({ name, acc: Math.round(c.acc * 100), ms: r && Math.round(r.ms), text: r && r.text });
+      log(`${name}: ${c.got}/${c.n} words (${Math.round(c.acc * 100)}%), ${r ? Math.round(r.ms) : '-'} ms, audio ${ab.duration.toFixed(1)} s\n   heard: "${r ? r.text.trim() : '(failed)'}"`);
+    } catch (e) { log(name + ': ERROR ' + e); }
+  }
+  window.RESULTS = rows; window.DONE = true; log('done');
+})();
+</script>
+</body>
+</html>
