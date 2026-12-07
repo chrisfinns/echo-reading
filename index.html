@@ -598,7 +598,7 @@ function grade(a,it,wd){
  else{const w=a.wpm;if(w<60){pP=Math.min(30,60-w);pace='slow'}else if(w>165){pP=Math.min(30,(w-165)*.6);pace='fast'}}
  if(!wd)return{sc:Math.max(10,Math.round(100-pS-pM-pP)),pS,pM,pP,pace,wd:null};
  const flu=40-(pS/20)*10-(Math.min(pM,45)/45)*15-(pP/30)*15,wp=60*Math.max(0,Math.min(1,(wd.acc-.25)/.65));
- return{sc:Math.max(5,Math.round(wp+flu)),pS,pM,pP,pace,wd,off:wd.acc<.4};
+ return{sc:Math.max(5,Math.round(wp+flu)),pS,pM,pP,pace,wd,off:wd.acc<.3};
 }
 function score(){
  const it=D.find(d=>d.id===take.id),g=grade(take.a,it,take.words);take.g=g;
@@ -637,7 +637,7 @@ function checks(g,a,W){
  return wt+it(g.pS===0,st)+it(g.pM===0,sm)+it(g.pace==='ok',pc);
 }
 /* words the checker did not hear: marked in the passage and listed to tap and hear */
-function missedWords(){const wd=take&&take.g&&take.g.wd;if(!wd||wd.acc<.4)return[];const out=[];let k=0;cur.s.forEach((s,si)=>s.ws.forEach((w,wi)=>{if(!wd.hit[k]&&w.t.replace(/[^A-Za-z]/g,'').length>=4)out.push({si,wi,t:w.t});k++}));return out}
+function missedWords(){const wd=take&&take.g&&take.g.wd;if(!wd||wd.acc<.3)return[];const out=[];let k=0;cur.s.forEach((s,si)=>s.ws.forEach((w,wi)=>{if(!wd.hit[k]&&w.t.replace(/[^A-Za-z]/g,'').length>=4)out.push({si,wi,t:w.t});k++}));return out}
 function markMissed(){document.querySelectorAll('.w.miss').forEach(e=>e.classList.remove('miss'));missedWords().forEach(m=>{const e=$(`.w[data-s="${m.si}"][data-w="${m.wi}"]`);if(e)e.classList.add('miss')})}
 function missHTML(){
  const g=take.g;if(!g||!g.wd)return take.late?'<p class="note">The word check was not ready in time, so this try was scored on timing only.</p>':'';
