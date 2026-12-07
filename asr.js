@@ -11,6 +11,12 @@
   A.onchange = function (f) { fns.push(f); };
   A.init = function (c) {
     if (w) return;
+    if (window.__asrStub) {            /* test hook: a fake checker that answers with the given text */
+      w = { stub: true }; A.state = 'loading'; A.pct = 0.4; emit();
+      setTimeout(function () { A.state = 'ready'; A.pct = 1; emit(); settle(true); }, 300);
+      A.run = function () { return new Promise(function (res) { setTimeout(function () { res({ text: window.__asrStub(), ms: 5 }); }, window.__asrDelay || 400); }); };
+      return;
+    }
     if (c) cfg = c;
     if (!A.supported()) { A.state = 'unsupported'; emit(); settle(false); return; }
     try { w = new Worker('asr-worker.js', { type: 'module' }); }

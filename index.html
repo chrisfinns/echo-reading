@@ -76,6 +76,12 @@ h1{font:600 clamp(22px,3vw,28px)/1.2 var(--ui);letter-spacing:-.015em;margin:0 0
 .w.f{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.22em;text-decoration-color:color-mix(in srgb,var(--ink) 45%,transparent)}
 .w.k{color:var(--you)}
 .w.g{font-weight:700}
+.w.miss{text-decoration:underline wavy;text-decoration-color:var(--bolt);text-decoration-thickness:2px;text-underline-offset:.24em}
+.chk{font-size:13px;color:var(--mute);margin:8px 0 0}
+.miss-list{font-size:15px;color:var(--mute);margin:-4px 0 14px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.miss-list button{font:600 16px var(--read);color:var(--bolt);text-decoration:underline wavy;text-decoration-thickness:1.5px;text-underline-offset:4px;min-height:36px}
+.ring{width:22px;height:22px;border-radius:50%;border:3px solid var(--soft);border-top-color:var(--you);flex:none;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .bigw{display:flex;flex-wrap:wrap;gap:4px 22px;font-family:var(--read);font-size:clamp(18px,2.2vw,22px);color:var(--mute);margin:14px 0 0}
 .bigw b{color:var(--you);font-weight:700}
 .bigw i{font-style:normal;color:color-mix(in srgb,var(--mute) 45%,transparent);margin:0 .15em}
@@ -141,6 +147,7 @@ body.noko .gloss{display:none}
 .matchend.bolt svg{color:var(--bolt)}
 .later{opacity:0;transform:translateY(4px);transition:opacity .35s,transform .35s}
 .later.show{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.ring{animation:none}}
 @media(prefers-reduced-motion:reduce){.dot,.spk{animation:none}.tr i,.later{transition:none}}
 /* sheet */
 .sheet{position:fixed;inset:0;z-index:40;background:rgba(20,18,12,.35);display:flex;justify-content:flex-end}
@@ -218,8 +225,9 @@ body.noko .gloss{display:none}
   <label for="ssel">Reading speed</label><select id="ssel"><option value="0">Normal</option><option value="1">Slow</option></select>
   <label for="kosel">Korean help</label><select id="kosel"><option value="1">Show Korean hints</option><option value="0">English only</option></select>
   <div class="row"><button class="out" id="pswitch">Change reader</button><button class="out" id="pcopy">Copy progress</button><button class="out" id="preset">Reset progress</button></div>
-  <p>Bolt is a computer player. Bolt loses the very first round by a little and wins the second by a little; after that Bolt plays close to the reader’s recent scores, slightly below them on average, and never wins three rounds in a row. Scores come from what the page can measure: a quick start, few long stops and a steady pace. It does not check pronunciation; the reader listens back and decides whether to practise again.</p>
-  <p>Progress stays on this device. Recordings are never uploaded or saved: each one is kept in memory only until the next try, a new passage, or closing the page.</p>
+  <p id="asrst"></p>
+  <p>Bolt is a computer player. Bolt loses the very first round by a little and wins the second by a little; after that Bolt plays close to the reader’s recent scores, slightly below them on average, and never wins three rounds in a row. Scores come mostly from the word check: a small speech model (about 40 MB, downloaded the first time and then kept by the browser) listens to the recording on this device and counts how many words of the passage it heard. The rest comes from a quick start, few long stops and a steady pace. Reading something other than the passage never beats Bolt. The checker can miss a word now and then, especially names, so treat “Check these words” as a hint, not a verdict.</p>
+  <p>Progress stays on this device. Recordings are never uploaded or saved: the word check runs on this device, and each recording is kept in memory only until the next try, a new passage, or closing the page.</p>
  </div>
 </div></div>
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mh">
@@ -227,6 +235,7 @@ body.noko .gloss{display:none}
  <form id="mform"><input id="mname" maxlength="20" autocomplete="off" placeholder="Your name"><button class="go" type="submit">Next</button></form>
  <div class="who" id="whos"></div>
 </div></div>
+<script src="asr.js"></script>
 <script>
 {
 const LV=[{n:1,name:'One sentence',ko:'한 문장'},{n:2,name:'Two sentences',ko:'두 문장'},{n:3,name:'Short stories',ko:'짧은 이야기'},{n:4,name:'Longer stories',ko:'긴 이야기'},{n:5,name:'Sound patterns',ko:'소리 연습'}];
@@ -340,7 +349,7 @@ const byLv=lv=>D.filter(d=>d.lv===lv);
 let S=Object.assign({voice:'',slow:false,ko:true,who:'',players:[],bolt:true},LS.get('echo.v2.s',{}),LS.get('echo.v3.s',{}));
 const saveS=()=>LS.set('echo.v3.s',S);
 let P;const pkey=()=>'echo.v3.p.'+(S.who||'Reader');
-const fresh=()=>({pts:0,best:{},days:{},tt:{d:'',m:{}},takes:0,rounds:0,hist:[],match:{n:1,res:[],my:[],bot:[]},mw:0,ml:0,md:0});
+const fresh=()=>({pts:0,best:{},days:{},tt:{d:'',m:{}},takes:0,rounds:0,real:0,hist:[],match:{n:1,res:[],my:[],bot:[]},mw:0,ml:0,md:0});
 function loadP(){let p=LS.get(pkey(),null);if(!p){const o=LS.get('echo.v2.p.'+(S.who||'Reader'),null);p=o?{pts:o.pts||0,days:o.days||{}}:{}}P=Object.assign(fresh(),p)}
 const saveP=()=>LS.set(pkey(),P);
 loadP();
@@ -357,8 +366,9 @@ function tally(){let y=0,b=0;P.match.res.forEach(r=>{if(r==='y')y++;else if(r===
 function roundNo(){return matchOver()?1:P.match.res.length+1}
 function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-function botScore(me){
- const k=P.rounds||0;
+function botScore(me,off){
+ if(off)return Math.min(100,Math.max(60,me+ri(10,20)));   /* not reading the passage: Bolt wins */
+ const k=P.real||0;
  if(k===0)return Math.max(5,me-ri(2,5));       /* very first round: Bolt just loses */
  if(k===1)return Math.min(100,me+ri(2,5));     /* second round: Bolt just wins */
  /* after that Bolt plays near the reader's recent level, a little below it on average */
@@ -368,14 +378,14 @@ function botScore(me){
  if(last.slice(-2).join('')==='bb'&&bot>=me)bot=Math.max(5,me-ri(1,4));  /* never three Bolt wins in a row */
  return bot;
 }
-function playRound(me){
+function playRound(me,off){
  if(matchOver())newMatch();
- const bot=botScore(me),res=me>bot?'y':bot>me?'b':'d';
+ const bot=botScore(me,off),res=me>bot?'y':bot>me?'b':'d';
  P.match.res.push(res);P.match.my.push(me);P.match.bot.push(bot);
- P.rounds=(P.rounds||0)+1;P.hist=(P.hist||[]).concat(me).slice(-10);P.last=(P.last||[]).concat(res).slice(-5);
+ P.rounds=(P.rounds||0)+1;if(!off){P.real=(P.real||0)+1;P.hist=(P.hist||[]).concat(me).slice(-10)}P.last=(P.last||[]).concat(res).slice(-5);
  let bonus=res==='y'?20:0,end=null;
  if(matchOver()){const t=tally();end=t.y>t.b?'y':t.b>t.y?'b':'d';if(end==='y'){P.mw++;bonus+=50}else if(end==='b')P.ml++;else P.md++}
- return{me,bot,res,no:P.match.res.length,end,bonus,t:tally()};
+ return{me,bot,res,no:P.match.res.length,end,bonus,t:tally(),off:!!off};
 }
 function renderVS(){
  document.body.classList.toggle('solo',!S.bolt);
@@ -411,11 +421,13 @@ function show(p,extra){
  if(p==='ready'){steps(-1);
   if(S.bolt&&roundPending){const first=!(P.rounds>0);A.innerHTML=`<div class="row"><span class="av bolt lg">${BOLT}</span><div class="say grow">Round ${roundNo()} of ${ROUNDS}<span class="sub">${first?'Meet Bolt, a robot reader. Read well to beat Bolt!':'Can you beat Bolt?'}</span><span class="ko">볼트를 이겨 보세요!</span></div><button class="go" data-a="start">${PLAY}Start</button></div>`}
   else if(S.bolt){A.innerHTML=`<div class="row"><div class="say grow">Practice<span class="sub">This one does not count for the match.</span><span class="ko">연습이에요</span></div><button class="go" data-a="start">${PLAY}Start</button></div>`}
-  else A.innerHTML=`<div class="row"><div class="say grow">Ready?<span class="ko">준비됐나요?</span></div><button class="go" data-a="start">${PLAY}Start</button></div>`}
+  else A.innerHTML=`<div class="row"><div class="say grow">Ready?<span class="ko">준비됐나요?</span></div><button class="go" data-a="start">${PLAY}Start</button></div>`;
+  A.insertAdjacentHTML('beforeend',`<p class="chk" id="chk">${asrNote(false)}</p>`)}
  else if(p==='listen'){steps(0);A.innerHTML=`<div class="row"><span class="spk"></span><div class="say grow">Listen and follow along<span class="ko">잘 듣고 따라 보세요</span></div>${stop}</div>`}
  else if(p==='count'){steps(1);A.innerHTML=`<div class="row"><div class="num" id="cnum">3</div><div class="say grow">Get ready to read<span class="ko">읽을 준비!</span></div>${stop}</div>`}
  else if(p==='rec'){steps(2);A.innerHTML=`<div class="row"><span class="dot"></span><div class="say grow">Your turn. Read it out loud<span class="ko">소리 내어 읽어 보세요</span></div><button class="out" data-a="done">I’m done</button></div><div class="wave"><canvas id="wave"></canvas></div>`}
  else if(p==='play'){steps(3);A.innerHTML=`<div class="row"><span class="spk"></span><div class="say grow">Listen to yourself<span class="ko">내 목소리를 들어 보세요</span></div>${stop}</div><div class="wave"><canvas id="wave"></canvas></div>`}
+ else if(p==='checking'){steps(4);A.innerHTML=`<div class="row"><span class="ring"></span><div class="say grow">Checking your words…<span class="sub" id="chkp">${asrNote(true)}</span><span class="ko">단어를 확인하고 있어요</span></div>${stop}</div>`}
  else if(p==='done'){steps(4);A.innerHTML=extra;requestAnimationFrame(()=>drawWave(-1))}
  else if(p==='msg'){steps(-1);A.innerHTML=extra}
 }
@@ -480,6 +492,18 @@ function sayWord(w,el){
  if(!TTS)return;const u=utter(w,.75);u.onend=u.onerror=()=>{if(el)el.classList.remove('say')};keep=[u];speechSynthesis.speak(u);
 }
 
+/* the word check (Whisper running on this device, see asr.js) */
+const ASR=window.EchoASR||null;
+const asrOn=()=>!!ASR&&ASR.state!=='unsupported'&&ASR.state!=='error';
+function asrNote(checking){
+ if(!ASR)return '';
+ if(ASR.state==='loading')return `Getting the word checker ready (first time only)… ${Math.round(ASR.pct*100)}%`;
+ if(ASR.state==='ready')return checking?'':'Word check is on.';
+ if(ASR.state==='error'||ASR.state==='unsupported')return 'Word check is off on this device, so only timing is scored.';
+ return '';
+}
+if(ASR){ASR.onchange(()=>{const e=$('#chk');if(e)e.textContent=asrNote(false);const c=$('#chkp');if(c)c.textContent=asrNote(true);const m=$('#asrst');if(m)m.textContent=asrNote(false)})}
+
 /* sound cues */
 let AC=null;
 function initAC(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state!=='running')AC.resume()}catch(e){}}
@@ -497,7 +521,7 @@ async function openMic(){
  return m;
 }
 function rmsOf(m){m.an.getByteTimeDomainData(m.buf);let s=0;for(let i=0;i<m.buf.length;i++){const v=(m.buf[i]-128)/128;s+=v*v}return Math.sqrt(s/m.buf.length)}
-function closeMic(m){if(!m||m.err)return;clearInterval(m.iv0);m.stream.getTracks().forEach(t=>t.stop());try{m.src.disconnect()}catch(e){}}
+function closeMic(m){if(!m||m.err)return;clearInterval(m.iv0);if(m.sp){try{m.sp.onaudioprocess=null;m.sp.disconnect();m.z.disconnect()}catch(e){}m.sp=null}m.stream.getTracks().forEach(t=>t.stop());try{m.src.disconnect()}catch(e){}}
 function countdown(){
  const my=tok;show('count');let n=cur.isWord?2:3;$('#cnum').textContent=n;beep(660,.12);
  const micP=openMic().then(m=>{if(my!==tok){closeMic(m);return null}return m},e=>({err:e}));
@@ -517,6 +541,7 @@ function record(m){
  const quietLim=it.isWord?1:it.n>30?2.6:1.8,minDur=it.isWord?.3:Math.max(1.2,it.n*.25),maxDur=it.isWord?8:Math.max(15,Math.round(it.n*1.6)+8),noVoice=it.isWord?6:9;
  const thr=Math.max(.02,Math.min(m.nz,.05)*3);let first=-1,last=-1;
  mr.ondataavailable=e=>{if(e.data&&e.data.size)r.chunks.push(e.data)};
+ if(asrOn()){try{const sp=AC.createScriptProcessor(4096,1,1),z=AC.createGain();z.gain.value=0;r.pcm=[];r.sr=AC.sampleRate;sp.onaudioprocess=e=>{if(!r.stopping)r.pcm.push(new Float32Array(e.inputBuffer.getChannelData(0)))};m.src.connect(sp);sp.connect(z);z.connect(AC.destination);r.sp=sp;r.z=z}catch(e){r.pcm=null}}
  mr.onstop=()=>finishRec(r);mr.start(250);show('rec');
  r.iv=setInterval(()=>{const v=rmsOf(r);r.fr.push(v);const t=(performance.now()-r.t0)/1000;
   if(t>.22&&v>thr){if(first<0)first=t;last=t}
@@ -532,7 +557,23 @@ function finishRec(r){
  const dt=r.dur/Math.max(1,r.fr.length),fr=r.fr.map((x,i)=>i*dt<.22?0:x);
  take={url:URL.createObjectURL(blob),dur:r.dur,fr,a:analyze(fr,dt,r.it),id:r.it.id};
  if(!take.a.ok){msg(r.it.isWord?'I couldn’t hear the word. Say it in a strong voice.':'I couldn’t hear the whole passage. Read every word in a strong voice.','목소리가 잘 안 들려요. 크게 다시 읽어 보세요.');return}
- score();playMine(()=>{if(phase==='play')showResult(false)});
+ const t=take;t.wordsDone=false;t.words=null;
+ if(asrOn()&&r.pcm&&r.pcm.length){
+  const x=ASR.join(r.pcm);x.fill(0,0,Math.min(x.length,Math.floor(r.sr*.22)));
+  const tgt=r.it.s.flatMap(s=>s.ws.map(w=>w.t));
+  t.wordsP=ASR.run(ASR.resample(x,r.sr)).then(res=>{t.words=res?ASR.check(tgt,res.text):null;t.heard=res?res.text:'';t.wordsDone=true});
+ }else{t.wordsDone=true;t.wordsP=Promise.resolve()}
+ r.pcm=null;
+ playMine(()=>{if(phase==='play')afterPlay()});
+}
+function afterPlay(){
+ const t=take,my=tok;if(!t)return;
+ if(t.g){showResult(true);return}
+ const fin=()=>{if(my!==tok||t!==take||t.g)return;score();showResult(false)};
+ if(t.wordsDone){fin();return}
+ show('checking');
+ const to=setTimeout(()=>{if(my===tok&&t===take&&!t.g){t.words=null;t.late=true;fin()}},ASR&&ASR.state==='loading'?60000:20000);
+ t.wordsP.then(()=>{clearTimeout(to);fin()});
 }
 function analyze(fr,dt,it){
  const n=it.n,isW=!!it.isWord;
@@ -547,7 +588,7 @@ function analyze(fr,dt,it){
  return r;
 }
 /* a score out of 100: start quickly, few long stops, a steady pace */
-function grade(a,it){
+function grade(a,it,wd){
  const pS=a.start>2?Math.min(20,(a.start-2)*8):0;
  let pM=0;
  if(it.isWord)pM=Math.min(50,a.stops.length*25);
@@ -555,14 +596,17 @@ function grade(a,it){
  let pP=0,pace='ok';
  if(it.isWord){const r=a.ratio;if(r<.8){pP=Math.min(30,(.8-r)*100);pace='fast'}else if(r>2.2){pP=Math.min(30,(r-2.2)*25);pace='slow'}}
  else{const w=a.wpm;if(w<60){pP=Math.min(30,60-w);pace='slow'}else if(w>165){pP=Math.min(30,(w-165)*.6);pace='fast'}}
- return{sc:Math.max(10,Math.round(100-pS-pM-pP)),pS,pM,pP,pace};
+ if(!wd)return{sc:Math.max(10,Math.round(100-pS-pM-pP)),pS,pM,pP,pace,wd:null};
+ const flu=40-(pS/20)*10-(Math.min(pM,45)/45)*15-(pP/30)*15,wp=60*Math.max(0,Math.min(1,(wd.acc-.25)/.65));
+ return{sc:Math.max(5,Math.round(wp+flu)),pS,pM,pP,pace,wd,off:wd.acc<.4};
 }
 function score(){
- const it=D.find(d=>d.id===take.id),g=grade(take.a,it);take.g=g;
+ const it=D.find(d=>d.id===take.id),g=grade(take.a,it,take.words);take.g=g;
  const d=today();if(P.tt.d!==d)P.tt={d,m:{}};const n=(P.tt.m[it.id]||0)+1;P.tt.m[it.id]=n;
  let earned=n>3?5:g.sc;
  if(P.best[it.id]==null||g.sc>P.best[it.id])P.best[it.id]=g.sc;
- if(S.bolt&&roundPending){take.round=playRound(g.sc);roundPending=false;earned+=take.round.bonus}
+ if(S.bolt&&roundPending){take.round=playRound(g.sc,g.off);roundPending=false;earned+=take.round.bonus}
+ markMissed();
  P.pts+=earned;P.days[d]=(P.days[d]||0)+earned;P.takes++;saveP();
  $('#best').textContent=`Best ${P.best[it.id]}`;
 }
@@ -579,16 +623,27 @@ function boltLine(R){
  if(R.end==='y')return pick(['You won the match! Good game!','You are a great reader. Good game!']);
  if(R.end==='b')return 'I won the match! Good game. Want a rematch?';
  if(R.end==='d')return 'A tie match! Let’s play again.';
+ if(R.off)return 'I did not hear the words on the screen. Read them to beat me!';
  if(R.res==='d')return 'A tie! We are both good readers.';
  if(R.res==='y')return d<=5?pick(['Whoa! You beat me by a little bit!','So close! You won this one.']):pick(['Wow! You read so well. I need more practice!','You beat me by a lot. I will try harder!']);
  return d<=5?pick(['I won by a tiny bit! Can you beat me next time?','So close! I got this one.']):pick(['I got this round. Start fast and read smooth to beat me!','My turn to win! Keep going and do not stop.']);
 }
 function checks(g,a,W){
  const it=(ok,t)=>`<span class="${ok?'ok':''}">${ok?CK:DASH}${t}</span>`,ns=a.stops.length,pl=ns>1?'s':'';
+ const wd=g.wd,wt=wd?it(wd.acc>=.85,`${wd.got} of ${wd.n} words`):'';
  const st=g.pS===0?'Started quickly':'Start a little sooner';
  const sm=W?(ns?'Broke it into pieces':'Said it in one go'):g.pM===0?(ns?'Smooth enough':'Smooth, no long stops'):`${ns} long stop${pl}`;
  const pc=W?(g.pace==='fast'?'Too quick. Say every beat':g.pace==='slow'?'A bit slow':'Every beat, not rushed'):(g.pace==='fast'?'A bit fast':g.pace==='slow'?'A bit slow':'Good pace');
- return it(g.pS===0,st)+it(g.pM===0,sm)+it(g.pace==='ok',pc);
+ return wt+it(g.pS===0,st)+it(g.pM===0,sm)+it(g.pace==='ok',pc);
+}
+/* words the checker did not hear: marked in the passage and listed to tap and hear */
+function missedWords(){const wd=take&&take.g&&take.g.wd;if(!wd||wd.acc<.4)return[];const out=[];let k=0;cur.s.forEach((s,si)=>s.ws.forEach((w,wi)=>{if(!wd.hit[k]&&w.t.replace(/[^A-Za-z]/g,'').length>=4)out.push({si,wi,t:w.t});k++}));return out}
+function markMissed(){document.querySelectorAll('.w.miss').forEach(e=>e.classList.remove('miss'));missedWords().forEach(m=>{const e=$(`.w[data-s="${m.si}"][data-w="${m.wi}"]`);if(e)e.classList.add('miss')})}
+function missHTML(){
+ const g=take.g;if(!g||!g.wd)return take.late?'<p class="note">The word check was not ready in time, so this try was scored on timing only.</p>':'';
+ if(g.off)return '<p class="note">The word check did not hear the words on the screen. Read the passage to score points.</p>';
+ const ms=[...new Set(missedWords().map(m=>m.t))].slice(0,6);
+ return ms.length?`<div class="miss-list"><span>Check these words:</span>${ms.map(t=>`<button data-say="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:'';
 }
 function nextBtn(){
  const ni=D.indexOf(cur)+1,W=cur.isWord;
@@ -606,13 +661,13 @@ function roundHTML(stat){
  return `<p class="rh">Round ${R.no} of ${ROUNDS}</p><div class="race">${lane('you','You',esc(initial()),me)}${lane('bolt','Bolt',BOLT,bot)}</div>
  <div class="later${stat?' show':''}" id="later"><p class="verdict ${v[0]}">${v[1]}</p><p class="ko" style="margin:2px 0 0">${v[2]}</p>
  <p class="quote"><span class="av bolt sm">${BOLT}</span><span>“${esc(take.line||(take.line=boltLine(R)))}”</span></p>${end}
- <div class="res">${checks(g,a,cur.isWord)}</div>
+ <div class="res">${checks(g,a,cur.isWord)}</div>${missHTML()}
  <div class="btns"><button class="out" data-a="again">Practice again</button>${nextBtn()}</div>${LINKS}</div>`;
 }
 function practiceHTML(){
  const g=take.g,a=take.a,b=P.best[cur.id];
  return `<div class="wave"><canvas id="wave"></canvas></div><p class="big">${g.sc}<small>/ 100${b!=null&&b>g.sc?` · best ${b}`:''}</small></p>
- ${S.bolt?'<p class="note">Practice. It does not count for the match.</p>':''}<div class="res">${checks(g,a,cur.isWord)}</div>
+ ${S.bolt?'<p class="note">Practice. It does not count for the match.</p>':''}<div class="res">${checks(g,a,cur.isWord)}</div>${missHTML()}
  <div class="btns"><button class="out" data-a="again">${S.bolt?'Practice again':'Try again'}</button>${nextBtn()}</div>${LINKS}`;
 }
 function showResult(stat){
@@ -645,7 +700,7 @@ addEventListener('resize',()=>{if(take&&(phase==='done'||phase==='play'))drawWav
 
 /* flow; the reader's recording lives only in memory and is thrown away on the next try, a new passage, or leaving the page */
 function dropTake(){if(take&&take.url){try{au.removeAttribute('src');au.load()}catch(e){}URL.revokeObjectURL(take.url)}take=null}
-function begin(){initAC();show('listen');readModel(()=>countdown())}
+function begin(){initAC();document.querySelectorAll('.w.miss').forEach(e=>e.classList.remove('miss'));show('listen');readModel(()=>countdown())}
 function stopAll(){dropRec();quiet();show('ready')}
 function go(it,auto){dropRec();quiet();cur=it;dropTake();roundPending=S.bolt;renderPage();try{history.replaceState(null,'','#'+it.id)}catch(e){}if(auto)begin();else show('ready')}
 
@@ -659,7 +714,7 @@ function renderMenu(){
  $('#lvB').innerHTML=LV.map(l=>`<button data-lv="${l.n}" aria-pressed="${menuLv===l.n}">Level ${l.n}</button>`).join('');
  $('#list').innerHTML=byLv(menuLv).map((d,i)=>{const b=P.best[d.id];return `<li><button data-id="${d.id}" aria-current="${d===cur}"><span class="n">${i+1}</span><span><span class="t">${esc(d.isWord?d.word:d.t||d.f)}</span><span class="x">${esc(d.isWord?d.syl.split(' ').join(' · '):d.x)}</span></span><span class="b${b>=90?' top':''}">${b==null?'':b}</span></button></li>`}).join('');
 }
-function openMenu(){if(['listen','count','rec','play'].includes(phase))stopAll();else quiet();menuLv=cur.lv;renderMenu();$('#sheet').hidden=false}
+function openMenu(){const st=$('#asrst');if(st)st.textContent=asrNote(false);if(['listen','count','rec','play'].includes(phase))stopAll();else quiet();menuLv=cur.lv;renderMenu();$('#sheet').hidden=false}
 function closeMenu(){$('#sheet').hidden=true}
 
 /* readers */
@@ -672,6 +727,7 @@ document.addEventListener('click',e=>{
  const t=e.target;
  const p=t.closest('[data-p]');if(p){setWho(p.dataset.p);return}
  const w=t.closest('.w');if(w){sayWord(w.textContent,w);return}
+ const sw=t.closest('[data-say]');if(sw){sayWord(sw.dataset.say,sw);return}
  const lb=t.closest('#lvB [data-lv]');if(lb){menuLv=+lb.dataset.lv;renderMenu();return}
  const li=t.closest('#list [data-id]');if(li){closeMenu();go(D.find(d=>d.id===li.dataset.id));return}
  const b=t.closest('[data-a]');if(!b)return;const a=b.dataset.a;
@@ -706,6 +762,7 @@ document.body.classList.toggle('noko',!S.ko);$('#kosel').value=S.ko?'1':'0';$('#
 cur=D.find(d=>'#'+d.id===location.hash)||D[0];roundPending=S.bolt;
 renderPage();show('ready');
 if(!S.who)openWho();
+if(ASR)ASR.init();
 }
 </script>
 </body>
