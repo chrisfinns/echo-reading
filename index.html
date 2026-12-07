@@ -4,127 +4,171 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Echo Reading</title>
-<meta name="description" content="Listen, say it back, hear yourself.">
+<meta name="description" content="Listen, read it back, hear yourself, and race Bolt the robot reader.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Lexend:wght@400;500;600&display=swap">
 <style>
-/* VOICE everyday: a quiet reading page a 2nd grader uses alone
-   IDEA a page from an early reader, with a narrator who reads first and then listens to you
-   PICTURE the passage itself, set large; one thin step line (Listen, Get ready, Your turn, Hear yourself) and the child's own voice drawn as a line
-   COLOUR white page, near-black ink, one ultramarine accent; red only for the live microphone
+/* VOICE everyday: a calm reading page with a friendly rival, for a 2nd grader working alone
+   IDEA a reading duel: a narrator reads first, the child reads it back, then the child and Bolt the robot race to a score
+   PICTURE the passage set large on warm paper; two score bars that race after every round; five round squares in the top bar
+   COLOUR warm off-white paper, near-black ink; ultramarine for the reader, orange for Bolt; red only for the live microphone
    TYPE Andika for the passage, Lexend for everything else
-   LAYOUT one centred column: top bar, step line, passage, action area; menu sheet holds levels, progress and settings */
-:root{color-scheme:light;--bg:#fff;--ink:#17181c;--mute:#6b6e76;--rule:#e3e3e6;--soft:#f4f4f6;--acc:#2b45d4;--accSoft:#e8ebfb;--rec:#e0463f;--read:"Andika","Segoe UI",system-ui,sans-serif;--ui:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;--kr:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121317;--ink:#ececf0;--mute:#9a9ca6;--rule:#2b2d33;--soft:#1b1c21;--acc:#93a4ff;--accSoft:#232a52;--rec:#ff6b63}}
+   LAYOUT one centred column: top bar with the match score, step line, passage, action area; a menu sheet holds levels, progress and settings */
+:root{color-scheme:light;--bg:#f6f3eb;--ink:#211f1b;--mute:#6f6a60;--rule:#e2dccf;--soft:#ebe5d8;--you:#2d48d2;--youSoft:#e1e3f1;--bolt:#cc641b;--boltSoft:#f2dfcb;--rec:#d63a33;--read:"Andika","Segoe UI",system-ui,sans-serif;--ui:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;--kr:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#161618;--ink:#ecebe6;--mute:#9e9a91;--rule:#2d2c30;--soft:#242327;--you:#97a6ff;--youSoft:#262c52;--bolt:#f2a35e;--boltSoft:#3d2a1b;--rec:#ff6b63}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--ui);overflow-x:clip;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;min-height:100%}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
-:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+:focus-visible{outline:2px solid var(--you);outline-offset:3px}
 .in{width:100%;max-width:880px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .ko{font-family:var(--kr);color:var(--mute);font-size:14px;word-break:keep-all}
 body.noko .ko{display:none!important}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bf{fill:var(--bolt)}.bs{stroke:var(--bolt)}.be{fill:var(--bg)}
+/* avatars */
+.av{width:28px;height:28px;flex:none;display:inline-grid;place-items:center;border-radius:50%;font:600 13px/1 var(--ui)}
+.av.you{background:var(--you);color:#fff}
+@media(prefers-color-scheme:dark){.av.you{color:#11132a}}
+.av.bolt{border-radius:0}
+.av svg{width:100%;height:100%;display:block}
+.av.lg{width:46px;height:46px;font-size:18px}
+.av.sm{width:22px;height:22px}
 /* top bar */
 .bar{border-bottom:1px solid var(--rule);padding-top:env(safe-area-inset-top,0px)}
-.barin{display:flex;align-items:center;gap:16px;min-height:56px}
-.name{font-weight:600;font-size:17px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
-.name i{display:block;width:10px;height:10px;border-radius:50%;background:var(--acc)}
-.where{color:var(--mute);font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pts{font-size:14px;color:var(--mute);white-space:nowrap;margin-left:auto}
-.pts b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.barin{display:flex;align-items:center;gap:16px;min-height:62px}
+.name{font-weight:600;font-size:17px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.name i{display:block;width:10px;height:10px;border-radius:50%;background:var(--you)}
+.vs{margin-left:auto;display:flex;align-items:center;gap:9px}
+.vs .n{font:600 21px/1 var(--ui);font-variant-numeric:tabular-nums;min-width:1ch;text-align:center}
+.vs .lab{font-size:13px;color:var(--mute)}
+.pips{display:flex;gap:4px;margin:0 6px}
+.pips i{width:12px;height:12px;border-radius:2px;border:1.5px solid var(--rule);display:block}
+.pips i.y{background:var(--you);border-color:var(--you)}
+.pips i.b{background:var(--bolt);border-color:var(--bolt)}
+.pips i.d{background:linear-gradient(135deg,var(--you) 50%,var(--bolt) 50%);border-color:transparent}
+.pips i.now{border-color:var(--ink)}
+.solo .vs{visibility:hidden}
 .menu{width:44px;height:44px;display:grid;place-items:center;margin-right:-10px}
 /* steps */
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;margin:26px 0 0;padding:0}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;margin:24px 0 0;padding:0}
 .steps li{position:relative;padding-top:16px;font-size:13px;color:var(--mute);white-space:nowrap}
 .steps li::before{content:"";position:absolute;left:0;right:0;top:4px;height:2px;background:var(--rule)}
 .steps li::after{content:"";position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--rule)}
-.steps li.past::before,.steps li.on::before{background:var(--acc)}
-.steps li.past::after{background:var(--acc);border-color:var(--acc)}
+.steps li.past::before,.steps li.on::before{background:var(--you)}
+.steps li.past::after{background:var(--you);border-color:var(--you)}
 .steps li.on{color:var(--ink);font-weight:500}
-.steps li.on::after{background:var(--bg);border-color:var(--acc);box-shadow:0 0 0 4px var(--accSoft)}
+.steps li.on::after{background:var(--bg);border-color:var(--you);box-shadow:0 0 0 4px var(--youSoft)}
 /* passage */
 main{flex:1;display:flex;flex-direction:column}
 .page{flex:1;display:flex;flex-direction:column;justify-content:center;padding-block:28px 20px}
 .meta{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-bottom:10px}
-.meta b{color:var(--acc);font-weight:500}
+.meta b{color:var(--you);font-weight:500}
 h1{font:600 clamp(22px,3vw,28px)/1.2 var(--ui);letter-spacing:-.015em;margin:0 0 6px}
 .text{font-family:var(--read);font-size:clamp(28px,4.4vw,44px);line-height:1.55;margin:4px 0 0;max-width:30ch}
 .text.mid{font-size:clamp(24px,3.3vw,34px);max-width:34ch}
 .text.long{font-size:clamp(21px,2.6vw,27px);line-height:1.65;max-width:42ch}
 .s{border-radius:3px;transition:background .2s}
-.s.on{background:var(--accSoft)}
+.s.on{background:var(--youSoft)}
 .w{cursor:pointer;border-radius:3px}
 .w.f{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.22em;text-decoration-color:color-mix(in srgb,var(--ink) 45%,transparent)}
-.w.k{color:var(--acc)}
-.w.on,.w.say{background:var(--acc);color:var(--bg);text-decoration:none}
-.key{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:18px}
-.key u{text-decoration-thickness:2px;text-underline-offset:3px;color:var(--ink)}
-.key em{font-style:normal;color:var(--acc)}
+.w.k{color:var(--you)}
+.w.g{font-weight:700}
+.bigw{display:flex;flex-wrap:wrap;gap:4px 22px;font-family:var(--read);font-size:clamp(18px,2.2vw,22px);color:var(--mute);margin:14px 0 0}
+.bigw b{color:var(--you);font-weight:700}
+.bigw i{font-style:normal;color:color-mix(in srgb,var(--mute) 45%,transparent);margin:0 .15em}
+.w.on,.w.say{background:var(--you);color:var(--bg);text-decoration:none}
 .word{font-family:var(--read);font-size:clamp(52px,11vw,104px);line-height:1.15;letter-spacing:-.01em;margin:6px 0 0;overflow-wrap:anywhere}
 .syl{font-size:clamp(22px,3.4vw,32px);color:var(--mute);margin:14px 0 0;font-family:var(--read)}
-.syl b{color:var(--acc);font-weight:700}
+.syl b{color:var(--you);font-weight:700}
 .syl i{font-style:normal;color:var(--rule);margin:0 .28em}
 .gloss{font-family:var(--kr);font-size:18px;color:var(--mute);margin:10px 0 0}
 body.noko .gloss{display:none}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:18px}
+.key u{text-decoration-thickness:2px;text-underline-offset:3px;color:var(--ink)}
+.key em{font-style:normal;color:var(--you)}
+.key strong{color:var(--ink);font-weight:700}
 .tip{font-size:15px;color:var(--mute);margin:10px 0 0;max-width:60ch}
 .tip b{color:var(--ink);font-weight:500}
 /* action area */
 .act{border-top:1px solid var(--rule);padding-block:18px calc(20px + env(safe-area-inset-bottom,0px));min-height:150px;position:sticky;bottom:0;background:var(--bg)}
 .row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .say{font-size:19px;font-weight:500;letter-spacing:-.01em}
+.say .sub{display:block;font-size:15px;font-weight:400;color:var(--mute);letter-spacing:0}
 .say .ko{display:block;font-size:14px;font-weight:400}
 .grow{flex:1}
-.go{background:var(--acc);color:#fff;border-radius:8px;min-height:56px;padding:0 28px;font-weight:500;font-size:18px;display:inline-flex;align-items:center;gap:10px}
+.go{background:var(--you);color:#fff;border-radius:8px;min-height:56px;padding:0 28px;font-weight:500;font-size:18px;display:inline-flex;align-items:center;justify-content:center;gap:10px}
 @media(prefers-color-scheme:dark){.go{color:#0f1020}}
-.out{border:1px solid var(--rule);border-radius:8px;min-height:56px;padding:0 22px;font-weight:500;font-size:17px;display:inline-flex;align-items:center;gap:8px}
+.out{border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:8px;min-height:56px;padding:0 22px;font-weight:500;font-size:17px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .txt{color:var(--mute);font-size:14px;min-height:44px;padding:0 4px;display:inline-flex;align-items:center;gap:6px}
 .txt:hover{color:var(--ink)}
 .wave{height:64px;position:relative;margin:14px 0 4px}
 .wave canvas{position:absolute;inset:0;width:100%;height:100%}
-.num{font:500 56px/1 var(--ui);color:var(--acc);font-variant-numeric:tabular-nums;width:72px;text-align:center}
+.num{font:500 56px/1 var(--ui);color:var(--you);font-variant-numeric:tabular-nums;width:72px;text-align:center}
 .dot{width:14px;height:14px;border-radius:50%;background:var(--rec);flex:none;animation:blink 1.2s infinite}
-.spk{width:14px;height:14px;border-radius:50%;background:var(--acc);flex:none;animation:blink 1.2s infinite}
+.spk{width:14px;height:14px;border-radius:50%;background:var(--you);flex:none;animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.25}}
-@media(prefers-reduced-motion:reduce){.dot,.spk{animation:none}}
 .res{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;margin:2px 0 14px}
 .res span{display:inline-flex;align-items:center;gap:6px;color:var(--mute)}
 .res span.ok{color:var(--ink)}
-.res span.ok svg{color:var(--acc)}
-.score{font-size:15px;color:var(--mute);margin:0 0 14px}
-.score b{color:var(--acc);font-weight:600;font-size:22px;margin-right:6px}
-.score em{font-style:normal;color:var(--ink);font-weight:500}
+.res span.ok svg{color:var(--you)}
+.big{font:600 44px/1 var(--ui);color:var(--you);font-variant-numeric:tabular-nums;margin:4px 0 10px}
+.big small{font-size:16px;color:var(--mute);font-weight:400;margin-left:4px}
+.note{font-size:14px;color:var(--mute);margin:0 0 12px}
 .btns{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;max-width:460px}
-.btns .go,.btns .out{justify-content:center}
+.links{gap:4px;margin-top:6px}
+/* the race */
+.rh{font-size:14px;color:var(--mute);margin:0 0 10px}
+.race{display:grid;gap:10px;margin-bottom:14px;max-width:620px}
+.lane{display:grid;grid-template-columns:28px 40px minmax(0,1fr) 48px;gap:10px;align-items:center}
+.lane .nm{font-size:15px;font-weight:500}
+.tr{height:14px;background:var(--soft);border-radius:3px;overflow:hidden}
+.tr i{display:block;height:100%;width:0;border-radius:3px;transition:width 1.05s cubic-bezier(.2,.7,.2,1)}
+.lane.you .tr i{background:var(--you)}
+.lane.bolt .tr i{background:var(--bolt)}
+.lane b{font:600 24px/1 var(--ui);font-variant-numeric:tabular-nums;text-align:right;color:var(--mute)}
+.lane.win.you b{color:var(--you)}
+.lane.win.bolt b{color:var(--bolt)}
+.verdict{font:600 clamp(23px,3vw,28px)/1.2 var(--ui);letter-spacing:-.015em;margin:0}
+.verdict.you{color:var(--you)}
+.verdict.bolt{color:var(--bolt)}
+.quote{font-size:15px;color:var(--mute);margin:10px 0 12px;display:flex;gap:10px;align-items:center}
+.matchend{display:flex;gap:12px;align-items:center;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:12px 0;margin:0 0 14px;font-size:17px}
+.matchend b{font-weight:600}
+.matchend svg{width:28px;height:28px;color:var(--you)}
+.matchend.bolt svg{color:var(--bolt)}
+.later{opacity:0;transform:translateY(4px);transition:opacity .35s,transform .35s}
+.later.show{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.dot,.spk{animation:none}.tr i,.later{transition:none}}
 /* sheet */
-.sheet{position:fixed;inset:0;z-index:40;background:rgba(10,10,20,.35);display:flex;justify-content:flex-end}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(20,18,12,.35);display:flex;justify-content:flex-end}
 .sbox{background:var(--bg);width:min(440px,100%);height:100%;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 24px calc(30px + env(safe-area-inset-bottom,0px));border-left:1px solid var(--rule)}
 .shead{display:flex;align-items:center;justify-content:space-between;min-height:56px;border-bottom:1px solid var(--rule)}
 .shead b{font-weight:600;font-size:17px}
-.sbox h2{font:600 13px var(--ui);text-transform:none;color:var(--mute);margin:24px 0 8px}
-.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-bottom:1px solid var(--rule);padding-bottom:16px}
+.sbox h2{font:600 13px var(--ui);color:var(--mute);margin:24px 0 8px}
+.stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;border-bottom:1px solid var(--rule);padding-bottom:16px}
 .stat div b{display:block;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
 .stat div span{font-size:13px;color:var(--mute)}
 .duel{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:8px 10px;align-items:center;font-size:14px;margin-top:14px}
 .track{height:6px;background:var(--soft);border-radius:3px;overflow:hidden}
-.track i{display:block;height:100%;background:var(--acc)}
+.track i{display:block;height:100%;background:var(--you)}
 .track i.b{background:var(--mute)}
 .duel b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;min-width:3ch}
 .dnote{font-size:13px;color:var(--mute);margin:8px 0 0}
-.lv{display:flex;gap:0;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.lv{display:flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
 .lv button{flex:1;min-height:44px;font-size:14px;border-left:1px solid var(--rule)}
 .lv button:first-child{border-left:0}
 .lv button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .list{list-style:none;margin:8px 0 0;padding:0}
 .list button{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;min-height:52px;border-bottom:1px solid var(--rule);padding:6px 0}
-.list button[aria-current=true] .t{color:var(--acc)}
+.list button[aria-current=true] .t{color:var(--you)}
 .list .n{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
-.list .t{font-weight:500;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .t{font-weight:500;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .list .x{display:block;font:14px var(--read);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .list .b{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
-.list .b.top{color:var(--acc);font-weight:500}
+.list .b.top{color:var(--you);font-weight:500}
 .set label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
 .set select{width:100%;font:15px var(--ui);padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
 .set .row{gap:8px;margin-top:12px}
@@ -135,26 +179,27 @@ body.noko .gloss{display:none}
 .mbox{width:100%;max-width:380px}
 .mbox h2{font:600 28px/1.2 var(--ui);letter-spacing:-.02em;margin:0 0 4px}
 .mbox input{width:100%;font:20px var(--read);padding:12px 14px;border:1px solid var(--ink);border-radius:8px;margin:18px 0 12px;background:var(--bg);color:var(--ink)}
-.mbox .go{width:100%;justify-content:center}
+.mbox .go{width:100%}
 .mbox .who{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .mbox .who .out{min-height:44px;font-size:15px}
-@media(max-width:600px){.where{display:none}.steps li{font-size:12px}.act{min-height:140px}.btns{max-width:none}}
+@media(max-width:600px){.name span,.vs .lab{display:none}.steps li{font-size:12px}.act{min-height:140px}.btns{max-width:none}.lane{grid-template-columns:24px 36px minmax(0,1fr) 40px;gap:8px}.lane b{font-size:20px}.av.lg{width:40px;height:40px}.btns{grid-template-columns:1fr 1fr}.btns .out,.btns .go{padding:0 12px}}
 </style>
 </head>
 <body>
 <header class="bar"><div class="in barin">
- <div class="name"><i></i>Echo Reading</div>
- <div class="pts" id="pts"></div>
+ <div class="name"><i></i><span>Echo Reading</span></div>
+ <div class="vs" id="vs" role="status"></div>
  <button class="menu" id="menuB" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div></header>
 <main>
- <div class="in"><ol class="steps" id="steps"><li>Listen</li><li>Get ready</li><li>Your turn</li><li>Hear yourself</li></ol></div>
+ <div class="in"><ol class="steps" id="steps"><li>Listen</li><li>Get ready</li><li>Read</li><li>Hear it</li><li>Score</li></ol></div>
  <section class="in page" aria-live="off">
   <div class="meta"><span id="lvl"></span><b id="focus"></b><span id="best"></span></div>
   <h1 id="ttl" hidden></h1>
   <div class="text" id="text" lang="en"></div>
+  <p class="bigw" id="bigw" hidden></p>
   <p class="tip" id="tip" hidden></p>
-  <div class="key" id="key"><span><u>Underlined</u> = sound it out</span><span><em>Blue</em> = tricky word</span><span>Tap a word to hear it</span></div>
+  <div class="key" id="key"><span id="kf"><u>Underlined</u> = sound it out</span><span id="kk"><em>Blue</em> = tricky word</span><span id="kg"><strong>Bold</strong> = big word</span><span>Tap a word to hear it</span></div>
  </section>
  <section class="act" aria-live="polite"><div class="in" id="act"></div></section>
 </main>
@@ -168,11 +213,13 @@ body.noko .gloss{display:none}
  <ol class="list" id="list"></ol>
  <h2>Settings for grown-ups</h2>
  <div class="set">
+  <label for="bsel">Play against Bolt</label><select id="bsel"><option value="1">On: 5-round matches against Bolt</option><option value="0">Off: practice only</option></select>
   <label for="vsel">Voice</label><select id="vsel"></select>
   <label for="ssel">Reading speed</label><select id="ssel"><option value="0">Normal</option><option value="1">Slow</option></select>
   <label for="kosel">Korean help</label><select id="kosel"><option value="1">Show Korean hints</option><option value="0">English only</option></select>
-  <div class="row"><button class="out" id="pswitch">Change reader</button><button class="out" id="pcopy">Copy progress</button><button class="out" id="preset">Reset points</button></div>
-  <p>Points come from what the page can measure: it heard the whole passage, few long stops, and a steady speed. It does not check pronunciation; the reader listens to themselves and decides whether to try again. Points stay on this device. Recordings are never uploaded or saved: each one is kept in memory only until the next try, a new passage, or closing the page.</p>
+  <div class="row"><button class="out" id="pswitch">Change reader</button><button class="out" id="pcopy">Copy progress</button><button class="out" id="preset">Reset progress</button></div>
+  <p>Bolt is a computer player. Bolt loses the very first round by a little and wins the second by a little; after that Bolt plays close to the reader’s recent scores, slightly below them on average, and never wins three rounds in a row. Scores come from what the page can measure: a quick start, few long stops and a steady pace. It does not check pronunciation; the reader listens back and decides whether to practise again.</p>
+  <p>Progress stays on this device. Recordings are never uploaded or saved: each one is kept in memory only until the next try, a new passage, or closing the page.</p>
  </div>
 </div></div>
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mh">
@@ -182,32 +229,72 @@ body.noko .gloss{display:none}
 </div></div>
 <script>
 {
-const LV=[{n:1,name:'Big words',ko:'긴 단어'},{n:2,name:'One sentence',ko:'한 문장'},{n:3,name:'Two sentences',ko:'두 문장'},{n:4,name:'Short stories',ko:'짧은 이야기'},{n:5,name:'Longer stories',ko:'긴 이야기'}];
+const LV=[{n:1,name:'One sentence',ko:'한 문장'},{n:2,name:'Two sentences',ko:'두 문장'},{n:3,name:'Short stories',ko:'짧은 이야기'},{n:4,name:'Longer stories',ko:'긴 이야기'},{n:5,name:'Sound patterns',ko:'소리 연습'}];
 const D=[
-{id:'w-1',word:'butterfly',syl:'but ter fly',st:0,ko:'나비'},
-{id:'w-2',word:'dinosaur',syl:'di no saur',st:0,ko:'공룡'},
-{id:'w-3',word:'umbrella',syl:'um brel la',st:1,ko:'우산'},
-{id:'w-4',word:'elephant',syl:'el e phant',st:0,ko:'코끼리',tip:'ph says /f/.'},
-{id:'w-5',word:'kangaroo',syl:'kan ga roo',st:2,ko:'캥거루',tip:'The last beat is the strong one: kan-ga-ROO.'},
-{id:'w-6',word:'octopus',syl:'oc to pus',st:0,ko:'문어'},
-{id:'w-7',word:'volcano',syl:'vol ca no',st:1,ko:'화산'},
-{id:'w-8',word:'adventure',syl:'ad ven ture',st:1,ko:'모험',tip:'ture says /cher/.'},
-{id:'w-9',word:'fantastic',syl:'fan tas tic',st:1,ko:'환상적인'},
-{id:'w-10',word:'astronaut',syl:'as tro naut',st:0,ko:'우주 비행사'},
-{id:'w-11',word:'delicious',syl:'de li cious',st:1,ko:'맛있는',tip:'cious says /shus/.'},
-{id:'w-12',word:'spaghetti',syl:'spa ghet ti',st:1,ko:'스파게티',tip:'gh says /g/.'},
-{id:'w-13',word:'amphibian',syl:'am phib i an',st:1,ko:'양서류',tip:'ph says /f/.'},
-{id:'w-14',word:'alligator',syl:'al li ga tor',st:0,ko:'악어'},
-{id:'w-15',word:'caterpillar',syl:'cat er pil lar',st:0,ko:'애벌레'},
-{id:'w-16',word:'helicopter',syl:'hel i cop ter',st:0,ko:'헬리콥터'},
-{id:'w-17',word:'invisible',syl:'in vis i ble',st:1,ko:'눈에 보이지 않는'},
-{id:'w-18',word:'thermometer',syl:'ther mom e ter',st:1,ko:'온도계',tip:'The strong beat is mom: ther-MOM-e-ter.'},
-{id:'w-19',word:'hippopotamus',syl:'hip po pot a mus',st:2,ko:'하마',tip:'Five beats! The strong one is pot.'},
-{id:'w-20',word:'refrigerator',syl:'re frig er a tor',st:1,ko:'냉장고',tip:'Five beats! The strong one is frig.'},
-{id:'w-21',word:'vegetable',syl:'veg e ta ble',st:0,ko:'채소',tip:'Tricky! Most people say it in three beats: VEJ-tuh-bul.'},
-{id:'w-22',word:'chocolate',syl:'choc o late',st:0,ko:'초콜릿',tip:'Tricky! Most people say it in two beats: CHOK-lit.'},
-{id:'w-23',word:'Wednesday',syl:'Wednes day',st:0,ko:'수요일',tip:'Tricky! The first d is silent: WENZ-day.'},
-{id:'w-24',word:'comfortable',syl:'com fort a ble',st:0,ko:'편안한',tip:'Tricky! Most people say KUMF-ter-bul.'},
+{id:'b-1',f:'Big words',x:'A frog is an amphibian, so it can live in water and on land.',k:'water',g:[['amphibian','am phib i an',1]],tip:'An amphibian lives in water and on land.'},
+{id:'b-2',f:'Big words',x:'The hippopotamus opened its enormous mouth and yawned in the muddy river.',g:[['hippopotamus','hip po pot a mus',2],['enormous','e nor mous',1]]},
+{id:'b-3',f:'Big words',x:'My little brother looked at the thermometer and said it was freezing outside.',k:'brother said was',g:[['thermometer','ther mom e ter',1]]},
+{id:'b-4',f:'Big words',x:'We keep the milk and the leftover spaghetti in the refrigerator.',g:[['spaghetti','spa ghet ti',1],['refrigerator','re frig er a tor',1]],tip:'In spaghetti, gh says /g/.'},
+{id:'b-5',f:'Big words',x:'The magician waved his hand, and the rabbit became invisible.',g:[['magician','ma gi cian',1],['invisible','in vis i ble',1]],tip:'In magician, cian says /shun/: ma-JISH-un.'},
+{id:'b-6',f:'Big words',x:'A hungry caterpillar ate holes in every leaf of the tomato plant.',g:[['caterpillar','cat er pil lar',0],['tomato','to ma to',1]]},
+{id:'b-7',f:'Big words',x:'The helicopter flew over the city and landed on top of the hospital.',g:[['helicopter','hel i cop ter',0],['hospital','hos pi tal',0]]},
+{id:'b-8',f:'Big words',x:'An alligator floated quietly in the swamp with only its eyes above the water.',k:'eyes water',g:[['alligator','al li ga tor',0],['quietly','qui et ly',0]]},
+{id:'b-9',f:'Big words',x:'Our teacher used a calculator to add up the numbers on the whiteboard.',k:'our',g:[['calculator','cal cu la tor',0]]},
+{id:'b-10',f:'Big words',x:'Grandpa gave me binoculars, so I could watch the birds in the forest.',k:'could watch',g:[['binoculars','bi noc u lars',1]]},
+{id:'b-11',f:'Big words',x:'The scientist did an experiment to see which ball would bounce the highest.',k:'would',g:[['scientist','sci en tist',0],['experiment','ex per i ment',1]],tip:'In scientist, sc says /s/.'},
+{id:'b-12',f:'Big words',x:'We made a delicious salad with avocado, cucumber and tomatoes.',g:[['delicious','de li cious',1],['avocado','av o ca do',2],['cucumber','cu cum ber',0]],tip:'In delicious, cious says /shus/.'},
+{id:'b-13',f:'Big words',x:'A tiny mosquito buzzed around my ear all night, so I could not sleep.',k:'could',g:[['mosquito','mos qui to',1]],tip:'In mosquito, qui says /kee/: mus-KEE-toe.'},
+{id:'b-14',f:'Big words',x:'The rhinoceros has thick gray skin and one or two sharp horns on its nose.',k:'one two',g:[['rhinoceros','rhi noc er os',1]],tip:'In rhinoceros, rh says /r/ and c says /s/: rye-NOS-er-us.'},
+{id:'b-15',f:'Big words',x:'On Wednesday, we will have a celebration for my grandmother’s birthday.',k:'wednesday',g:[['Wednesday','Wednes day',0],['celebration','cel e bra tion',2]],tip:'The first d in Wednesday is silent: WENZ-day.'},
+{id:'b-16',f:'Big words',x:'At night, we looked through a telescope and found a bright constellation.',k:'through',g:[['telescope','tel e scope',0],['constellation','con stel la tion',2]],tip:'A constellation is a group of stars that makes a shape.'},
+{id:'b-17',f:'Big words',x:'My favorite vegetable is broccoli, but my sister likes chocolate better.',k:'vegetable chocolate',g:[['vegetable','veg e ta ble',0],['broccoli','broc co li',0],['chocolate','choc o late',0]],tip:'Most people say VEJ-tuh-bul and CHOK-lit.'},
+{id:'b-18',f:'Big words',x:'Dad sat in a comfortable chair with an interesting book about volcanoes.',k:'comfortable interesting',g:[['comfortable','com fort a ble',0],['interesting','in ter est ing',0],['volcanoes','vol ca noes',1]],tip:'Most people say KUMF-ter-bul and IN-tres-ting.'},
+{id:'2-1',f:'Magic e: a_e',x:'Jake baked a chocolate cake for Kate. He gave her a slice on a beautiful plate.',w:'Jake baked cake Kate gave slice plate',k:'chocolate beautiful',g:[['chocolate','choc o late',0],['beautiful','beau ti ful',0]],tip:'Magic e is quiet, but it makes the a say its name: cap → cape.'},
+{id:'2-2',f:'Magic e: i_e and o_e',x:'Mike rode his bike up an enormous hill. At the top, he flew his kite above the whole neighborhood.',w:'Mike rode bike kite whole',k:'neighborhood',g:[['enormous','e nor mous',1],['neighborhood','neigh bor hood',0]],tip:'In neighborhood, eigh says ay.'},
+{id:'2-3',f:'ai and ay',x:'It rained all day in May, so we stayed inside. We played a game and built an incredible railway for my train.',w:'rained day May stayed played railway train',k:'built',g:[['incredible','in cred i ble',1]]},
+{id:'2-4',f:'ee and ea',x:'Pete sees three green trees near the stream. He eats a peach and reads an adventure story under the leaves.',w:'sees three green trees stream eats peach reads leaves',g:[['adventure','ad ven ture',1]],tip:'In adventure, ture says /cher/.'},
+{id:'2-5',f:'oa and ow',x:'A goat in a yellow coat rows a boat across the ocean. The snow blows, but the goat goes on and on.',w:'goat yellow coat rows boat snow blows goes',k:'ocean',tip:'In ocean, ce says /sh/: OH-shun.'},
+{id:'2-6',f:'igh and y',x:'The night sky is bright with fireworks. We sit on a blanket and watch the spectacular lights fly up high.',w:'night sky bright lights fly high',k:'watch',g:[['spectacular','spec tac u lar',1]]},
+{id:'2-7',f:'ar and or',x:'A hammerhead shark swims far from the shore. Its unusual head helps it find food in the dark water.',w:'hammerhead shark far shore dark',k:'water unusual',g:[['hammerhead','ham mer head',0],['unusual','un u su al',1]],tip:'In unusual, the s sounds like zh: un-YOO-zhoo-ul.'},
+{id:'2-8',f:'er, ir and ur',x:'The girl in the purple shirt saw a hummingbird. It turned in the air and hovered over the flowers.',w:'girl purple shirt hummingbird turned hovered over flowers',g:[['hummingbird','hum ming bird',0]],tip:'er, ir and ur all make the same sound, like in her.'},
+{id:'2-9',f:'oo, ew and ue',x:'Sue drew a blue moon and a balloon at noon. She used glue and a new pen to finish her masterpiece.',w:'Sue drew blue moon balloon noon glue new',g:[['masterpiece','mas ter piece',0]]},
+{id:'2-10',f:'Tricky words',x:'My friend could not come to school because she had a terrible stomachache. I said, “Get well soon!”',w:'well soon',k:'friend could come school because stomachache said',g:[['terrible','ter ri ble',0],['stomachache','stom ach ache',0]],tip:'In stomachache, both ch’s sound like k: STUM-uk-ake.'},
+{id:'2-11',f:'Soft c and g',x:'The gentle giant ate rice in the city. Then he drank a gigantic glass of orange juice.',w:'gentle giant rice city gigantic orange juice',g:[['gigantic','gi gan tic',1]],tip:'Before e, i or y, c often says /s/ and g often says /j/.'},
+{id:'2-12',f:'-ing words',x:'We are baking cookies and making an unbelievable mess. Dad is singing and laughing at the flour on my nose!',w:'baking making singing',k:'are laughing flour',g:[['unbelievable','un be liev a ble',2]],tip:'bake → baking: drop the e, then add -ing. Flour sounds just like flower.'},
+{id:'2-13',f:'Contractions',x:'I can’t find my shoes, and we’re already late. Don’t worry, they’re under your bed!',w:'can’t we’re don’t they’re',k:'shoes your',tip:'can’t = can not, we’re = we are, don’t = do not, they’re = they are.'},
+{id:'2-14',f:'Questions',x:'Have you ever seen a rainbow after a storm? What colors did you see?',w:'seen rainbow after storm',k:'have what colors',tip:'In colors, the o sounds like u: KUL-ers.'},
+{id:'2-15',f:'Long words',x:'The scientist looked through her microscope at a drop of water. She discovered hundreds of tiny moving creatures!',w:'scientist microscope discovered hundreds tiny creatures',k:'through water of moving',g:[['scientist','sci en tist',0],['microscope','mi cro scope',0],['discovered','dis cov ered',1]]},
+{id:'2-16',f:'Weather words',x:'Yesterday it was sunny, but today the sky is cloudy and gray. Dad says a thunderstorm is coming tonight.',w:'sunny cloudy gray thunderstorm tonight',k:'was says coming',g:[['thunderstorm','thun der storm',0]]},
+{id:'2-17',f:'Feelings',x:'Sam felt nervous before the spelling test. When he finished, he smiled because he knew every word.',w:'nervous spelling finished smiled',k:'because knew word',tip:'In knew, the k is silent. In word, or sounds like er.'},
+{id:'2-18',f:'Animal facts',x:'A cheetah is the fastest animal on land. It can run as fast as a car, but only for a short time.',w:'cheetah fastest animal land short'},
+{id:'3-1',t:'The Loud Cow',f:'ou and ow',x:'A brown cow lived on a farm near town. Every morning, she shouted, “Moo!” The sound was so loud that the owl woke up. “Please be quiet now,” said the owl with a frown.',w:'brown cow town shouted sound loud owl now frown',k:'was said'},
+{id:'3-2',t:'Roy’s Coins',f:'oi and oy',x:'Roy has a toy box full of coins. He counts them with joy. One day, he hears a noise. His little sister is playing with his coins! Roy points and says, “Let’s count them together.”',w:'Roy toy coins joy noise points',k:'full of one says'},
+{id:'3-3',t:'The Knight and the Lamb',f:'Silent letters',x:'The knight knocked on the gate. He wrote a short note with his thumb. “I know the lamb is lost,” he wrote. Then he climbed the hill to find it.',w:'knight knocked wrote thumb know lamb climbed',tip:'Some letters are quiet: the k in kn, the w in wr, the b in mb, and gh in knight.'},
+{id:'3-4',t:'A Day at the Pool',f:'-ed endings',x:'Yesterday, Ben jumped into the pool. He splashed and played with his friends. Then he rested on a towel. His mom smiled and waved.',w:'jumped splashed played rested smiled waved',k:'friends',tip:'-ed can sound like t (jumped), d (played) or id (rested). Don’t say jump-ed!'},
+{id:'3-5',t:'The Lost Puppy',f:'Mixed review',x:'Max found a puppy in the park. It was wet and cold. Max wrapped it in his scarf and carried it home. His mother gave it a warm bath. Now the puppy sleeps on Max’s bed every night.',w:'found puppy park scarf wrapped sleeps night',k:'was mother warm'},
+{id:'3-6',t:'At the Beach',f:'Mixed review',x:'We went to the beach on a hot day. The waves were big, and the sand was soft. My brother built an enormous sandcastle. I found three shells and a crab. We ate ice cream until the sun went down.',w:'beach waves sand soft shells crab cream down',k:'were was brother built sandcastle',g:[['enormous','e nor mous',1]]},
+{id:'3-7',t:'Owls',f:'ow, ar, ur, igh',x:'Owls are nocturnal birds, so they hunt at night. They have big eyes that help them see in the dark. An owl can turn its head almost all the way around. It flies without making a sound. That is why mice do not hear it coming.',w:'owls owl night dark turn flies sound',k:'are they eyes head do',g:[['nocturnal','noc tur nal',1]],tip:'Nocturnal means awake at night.'},
+{id:'3-8',t:'My Busy Morning',f:'Blends and digraphs',x:'Every morning, my alarm rings at seven. I brush my teeth and wash my face. Then I eat toast with jam for breakfast. I grab my bag and run to catch the bus. Some days, I am almost late!',w:'alarm rings brush teeth grab catch',k:'wash breakfast some'},
+{id:'3-9',t:'The Missing Mitten',f:'Story',x:'Ella lost her red mitten on the way to school. She looked under the slide and behind the swings. Then she saw a little dog sitting by the gate. It had her mitten in its mouth! Ella laughed, and the dog wagged its tail.',w:'mitten slide swings little sitting wagged',k:'school laughed'},
+{id:'3-10',t:'How a Plant Grows',f:'Science facts',x:'A plant starts as a tiny seed. When the seed gets water and warmth, a small root grows down into the soil. Then a green shoot grows up toward the light. Soon, leaves open, and the plant can make its own food from sunlight. Plants need water, air, light and soil to grow.',w:'seed root soil shoot sunlight',k:'water warmth toward',tip:'In warmth, ar sounds like or.'},
+{id:'3-11',t:'The Race to the Oak Tree',f:'Story',x:'Tom and his sister had a race to the big oak tree. Tom ran as fast as he could, but his sister was faster. She touched the tree first and cheered. “Let’s race back!” Tom shouted. This time, Tom won!',w:'race oak tree faster cheered shouted',k:'could was touched',tip:'In touched, ou sounds like u.'},
+{id:'3-12',t:'Where Does Recycling Go?',f:'Nonfiction',x:'Every week, our family puts paper, cans and plastic bottles in a blue bin. A truck takes them to a recycling center. There, old things are cleaned and turned into new things. A plastic bottle can even become part of a warm jacket!',w:'paper plastic bottles truck recycling cleaned jacket',k:'our are warm',g:[['recycling','re cy cling',1]]},
+{id:'3-13',t:'The Sleepover',f:'Story',x:'On Friday night, Leo slept over at his cousin’s house. They built a fort with pillows and blankets. They told funny stories with a flashlight until midnight. In the morning, they were so tired that they fell asleep at breakfast!',w:'Friday slept fort pillows blankets flashlight midnight',k:'cousin’s built were breakfast',tip:'In cousin, ou sounds like u: KUZ-in.'},
+{id:'3-14',t:'The Amazing Octopus',f:'Science facts',x:'The octopus is an intelligent sea animal. It has eight arms and no bones. It can squeeze through a hole as small as a coin. When it is in danger, it can change color to hide. It can also squirt dark ink and swim away fast.',w:'octopus arms bones squeeze coin squirt ink',k:'eight through color',g:[['intelligent','in tel li gent',1]],tip:'In eight, eigh sounds like ay. In color, the o sounds like u.'},
+{id:'3-15',t:'Grandma’s Garden',f:'Story',x:'Every summer, I help my grandma in her garden. We pull weeds, water the tomatoes and pick sweet strawberries. Grandma says the bees are her little helpers. At the end of the day, we eat strawberries with cream on the porch.',w:'summer garden weeds tomatoes sweet strawberries helpers porch',k:'pull water says are',g:[['tomatoes','to ma toes',1],['strawberries','straw ber ries',0]]},
+{id:'3-16',t:'Snow Day',f:'Story',x:'When Mia woke up, everything outside was white. School was closed because of the snow! She put on her boots, hat and mittens and ran outside. She made a snow angel and threw snowballs with her brother.',w:'woke white closed boots mittens snowballs threw',k:'was school because put angel brother',tip:'In angel, the a says its name and g says /j/: AYN-jel.'},
+{id:'4-1',t:'The Snowman',f:'Story review',x:'Last winter, Nora and her dad built a snowman in the yard. They gave him a carrot nose and two black buttons for eyes. Nora wrapped her red scarf around his neck. “Now you will not be cold,” she said. That night, the wind blew and the snow fell. In the morning, Nora ran to the window. The snowman was still there, and the scarf was flapping in the wind. He looked happy, and so was Nora.',w:'snowman scarf neck blew window flapping',k:'built they two eyes said was there'},
+{id:'4-2',t:'Busy Bees',f:'Science facts',x:'Bees are small, but they do a big job. They fly from flower to flower to drink nectar. While they drink, yellow dust called pollen sticks to their fuzzy bodies. When a bee visits the next flower, some of the pollen falls off. This helps plants make seeds and fruit. Bees also turn nectar into honey. Without bees, we would have fewer apples, berries and pumpkins.',w:'bees fly flower drink yellow fuzzy seeds pumpkins',k:'busy are they do their some of fruit honey would'},
+{id:'4-3',t:'The Wiggly Tooth',f:'Story review',x:'Mina had a wiggly tooth. She wiggled it at breakfast and wiggled it at lunch. At dinner, she bit into a crunchy apple, and out it came! Mina laughed and held up the tiny tooth. That night, she put it under her pillow. When she woke up, the tooth was gone. In its place was a shiny coin and a note that said, “Great job, Mina!”',w:'wiggly tooth crunchy tiny pillow woke shiny coin note',k:'breakfast laughed put was gone said great'},
+{id:'4-4',t:'A Trip to the Zoo',f:'Story review',x:'On Saturday, my class went on a trip to the zoo. First, we saw monkeys swinging from tree to tree. One monkey threw a banana peel at our teacher! Next, we watched the penguins dive into the cold water. The giraffe was the tallest animal there. Its neck was longer than a ladder. At the end of the day, we were tired, but we all wanted to come back again.',w:'class trip zoo swinging threw peel penguins dive tallest ladder',k:'one our watched water giraffe was were come again'},
+{id:'4-5',t:'Look at the Moon',f:'Science facts',x:'Have you ever looked up at the moon at night? The moon does not make its own light. It shines because light from the sun bounces off it. The moon also seems to change shape. Some nights it looks like a thin smile, and some nights it is a big round ball. These shapes are called phases. In 1969, two astronauts became the first people to walk on the moon.',w:'moon light shines bounces change shape smile round',k:'have does because some called phases two people walk',tip:'Read 1969 as “nineteen sixty-nine.” In phases, ph says /f/.',g:[['astronauts','as tro nauts',0]]},
+{id:'4-6',t:'Sunday Pancakes',f:'Story review',x:'Dad and I make pancakes every Sunday. First, we crack two eggs into a big bowl. Then we add milk, flour and a little sugar. I stir the batter with a wooden spoon until it is smooth. Dad pours small circles into the hot pan. When bubbles pop on top, he flips them over. We stack the pancakes up high and pour on sweet syrup. It is the best breakfast of the week!',w:'pancakes crack bowl stir spoon smooth bubbles flips stack sweet syrup',k:'two flour sugar pours pour breakfast of'},
+{id:'4-7',t:'The Robot Contest',f:'Story',x:'Our class entered a robot contest at the science museum. Our robot was small and painted bright yellow. It could pick up a cup and carry it across a table. On the day of the contest, the robot stopped in the middle of the table! Everyone held their breath. Then Hana pressed a button, and the robot started again. It placed the cup at the very end of the table. We did not win first prize, but we got a ribbon for teamwork.',w:'robot contest museum painted middle pressed placed ribbon teamwork',k:'our was could their breath science',tip:'In breath, ea sounds like short e: BRETH. In science, sc says s.',g:[['museum','mu se um',1]]},
+{id:'4-8',t:'Penguins',f:'Science facts',x:'Penguins are birds, but they cannot fly. Instead, they are amazing swimmers. Their wings work like flippers and help them zoom through the water. Most penguins live in the southern half of the world, where the water is cold. Emperor penguins live in Antarctica, the coldest place on Earth. A father emperor penguin keeps the egg warm on his feet for about two months.',w:'penguins swimmers wings flippers zoom southern coldest',k:'are their work world water warm two',tip:'In southern, ou sounds like u: SUTH-ern.',g:[['Antarctica','Ant arc ti ca',1],['emperor','em per or',0]]},
+{id:'4-9',t:'The Surprise Party',f:'Story',x:'Next Saturday is Mom’s birthday, so Dad and I are planning a surprise party. We made a list of everything we need: balloons, candles and a chocolate cake. I wrote invitations for her friends and hid them in my backpack. On Saturday morning, Dad will take Mom to the park. While they are gone, my aunt and I will decorate the living room. When Mom opens the door, we will all jump out and shout, “Surprise!”',w:'planning surprise balloons candles invitations backpack decorate',k:'are friends gone aunt door chocolate',tip:'Most people say chocolate in two beats: CHOK-lit.',g:[['invitations','in vi ta tions',2],['decorate','dec o rate',0]]},
+{id:'4-10',t:'Volcanoes',f:'Science facts',x:'A volcano is an opening in the Earth’s surface. Deep underground, it is so hot that rock melts. This melted rock is called magma. When magma comes out of a volcano, we call it lava. Lava can be hotter than an oven! When lava cools down, it turns into hard rock. Over many years, this new rock can build tall mountains and even new islands.',w:'volcano opening underground melts magma lava hotter cools mountains',k:'earth’s surface called comes many islands',tip:'In islands, the s is silent: EYE-lands.',g:[['underground','un der ground',2],['volcano','vol ca no',1]]},
+{id:'4-11',t:'The Brave Little Turtle',f:'Story',x:'A little turtle hatched on a sandy beach at night. The moon was shining on the ocean, and the turtle crawled toward the light. Hungry birds were waiting, and big crabs ran across the sand. The turtle was scared, but it did not stop. At last, a wave washed over it and carried it into the sea. The little turtle swam and swam until the beach was far behind.',w:'turtle hatched sandy shining crawled hungry scared washed swam',k:'ocean toward were was',tip:'In ocean, ce sounds like sh: OH-shun.'},
+{id:'4-12',t:'The Old Lighthouse',f:'Story',x:'Grandpa took me to visit an old lighthouse by the sea. We climbed one hundred and twenty steps to the top. My legs were tired, but the view was amazing! I could see boats, birds and a tiny island far away. Grandpa told me that long ago, a keeper lived in the lighthouse. Every night, he lit a big lamp so ships would not crash into the rocks. Today, the light turns on by itself.',w:'lighthouse hundred twenty steps amazing keeper lamp ships crash',k:'one were view could island would',tip:'In view, iew sounds like you: VYOO.'},
 {id:'1-1',f:'Short a',x:'Pam has a black backpack, a map and a fantastic plan.',w:'Pam has black backpack map fantastic plan'},
 {id:'1-2',f:'Short e',x:'Ted left his red helmet next to the tent at the end of the trip.',w:'Ted left red helmet next tent end',k:'of'},
 {id:'1-3',f:'Short i',x:'The children will visit a big pink castle on a misty hill.',w:'children will visit big pink misty hill',k:'castle',tip:'The t in castle is silent: KAS-ul.'},
@@ -220,91 +307,111 @@ const D=[
 {id:'1-10',f:'L and R',x:'Laura really loves riding her little red bicycle along the river.',w:'Laura really loves riding little red along river',k:'bicycle',tip:'L: your tongue touches the top, behind your teeth. R: your tongue pulls back and touches nothing.'},
 {id:'1-11',f:'F, V, P and B',x:'Victor found five purple balloons and a very big birthday present.',w:'Victor found five purple balloons very big birthday present',tip:'F and V: your top teeth touch your bottom lip. P and B: your lips pop.'},
 {id:'1-12',f:'Tricky words',x:'Two of my friends said they were busy, so they could not come again.',w:'not',k:'two of friends said they were busy could come again',tip:'Tricky words do not sound the way they look. Listen first!'},
-{id:'2-1',f:'Magic e: a_e',x:'Jake made a cake for Kate. He gave her a slice on a plate.',w:'Jake made cake Kate gave plate slice',tip:'Magic e is quiet, but it makes the a say its name: cap → cape.'},
-{id:'2-2',f:'Magic e: i_e and o_e',x:'Mike rode his bike up the hill. At the top, he had a nice time with his kite.',w:'Mike rode bike nice time kite'},
-{id:'2-3',f:'ai and ay',x:'It rained all day in May. We stayed in and played a game with a toy train.',w:'rained day May stayed played train'},
-{id:'2-4',f:'ee and ea',x:'Pete sees three green trees. He eats a peach under the leaves.',w:'sees three green trees eats peach leaves'},
-{id:'2-5',f:'oa and ow',x:'A goat in a coat rows a boat. The snow blows, but the goat goes on.',w:'goat coat rows boat snow blows goes'},
-{id:'2-6',f:'igh and y',x:'The night sky is bright. I try to fly my kite up high.',w:'night sky bright try fly high'},
-{id:'2-7',f:'ar and or',x:'A shark swims far from the shore. It is dark and stormy out there.',w:'shark far shore dark stormy',k:'there'},
-{id:'2-8',f:'er, ir and ur',x:'The girl in the purple shirt saw a bird. It turned and flew over the fern.',w:'girl purple shirt bird turned over fern',tip:'er, ir and ur all make the same sound, like in her.'},
-{id:'2-9',f:'oo, ew and ue',x:'Sue drew a blue moon at noon. She used a new pen and some glue.',w:'Sue drew blue moon noon new glue',k:'some'},
-{id:'2-10',f:'Tricky words',x:'My friend could not come to school because she was sick. I said, “Get well soon!”',w:'sick well soon',k:'friend could come school because was said'},
-{id:'2-11',f:'Soft c and g',x:'The giant ate rice in the city. Then he drank a glass of orange juice.',w:'giant rice city orange juice',k:'of',tip:'Before e, i or y, c often says /s/ and g often says /j/.'},
-{id:'2-12',f:'-ing words',x:'We are baking cookies and making a big mess. Dad is singing and laughing at the flour on my nose!',w:'baking making singing',k:'are laughing flour',tip:'bake → baking: drop the e, then add -ing. Flour sounds just like flower.'},
-{id:'3-1',t:'The Loud Cow',f:'ou and ow',x:'A brown cow lived on a farm near town. Every morning, she shouted, “Moo!” The sound was so loud that the owl woke up. “Please be quiet now,” said the owl with a frown.',w:'brown cow town shouted sound loud owl now frown',k:'was said'},
-{id:'3-2',t:'Roy’s Coins',f:'oi and oy',x:'Roy has a toy box full of coins. He counts them with joy. One day, he hears a noise. His little sister is playing with his coins! Roy points and says, “Let’s count them together.”',w:'Roy toy coins joy noise points',k:'full of one says'},
-{id:'3-3',t:'The Knight and the Lamb',f:'Silent letters',x:'The knight knocked on the gate. He wrote a short note with his thumb. “I know the lamb is lost,” he wrote. Then he climbed the hill to find it.',w:'knight knocked wrote thumb know lamb climbed',tip:'Some letters are quiet: the k in kn, the w in wr, the b in mb, and gh in knight.'},
-{id:'3-4',t:'A Day at the Pool',f:'-ed endings',x:'Yesterday, Ben jumped into the pool. He splashed and played with his friends. Then he rested on a towel. His mom smiled and waved.',w:'jumped splashed played rested smiled waved',k:'friends',tip:'-ed can sound like t (jumped), d (played) or id (rested). Don’t say jump-ed!'},
-{id:'3-5',t:'The Lost Puppy',f:'Mixed review',x:'Max found a puppy in the park. It was wet and cold. Max wrapped it in his scarf and carried it home. His mother gave it a warm bath. Now the puppy sleeps on Max’s bed every night.',w:'found puppy park scarf wrapped sleeps night',k:'was mother warm'},
-{id:'3-6',t:'At the Beach',f:'Mixed review',x:'We went to the beach on a hot day. The waves were big, and the sand was soft. My brother built a sandcastle. I found three shells and a crab. We ate ice cream until the sun went down.',w:'beach waves sand soft shells crab cream down',k:'were was brother built sandcastle'},
-{id:'3-7',t:'Owls',f:'ow, ar, ur, igh',x:'Owls are birds that hunt at night. They have big eyes that help them see in the dark. An owl can turn its head almost all the way around. It flies without making a sound. That is why mice do not hear it coming.',w:'owls owl night dark turn flies sound',k:'are they eyes head do'},
-{id:'3-8',t:'My Busy Morning',f:'Blends and digraphs',x:'Every morning, my alarm rings at seven. I brush my teeth and wash my face. Then I eat toast with jam for breakfast. I grab my bag and run to catch the bus. Some days, I am almost late!',w:'alarm rings brush teeth grab catch',k:'wash breakfast some'},
-{id:'4-1',t:'The Snowman',f:'Story review',x:'Last winter, Nora and her dad built a snowman in the yard. They gave him a carrot nose and two black buttons for eyes. Nora wrapped her red scarf around his neck. “Now you will not be cold,” she said. That night, the wind blew and the snow fell. In the morning, Nora ran to the window. The snowman was still there, and the scarf was flapping in the wind. He looked happy, and so was Nora.',w:'snowman scarf neck blew window flapping',k:'built they two eyes said was there'},
-{id:'4-2',t:'Busy Bees',f:'Science facts',x:'Bees are small, but they do a big job. They fly from flower to flower to drink nectar. While they drink, yellow dust called pollen sticks to their fuzzy bodies. When a bee visits the next flower, some of the pollen falls off. This helps plants make seeds and fruit. Bees also turn nectar into honey. Without bees, we would have fewer apples, berries and pumpkins.',w:'bees fly flower drink yellow fuzzy seeds pumpkins',k:'busy are they do their some of fruit honey would'},
-{id:'4-3',t:'The Wiggly Tooth',f:'Story review',x:'Mina had a wiggly tooth. She wiggled it at breakfast and wiggled it at lunch. At dinner, she bit into a crunchy apple, and out it came! Mina laughed and held up the tiny tooth. That night, she put it under her pillow. When she woke up, the tooth was gone. In its place was a shiny coin and a note that said, “Great job, Mina!”',w:'wiggly tooth crunchy tiny pillow woke shiny coin note',k:'breakfast laughed put was gone said great'},
-{id:'4-4',t:'A Trip to the Zoo',f:'Story review',x:'On Saturday, my class went on a trip to the zoo. First, we saw monkeys swinging from tree to tree. One monkey threw a banana peel at our teacher! Next, we watched the penguins dive into the cold water. The giraffe was the tallest animal there. Its neck was longer than a ladder. At the end of the day, we were tired, but we all wanted to come back again.',w:'class trip zoo swinging threw peel penguins dive tallest ladder',k:'one our watched water giraffe was were come again'},
-{id:'4-5',t:'Look at the Moon',f:'Science facts',x:'Have you ever looked up at the moon at night? The moon does not make its own light. It shines because light from the sun bounces off it. The moon also seems to change shape. Some nights it looks like a thin smile, and some nights it is a big round ball. These shapes are called phases. In 1969, two astronauts became the first people to walk on the moon.',w:'moon light shines bounces change shape smile round',k:'have does because some called phases two people walk',tip:'Read 1969 as “nineteen sixty-nine.” In phases, ph says /f/.'},
-{id:'4-6',t:'Sunday Pancakes',f:'Story review',x:'Dad and I make pancakes every Sunday. First, we crack two eggs into a big bowl. Then we add milk, flour and a little sugar. I stir the batter with a wooden spoon until it is smooth. Dad pours small circles into the hot pan. When bubbles pop on top, he flips them over. We stack the pancakes up high and pour on sweet syrup. It is the best breakfast of the week!',w:'pancakes crack bowl stir spoon smooth bubbles flips stack sweet syrup',k:'two flour sugar pours pour breakfast of'}
+{id:'1-13',f:'-ed endings',x:'We jumped, laughed and shouted when our team finally scored a goal.',w:'jumped shouted scored',k:'laughed our',tip:'-ed can sound like t (jumped), d (scored) or id (shouted).'},
+{id:'1-14',f:'Magic e',x:'The brave knight rode a white horse across the frozen lake.',w:'brave rode white frozen lake',k:'knight',tip:'In knight, the k and gh are silent: NITE.'},
+{id:'1-15',f:'Compound words',x:'My grandmother keeps a goldfish, a sunflower and a teapot in her bedroom.',w:'grandmother goldfish sunflower teapot bedroom',tip:'A compound word is two small words put together: gold + fish.'},
+{id:'1-16',f:'Two-syllable words',x:'The tiny rabbit hopped into the garden and nibbled a carrot.',w:'tiny rabbit garden nibbled carrot',tip:'Clap the beats: rab-bit, gar-den, nib-bled, car-rot.'},
+{id:'1-17',f:'Soft c and g',x:'The gentle giant danced in the city center under an orange moon.',w:'gentle giant danced city center orange'},
+{id:'1-18',f:'Asking a question',x:'Where did you put the library books that we borrowed yesterday?',w:'library borrowed yesterday',k:'where put',tip:'Listen to how Michael’s voice moves at the end of a question.'}
 ];
+const ROUNDS=5;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>ymd(new Date());
 const fmt=n=>n.toLocaleString('en-US');
+const norm=w=>w.toLowerCase().replace(/’/g,"'");
 const CK='<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',DASH='<svg class="i" viewBox="0 0 24 24"><path d="M7 12h10"/></svg>';
-const MAX=30,starsOf=sc=>sc==null?0:sc>=30?3:sc>=20?2:sc>=10?1:0;
+const BOLT='<svg viewBox="0 0 28 28" aria-hidden="true"><path class="bs" d="M14 7.5V4.2" fill="none" stroke-width="2.2" stroke-linecap="round"/><circle class="bf" cx="14" cy="3.2" r="2.2"/><rect class="bf" x="3" y="7.5" width="22" height="17.5" rx="5"/><circle class="be" cx="10" cy="15.5" r="2.6"/><circle class="be" cx="18" cy="15.5" r="2.6"/><rect class="be" x="10.5" y="20.2" width="7" height="2" rx="1"/></svg>';
+const CUP='<svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>';
 
 D.forEach(it=>{
- it.lv={w:1,1:2,2:3,3:4,4:5}[it.id.split('-')[0]];
+ it.lv={b:1,2:2,3:3,4:4,1:5,w:6}[it.id.split('-')[0]];
  if(it.word){it.isWord=true;it.x=it.word;it.f=it.syl.split(' ').length+' syllables';it.w=it.word}
- const fw=new Set((it.w||'').toLowerCase().split(' ')),kw=new Set((it.k||'').toLowerCase().split(' ').filter(Boolean));
+ const fw=new Set((it.w||'').split(' ').filter(Boolean).map(norm)),kw=new Set((it.k||'').split(' ').filter(Boolean).map(norm)),gw=new Set((it.g||[]).map(x=>norm(x[0])));
  const ss=it.x.match(/[^.!?]+[.!?]+[”"’]?\s*|[^.!?]+$/g)||[it.x];
- it.s=ss.map(t=>t.trim()).filter(Boolean).map(t=>{const ws=[];t.replace(/[A-Za-z0-9’']+(?:-[A-Za-z]+)*/g,(m,o)=>{const n=m.toLowerCase().replace(/’/g,"'");ws.push({t:m,o,c:kw.has(n)?'k':fw.has(n)?'f':''});return m});return{t,ws}});
+ it.s=ss.map(t=>t.trim()).filter(Boolean).map(t=>{const ws=[];t.replace(/[A-Za-z0-9’']+(?:-[A-Za-z]+)*/g,(m,o)=>{const n=norm(m);ws.push({t:m,o,c:(kw.has(n)?'k':fw.has(n)?'f':'')+(gw.has(n)?' g':'')});return m});return{t,ws}});
  it.n=it.s.reduce((a,s)=>a+s.ws.length,0);
 });
 const byLv=lv=>D.filter(d=>d.lv===lv);
 
-/* state */
-let S=Object.assign({voice:'',slow:false,ko:true,who:'',players:[]},LS.get('echo.v2.s',{}));
-const saveS=()=>LS.set('echo.v2.s',S);
-let P;const pkey=()=>'echo.v2.p.'+(S.who||'Reader');
-function loadP(){P=Object.assign({pts:0,best:{},days:{},tt:{d:'',m:{}},takes:0},LS.get(pkey(),{}))}
+/* saved state: settings per device, progress and the match per reader */
+let S=Object.assign({voice:'',slow:false,ko:true,who:'',players:[],bolt:true},LS.get('echo.v2.s',{}),LS.get('echo.v3.s',{}));
+const saveS=()=>LS.set('echo.v3.s',S);
+let P;const pkey=()=>'echo.v3.p.'+(S.who||'Reader');
+const fresh=()=>({pts:0,best:{},days:{},tt:{d:'',m:{}},takes:0,rounds:0,hist:[],match:{n:1,res:[],my:[],bot:[]},mw:0,ml:0,md:0});
+function loadP(){let p=LS.get(pkey(),null);if(!p){const o=LS.get('echo.v2.p.'+(S.who||'Reader'),null);p=o?{pts:o.pts||0,days:o.days||{}}:{}}P=Object.assign(fresh(),p)}
 const saveP=()=>LS.set(pkey(),P);
 loadP();
-let cur=D[0],phase='ready',take=null,tok=0,menuLv=1;
+let cur=D[0],phase='ready',take=null,tok=0,menuLv=1,roundPending=true;
+const initial=()=>((S.who||'R').trim().charAt(0)||'R').toUpperCase();
 
-/* progress */
 function streak(){let n=0;const d=new Date();if(!(P.days[ymd(d)]>0))d.setDate(d.getDate()-1);while(P.days[ymd(d)]>0){n++;d.setDate(d.getDate()-1)}return n}
 function bestDay(){const t=today();let m=0;for(const k in P.days)if(k!==t)m=Math.max(m,P.days[k]);return m}
 
-/* render passage */
-function renderTop(){
- const its=byLv(cur.lv),i=its.indexOf(cur);
- $('#pts').innerHTML=`<b>${fmt(P.pts)}</b> points`;
+/* the match against Bolt */
+const matchOver=()=>P.match.res.length>=ROUNDS;
+function newMatch(){P.match={n:(P.match?P.match.n:0)+1,res:[],my:[],bot:[]}}
+function tally(){let y=0,b=0;P.match.res.forEach(r=>{if(r==='y')y++;else if(r==='b')b++});return{y,b}}
+function roundNo(){return matchOver()?1:P.match.res.length+1}
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function botScore(me){
+ const k=P.rounds||0;
+ if(k===0)return Math.max(5,me-ri(2,5));       /* very first round: Bolt just loses */
+ if(k===1)return Math.min(100,me+ri(2,5));     /* second round: Bolt just wins */
+ /* after that Bolt plays near the reader's recent level, a little below it on average */
+ const h=P.hist.slice(-4),base=h.length?h.reduce((a,b)=>a+b,0)/h.length:80,t=tally(),last=P.last||[];
+ let adj=-2;if(t.b-t.y>=2)adj-=4;if(t.y-t.b>=2)adj+=3;if(last.slice(-3).join('')==='yyy')adj+=4;
+ let bot=Math.max(25,Math.min(100,Math.round(base+adj+gauss()*6)));
+ if(last.slice(-2).join('')==='bb'&&bot>=me)bot=Math.max(5,me-ri(1,4));  /* never three Bolt wins in a row */
+ return bot;
 }
+function playRound(me){
+ if(matchOver())newMatch();
+ const bot=botScore(me),res=me>bot?'y':bot>me?'b':'d';
+ P.match.res.push(res);P.match.my.push(me);P.match.bot.push(bot);
+ P.rounds=(P.rounds||0)+1;P.hist=(P.hist||[]).concat(me).slice(-10);P.last=(P.last||[]).concat(res).slice(-5);
+ let bonus=res==='y'?20:0,end=null;
+ if(matchOver()){const t=tally();end=t.y>t.b?'y':t.b>t.y?'b':'d';if(end==='y'){P.mw++;bonus+=50}else if(end==='b')P.ml++;else P.md++}
+ return{me,bot,res,no:P.match.res.length,end,bonus,t:tally()};
+}
+function renderVS(){
+ document.body.classList.toggle('solo',!S.bolt);
+ const t=tally(),m=P.match,over=matchOver();
+ $('#vs').setAttribute('aria-label',`Match: you ${t.y}, Bolt ${t.b}`);
+ $('#vs').innerHTML=`<span class="av you">${esc(initial())}</span><span class="lab">You</span><b class="n">${t.y}</b><span class="pips">${Array.from({length:ROUNDS},(_,i)=>`<i class="${m.res[i]||''}${!over&&roundPending&&i===m.res.length?' now':''}"></i>`).join('')}</span><b class="n">${t.b}</b><span class="lab">Bolt</span><span class="av bolt">${BOLT}</span>`;
+}
+
+/* the page */
 function renderPage(){
  const its=byLv(cur.lv),i=its.indexOf(cur),b=P.best[cur.id];
  $('#lvl').textContent=`Level ${cur.lv} · ${i+1} of ${its.length}`;
  $('#focus').textContent=cur.f;
- $('#best').textContent=b==null?'':`Best ${b}/${MAX}`;
+ $('#best').textContent=b==null?'':`Best ${b}`;
  const h=$('#ttl');h.hidden=!cur.t;h.textContent=cur.t||'';
  const tx=$('#text');$('#key').hidden=!!cur.isWord;
  if(cur.isWord){const sy=cur.syl.split(' ');tx.className='';tx.innerHTML=`<div class="word"><span class="s" data-s="0"><span class="w" data-s="0" data-w="0">${esc(cur.word)}</span></span></div><div class="syl">${sy.map((x,i)=>i===cur.st?`<b>${esc(x)}</b>`:esc(x)).join('<i>·</i>')}</div><div class="gloss">${esc(cur.ko)}</div>`}
  else{tx.className='text'+(cur.n>45?' long':cur.n>18?' mid':'');
- tx.innerHTML=cur.s.map((s,si)=>{let h='',p=0;s.ws.forEach((w,wi)=>{h+=esc(s.t.slice(p,w.o))+`<span class="w ${w.c}" data-s="${si}" data-w="${wi}">${esc(w.t)}</span>`;p=w.o+w.t.length});return `<span class="s" data-s="${si}">${h+esc(s.t.slice(p))}</span>`}).join(' ')}
+  tx.innerHTML=cur.s.map((s,si)=>{let h='',p=0;s.ws.forEach((w,wi)=>{h+=esc(s.t.slice(p,w.o))+`<span class="w ${w.c}" data-s="${si}" data-w="${wi}">${esc(w.t)}</span>`;p=w.o+w.t.length});return `<span class="s" data-s="${si}">${h+esc(s.t.slice(p))}</span>`}).join(' ')}
+ const has=c=>cur.s.some(s=>s.ws.some(w=>w.c.split(' ').includes(c)));$('#kf').hidden=!has('f');$('#kk').hidden=!has('k');$('#kg').hidden=!has('g');
+ const bw=$('#bigw');bw.hidden=!(cur.g&&cur.g.length);bw.innerHTML=(cur.g||[]).map(([w,sy,st])=>`<span>${sy.split(' ').map((x,i)=>i===st?`<b>${esc(x)}</b>`:esc(x)).join('<i>·</i>')}</span>`).join('');
  const tp=$('#tip');tp.hidden=!cur.tip;tp.innerHTML=cur.tip?'<b>Tip:</b> '+esc(cur.tip):'';
- renderTop();
+ renderVS();
 }
 function steps(k){document.querySelectorAll('#steps li').forEach((li,i)=>{li.className=i<k?'past':i===k?'on':''})}
 
-/* action area */
+/* the action area at the bottom */
 const A=$('#act');
+const PLAY='<svg class="i" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>';
 function show(p,extra){
  phase=p;
  const stop='<button class="txt" data-a="pause">Stop</button>';
- if(p==='ready'){steps(-1);A.innerHTML=`<div class="row"><div class="say grow">Ready?<span class="ko">준비됐나요?</span></div><button class="go" data-a="start"><svg class="i" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>Start</button></div>`}
+ if(p==='ready'){steps(-1);
+  if(S.bolt&&roundPending){const first=!(P.rounds>0);A.innerHTML=`<div class="row"><span class="av bolt lg">${BOLT}</span><div class="say grow">Round ${roundNo()} of ${ROUNDS}<span class="sub">${first?'Meet Bolt, a robot reader. Read well to beat Bolt!':'Can you beat Bolt?'}</span><span class="ko">볼트를 이겨 보세요!</span></div><button class="go" data-a="start">${PLAY}Start</button></div>`}
+  else if(S.bolt){A.innerHTML=`<div class="row"><div class="say grow">Practice<span class="sub">This one does not count for the match.</span><span class="ko">연습이에요</span></div><button class="go" data-a="start">${PLAY}Start</button></div>`}
+  else A.innerHTML=`<div class="row"><div class="say grow">Ready?<span class="ko">준비됐나요?</span></div><button class="go" data-a="start">${PLAY}Start</button></div>`}
  else if(p==='listen'){steps(0);A.innerHTML=`<div class="row"><span class="spk"></span><div class="say grow">Listen and follow along<span class="ko">잘 듣고 따라 보세요</span></div>${stop}</div>`}
  else if(p==='count'){steps(1);A.innerHTML=`<div class="row"><div class="num" id="cnum">3</div><div class="say grow">Get ready to read<span class="ko">읽을 준비!</span></div>${stop}</div>`}
  else if(p==='rec'){steps(2);A.innerHTML=`<div class="row"><span class="dot"></span><div class="say grow">Your turn. Read it out loud<span class="ko">소리 내어 읽어 보세요</span></div><button class="out" data-a="done">I’m done</button></div><div class="wave"><canvas id="wave"></canvas></div>`}
@@ -313,7 +420,7 @@ function show(p,extra){
  else if(p==='msg'){steps(-1);A.innerHTML=extra}
 }
 
-/* voices */
+/* voices: Michael's recordings first, the device's own voice as a fallback */
 let voices=[],keep=[];
 const TTS='speechSynthesis' in window;
 let MAN=null,BASE='';
@@ -333,7 +440,7 @@ const voice=()=>voices.find(v=>v.voiceURI===S.voice)||voices[0]||null;
 if(TTS){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;let n=0;const iv=setInterval(()=>{if(voices.length||++n>20)clearInterval(iv);else loadVoices()},250)}
 (async()=>{for(const b of BASES){try{const r=await fetch(b+'audio.json',{cache:'no-cache'});if(r.ok){const j=await r.json();if(j&&j.p){MAN=j;BASE=b;break}}}catch(e){}}loadVoices()})();
 
-/* one shared audio element: model, words and the reader's own take */
+/* one shared audio element plays Michael, single words and the reader's own take */
 const au=new Audio();au.preload='auto';let what=null,onEnd=null,wordEl=null;
 function setRate(r){au.defaultPlaybackRate=r;au.playbackRate=r;try{au.preservesPitch=true;au.webkitPreservesPitch=true}catch(e){}}
 au.onended=()=>{const w=what;what=null;if(w==='word'){if(wordEl)wordEl.classList.remove('say');return}const f=onEnd;onEnd=null;if(f)f()};
@@ -349,7 +456,7 @@ function readModel(done){
  what='model';onEnd=()=>{clearHL();done()};au.src=BASE+'p/'+it.id+'.mp3';setRate(S.slow?.8:1);
  const p=au.play();if(p&&p.catch)p.catch(err=>{if(my!==tok)return;what=null;onEnd=null;if(err&&err.name==='NotAllowedError'){show('ready');return}ttsItem(done)});
  let ls=-1,lw=-9;const loop=()=>{if(my!==tok||what!=='model')return;const t=au.currentTime;let si=-1;m.s.forEach((x,i)=>{if(t>=x[0]-.05)si=i});
-  if(si>=0){if(si!==ls){hlS(si);ls=si;lw=-9}const x=m.s[si],f=(t-x[0])/Math.max(.1,x[1]-x[0]),k=f<=1?wAt(it.s[si],f):-1;if(k!==lw){hlW(si,k);lw=k}}
+  if(si>=0&&si<it.s.length){if(si!==ls){hlS(si);ls=si;lw=-9}const x=m.s[si],f=(t-x[0])/Math.max(.1,x[1]-x[0]),k=f<=1?wAt(it.s[si],f):-1;if(k!==lw){hlW(si,k);lw=k}}
   requestAnimationFrame(loop)};requestAnimationFrame(loop);
 }
 function utter(t,rate){const u=new SpeechSynthesisUtterance(t.replace(/[“”]/g,'"').replace(/’/g,"'"));u.lang='en-US';const v=voice();if(v)u.voice=v;u.rate=rate;return u}
@@ -367,103 +474,172 @@ function ttsItem(done){
 }
 function sayWord(w,el){
  if(phase==='listen'||phase==='count'||phase==='rec')return;
- const key=w.toLowerCase().replace(/’/g,"'");quiet();if(phase==='play')show('done',doneHTML());
+ const key=norm(w);quiet();if(phase==='play'&&take)showResult(true);
  document.querySelectorAll('.say').forEach(e=>e.classList.remove('say'));wordEl=el;if(el)el.classList.add('say');
  if(useRec()&&MAN.w[key]){what='word';au.src=BASE+'w/'+MAN.w[key]+'.mp3';setRate(1);const p=au.play();if(p&&p.catch)p.catch(()=>{if(el)el.classList.remove('say')});return}
  if(!TTS)return;const u=utter(w,.75);u.onend=u.onerror=()=>{if(el)el.classList.remove('say')};keep=[u];speechSynthesis.speak(u);
 }
 
-/* sound cues and microphone */
+/* sound cues */
 let AC=null;
 function initAC(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state!=='running')AC.resume()}catch(e){}}
 function beep(f,d){if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.18,AC.currentTime+.01);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+.02)}catch(e){}}
-function countdown(){
- const my=tok;show('count');let n=cur.isWord?2:3;const ce=$('#cnum');if(ce)ce.textContent=n;beep(660,.12);
- const iv=setInterval(()=>{if(my!==tok||phase!=='count'){clearInterval(iv);return}n--;const e=$('#cnum');
-  if(n>0){if(e)e.textContent=n;beep(660,.12)}else{clearInterval(iv);beep(990,.22);setTimeout(()=>{if(my===tok&&phase==='count')record()},250)}},1000);
-}
+function sfx(r){if(r==='y'){beep(784,.12);setTimeout(()=>beep(1046,.22),130)}else if(r==='b'){beep(440,.14);setTimeout(()=>beep(349,.24),150)}else beep(660,.16)}
+
+/* microphone: it is switched on during the countdown, so the first word is never cut off */
 let rec=null;
-async function record(){
- const my=tok;
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){msg('This browser can’t record. Try Chrome or Safari on a newer device.','이 브라우저는 녹음이 안 돼요.');return}
- let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
- catch(e){msg('The microphone is off. Ask a grown-up to allow the microphone for this page, then try again.','마이크가 꺼져 있어요. 어른에게 마이크 허용을 부탁하세요.');return}
- if(my!==tok){stream.getTracks().forEach(t=>t.stop());return}
+async function openMic(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)throw new Error('norec');
+ const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
  initAC();const an=AC.createAnalyser();an.fftSize=1024;const src=AC.createMediaStreamSource(stream);src.connect(an);
- const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||'';
- let mr;try{mr=new MediaRecorder(stream,mime?{mimeType:mime}:undefined)}catch(e){mr=new MediaRecorder(stream)}
- const it=cur,r={stream,src,mr,chunks:[],fr:[],t0:performance.now(),buf:new Uint8Array(an.fftSize),it,my};rec=r;
- const quietLim=it.isWord?1:it.n>30?2.6:1.8,minDur=it.isWord?.3:Math.max(1.2,it.n*.25),maxDur=it.isWord?8:Math.max(15,Math.round(it.n*1.6)+8),noVoice=it.isWord?6:9;let noise=1,first=-1,last=-1;
+ const m={stream,src,an,nz:1,buf:new Uint8Array(an.fftSize)};
+ m.iv0=setInterval(()=>{m.nz=Math.min(m.nz,rmsOf(m))},50);
+ return m;
+}
+function rmsOf(m){m.an.getByteTimeDomainData(m.buf);let s=0;for(let i=0;i<m.buf.length;i++){const v=(m.buf[i]-128)/128;s+=v*v}return Math.sqrt(s/m.buf.length)}
+function closeMic(m){if(!m||m.err)return;clearInterval(m.iv0);m.stream.getTracks().forEach(t=>t.stop());try{m.src.disconnect()}catch(e){}}
+function countdown(){
+ const my=tok;show('count');let n=cur.isWord?2:3;$('#cnum').textContent=n;beep(660,.12);
+ const micP=openMic().then(m=>{if(my!==tok){closeMic(m);return null}return m},e=>({err:e}));
+ const iv=setInterval(()=>{
+  if(my!==tok||phase!=='count'){clearInterval(iv);micP.then(closeMic);return}
+  n--;if(n>0){$('#cnum').textContent=n;beep(660,.12);return}
+  clearInterval(iv);beep(990,.22);
+  micP.then(m=>{if(!m)return;if(m.err){micFail(m.err);return}if(my!==tok||phase!=='count'){closeMic(m);return}record(m)});
+ },1000);
+}
+function micFail(e){if(e&&e.message==='norec')msg('This browser can’t record. Try Chrome or Safari on a newer device.','이 브라우저는 녹음이 안 돼요.');else msg('The microphone is off. Ask a grown-up to allow the microphone for this page, then try again.','마이크가 꺼져 있어요. 어른에게 마이크 허용을 부탁하세요.')}
+function record(m){
+ const it=cur,my=tok;clearInterval(m.iv0);
+ const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(x=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x))||'';
+ let mr;try{mr=new MediaRecorder(m.stream,mime?{mimeType:mime}:undefined)}catch(e){mr=new MediaRecorder(m.stream)}
+ const r=Object.assign(m,{mr,chunks:[],fr:[],t0:performance.now(),it,my});rec=r;
+ const quietLim=it.isWord?1:it.n>30?2.6:1.8,minDur=it.isWord?.3:Math.max(1.2,it.n*.25),maxDur=it.isWord?8:Math.max(15,Math.round(it.n*1.6)+8),noVoice=it.isWord?6:9;
+ const thr=Math.max(.02,Math.min(m.nz,.05)*3);let first=-1,last=-1;
  mr.ondataavailable=e=>{if(e.data&&e.data.size)r.chunks.push(e.data)};
  mr.onstop=()=>finishRec(r);mr.start(250);show('rec');
- r.iv=setInterval(()=>{an.getByteTimeDomainData(r.buf);let s=0;for(let i=0;i<r.buf.length;i++){const v=(r.buf[i]-128)/128;s+=v*v}const rms=Math.sqrt(s/r.buf.length);r.fr.push(rms);
-  const t=(performance.now()-r.t0)/1000;if(t<.4)noise=Math.min(noise,rms);const thr=Math.max(.02,Math.min(noise,.05)*3);
-  if(rms>thr){if(first<0)first=t;last=t}
+ r.iv=setInterval(()=>{const v=rmsOf(r);r.fr.push(v);const t=(performance.now()-r.t0)/1000;
+  if(t>.22&&v>thr){if(first<0)first=t;last=t}
   drawLive(r.fr);
   if((first>=0&&t-last>quietLim&&t-first>minDur)||t>maxDur||(first<0&&t>noVoice))stopRec()},50);
 }
 function stopRec(){const r=rec;if(!r||r.stopping)return;r.stopping=true;clearInterval(r.iv);r.dur=(performance.now()-r.t0)/1000;try{r.mr.state!=='inactive'?r.mr.stop():finishRec(r)}catch(e){finishRec(r)}}
 function dropRec(){const r=rec;if(!r)return;r.dropped=true;stopRec()}
 function finishRec(r){
- if(r.done)return;r.done=true;rec=null;r.stream.getTracks().forEach(t=>t.stop());try{r.src.disconnect()}catch(e){}
+ if(r.done)return;r.done=true;rec=null;closeMic(r);
  if(r.dropped||r.my!==tok)return;
  const blob=new Blob(r.chunks,{type:r.mr.mimeType||'audio/webm'});if(take&&take.url)URL.revokeObjectURL(take.url);
- const dt=r.dur/Math.max(1,r.fr.length);take={url:URL.createObjectURL(blob),dur:r.dur,fr:r.fr,a:analyze(r.fr,dt,r.it.n,r.it.isWord),id:r.it.id,scored:false};
- if(!take.a.ok){msg(r.it.isWord?'I couldn’t hear the word. Say it in a strong voice.':'I couldn’t hear the whole passage. Read every word in a strong voice.','목소리가 잘 안 들려요. 크게 다시 읽어 보세요.',true);return}
- score();playMine(()=>{if(phase==='play')show('done',doneHTML())});
+ const dt=r.dur/Math.max(1,r.fr.length),fr=r.fr.map((x,i)=>i*dt<.22?0:x);
+ take={url:URL.createObjectURL(blob),dur:r.dur,fr,a:analyze(fr,dt,r.it),id:r.it.id};
+ if(!take.a.ok){msg(r.it.isWord?'I couldn’t hear the word. Say it in a strong voice.':'I couldn’t hear the whole passage. Read every word in a strong voice.','목소리가 잘 안 들려요. 크게 다시 읽어 보세요.');return}
+ score();playMine(()=>{if(phase==='play')showResult(false)});
 }
-function analyze(fr,dt,n,isW){
+function analyze(fr,dt,it){
+ const n=it.n,isW=!!it.isWord;
  const so=[...fr].sort((a,b)=>a-b),q=p=>so[Math.min(so.length-1,Math.floor(p*so.length))];
  const thr=Math.max(.01,q(.1)*3,q(.95)*.15),v=fr.map(x=>x>thr),g=Math.max(1,Math.round(.2/dt));
  let i=0;while(i<v.length){if(!v[i]){let j=i;while(j<v.length&&!v[j])j++;if(i>0&&j<v.length&&j-i<=g)for(let k=i;k<j;k++)v[k]=true;i=j}else i++}
  const a=v.indexOf(true),b=v.lastIndexOf(true),voiced=v.filter(Boolean).length*dt;
- if(a<0)return{ok:false,v,stops:[]};
- const L=Math.round((isW?.5:1)/dt),stops=[];i=a;while(i<=b){if(!v[i]){let j=i;while(j<=b&&!v[j])j++;if(j-i>=L)stops.push([i,j]);i=j}else i++}
- const sec=(b-a+1)*dt,wpm=n/sec*60,free=Math.floor(n/30);
- if(isW)return{ok:voiced>=.25,v,stops,sec,free:0};
- return{ok:voiced>=Math.max(.6,n*.12),v,stops,sec,wpm,free,speedOk:wpm>=40&&wpm<=180};
+ if(a<0)return{ok:false,v,stops:[],dt};
+ const L=Math.round((isW?.45:1)/dt),stops=[];i=a;while(i<=b){if(!v[i]){let j=i;while(j<=b&&!v[j])j++;if(j-i>=L)stops.push([i,j]);i=j}else i++}
+ const sec=(b-a+1)*dt,r={ok:voiced>=(isW?.25:Math.max(.6,n*.12)),v,stops,sec,start:a*dt,free:isW?0:Math.floor(n/30),dt,wpm:n/sec*60};
+ if(isW){const m=MAN&&MAN.p[it.id],md=m?(m.s[0][1]-m.s[0][0]):it.syl.split(' ').length*.24;r.ratio=sec/md}
+ return r;
+}
+/* a score out of 100: start quickly, few long stops, a steady pace */
+function grade(a,it){
+ const pS=a.start>2?Math.min(20,(a.start-2)*8):0;
+ let pM=0;
+ if(it.isWord)pM=Math.min(50,a.stops.length*25);
+ else{const lens=a.stops.map(([x,y])=>(y-x)*a.dt).sort((p,q)=>q-p).slice(a.free);pM=Math.min(45,lens.reduce((s,l)=>s+Math.min(15,8+6*(l-1)),0))}
+ let pP=0,pace='ok';
+ if(it.isWord){const r=a.ratio;if(r<.8){pP=Math.min(30,(.8-r)*100);pace='fast'}else if(r>2.2){pP=Math.min(30,(r-2.2)*25);pace='slow'}}
+ else{const w=a.wpm;if(w<60){pP=Math.min(30,60-w);pace='slow'}else if(w>165){pP=Math.min(30,(w-165)*.6);pace='fast'}}
+ return{sc:Math.max(10,Math.round(100-pS-pM-pP)),pS,pM,pP,pace};
+}
+function score(){
+ const it=D.find(d=>d.id===take.id),g=grade(take.a,it);take.g=g;
+ const d=today();if(P.tt.d!==d)P.tt={d,m:{}};const n=(P.tt.m[it.id]||0)+1;P.tt.m[it.id]=n;
+ let earned=n>3?5:g.sc;
+ if(P.best[it.id]==null||g.sc>P.best[it.id])P.best[it.id]=g.sc;
+ if(S.bolt&&roundPending){take.round=playRound(g.sc);roundPending=false;earned+=take.round.bonus}
+ P.pts+=earned;P.days[d]=(P.days[d]||0)+earned;P.takes++;saveP();
+ $('#best').textContent=`Best ${P.best[it.id]}`;
 }
 function playMine(done){
  if(!take)return;quiet();const my=tok;show('play');what='mine';onEnd=()=>{drawWave(-1);if(done)done()};au.src=take.url;setRate(1);
- const p=au.play();if(p&&p.catch)p.catch(()=>{if(my!==tok)return;what=null;onEnd=null;show('done',doneHTML())});
+ const p=au.play();if(p&&p.catch)p.catch(()=>{if(my!==tok)return;what=null;onEnd=null;showResult(true)});
  const loop=()=>{if(my!==tok||what!=='mine')return;drawWave(Math.min(1,au.currentTime/take.dur));requestAnimationFrame(loop)};requestAnimationFrame(loop);
 }
 
-/* scoring: only what the page can measure */
-function score(){
- const a=take.a,it=D.find(d=>d.id===take.id);
- if(it.isWord){const m=MAN&&MAN.p[it.id],md=m?(m.s[0][1]-m.s[0][0]):it.syl.split(' ').length*.24;a.ratio=a.sec/md;a.speedOk=a.ratio>=.6&&a.ratio<=3}
- const sm=it.isWord?(a.stops.length?0:10):a.stops.length<=a.free?10:a.stops.length<=a.free+1?5:0,sp=a.speedOk?10:0,sc=10+sm+sp;
- const d=today();if(P.tt.d!==d)P.tt={d,m:{}};const n=(P.tt.m[it.id]||0)+1;P.tt.m[it.id]=n;
- let earned=n>3?Math.min(sc,3):sc;const prev=P.best[it.id];let best=false;
- if(prev==null||sc>prev){P.best[it.id]=sc;if(prev!=null){earned+=10;best=true}}
- P.pts+=earned;P.days[d]=(P.days[d]||0)+earned;P.takes++;saveP();
- take.s={sm,sp,sc,earned,best,capped:n>3};renderTop();$('#best').textContent=`Best ${P.best[it.id]}/${MAX}`;
+/* results */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function boltLine(R){
+ const d=Math.abs(R.me-R.bot);
+ if(R.end==='y')return pick(['You won the match! Good game!','You are a great reader. Good game!']);
+ if(R.end==='b')return 'I won the match! Good game. Want a rematch?';
+ if(R.end==='d')return 'A tie match! Let’s play again.';
+ if(R.res==='d')return 'A tie! We are both good readers.';
+ if(R.res==='y')return d<=5?pick(['Whoa! You beat me by a little bit!','So close! You won this one.']):pick(['Wow! You read so well. I need more practice!','You beat me by a lot. I will try harder!']);
+ return d<=5?pick(['I won by a tiny bit! Can you beat me next time?','So close! I got this one.']):pick(['I got this round. Start fast and read smooth to beat me!','My turn to win! Keep going and do not stop.']);
 }
-function doneHTML(){
- const a=take.a,s=take.s,ni=D.indexOf(cur)+1;
- const item=(ok,t)=>`<span class="${ok?'ok':''}">${ok?CK:DASH}${t}</span>`;
- const W=cur.isWord;
- const smT=W?(a.stops.length?'Broke it into pieces':'Said it in one go'):a.stops.length===0?'Smooth, no long stops':s.sm===10?`${a.stops.length} long stop${a.stops.length>1?'s':''}, fine for a long story`:`${a.stops.length} long stop${a.stops.length>1?'s':''}`;
- const spT=W?(a.ratio<.6?'Too quick. Say every beat':a.ratio>3?'A bit slow':'Every beat, not rushed'):a.wpm>180?'A bit fast':a.wpm<40?'A bit slow':'Steady speed';
- return `<div class="wave"><canvas id="wave"></canvas></div>
- <div class="res">${item(true,W?'Heard it':'Heard every part')}${item(s.sm>0,smT)}${item(s.sp>0,spT)}</div>
- <p class="score"><b>+${s.earned}</b>${s.best?'<em>New best on this passage.</em> ':''}This try ${s.sc}/${MAX}${s.capped?' · Try a new passage for full points':''}</p>
- <div class="btns"><button class="out" data-a="again">Try again</button>${ni<D.length?`<button class="go" data-a="next">${W?'Next word':'Next passage'}</button>`:'<button class="go" data-a="menu">All done</button>'}</div>
- <div class="row" style="gap:4px;margin-top:6px"><button class="txt" data-a="hearMe">Hear me again</button><button class="txt" data-a="compare">Michael, then me</button></div>`;
+function checks(g,a,W){
+ const it=(ok,t)=>`<span class="${ok?'ok':''}">${ok?CK:DASH}${t}</span>`,ns=a.stops.length,pl=ns>1?'s':'';
+ const st=g.pS===0?'Started quickly':'Start a little sooner';
+ const sm=W?(ns?'Broke it into pieces':'Said it in one go'):g.pM===0?(ns?'Smooth enough':'Smooth, no long stops'):`${ns} long stop${pl}`;
+ const pc=W?(g.pace==='fast'?'Too quick. Say every beat':g.pace==='slow'?'A bit slow':'Every beat, not rushed'):(g.pace==='fast'?'A bit fast':g.pace==='slow'?'A bit slow':'Good pace');
+ return it(g.pS===0,st)+it(g.pM===0,sm)+it(g.pace==='ok',pc);
 }
-function msg(en,ko,retry){quiet();show('msg',`<div class="row"><div class="say grow" style="font-size:17px">${esc(en)}<span class="ko">${esc(ko)}</span></div><button class="go" data-a="again">Try again</button></div>`)}
+function nextBtn(){
+ const ni=D.indexOf(cur)+1,W=cur.isWord;
+ if(S.bolt&&matchOver())return '<button class="go" data-a="newmatch">New match</button>';
+ if(ni>=D.length)return '<button class="go" data-a="menu">All done</button>';
+ return `<button class="go" data-a="next">${S.bolt?'Next round':W?'Next word':'Next passage'}</button>`;
+}
+const LINKS='<div class="row links"><button class="txt" data-a="hearMe">Hear me again</button><button class="txt" data-a="compare">Michael, then me</button></div>';
+function roundHTML(stat){
+ const R=take.round,g=take.g,a=take.a,me=R.me,bot=R.bot;
+ const v=R.res==='y'?['you','You win this round!','이번 라운드는 내가 이겼어요!']:R.res==='b'?['bolt','Bolt wins this round.','볼트가 이겼어요. 다음엔 이겨 봐요!']:['','It’s a tie!','비겼어요!'];
+ const lane=(who,nm,av,val)=>`<div class="lane ${who}${stat&&((who==='you'&&R.res==='y')||(who==='bolt'&&R.res==='b'))?' win':''}"><span class="av ${who}">${av}</span><span class="nm">${nm}</span><div class="tr"><i style="width:${stat?val:0}%"></i></div><b data-to="${val}">${stat?val:0}</b></div>`;
+ let end='';
+ if(R.end){const t=R.t;end=`<div class="matchend ${R.end==='b'?'bolt':''}">${R.end==='b'?`<span class="av bolt">${BOLT}</span>`:CUP}<div><b>${R.end==='y'?`You win the match, ${t.y} to ${t.b}!`:R.end==='b'?`Bolt wins the match, ${t.b} to ${t.y}.`:`The match is a tie, ${t.y} to ${t.b}.`}</b><span class="ko" style="display:block">${R.end==='y'?'경기에서 이겼어요!':R.end==='b'?'볼트가 경기에서 이겼어요.':'경기가 비겼어요.'}</span></div></div>`}
+ return `<p class="rh">Round ${R.no} of ${ROUNDS}</p><div class="race">${lane('you','You',esc(initial()),me)}${lane('bolt','Bolt',BOLT,bot)}</div>
+ <div class="later${stat?' show':''}" id="later"><p class="verdict ${v[0]}">${v[1]}</p><p class="ko" style="margin:2px 0 0">${v[2]}</p>
+ <p class="quote"><span class="av bolt sm">${BOLT}</span><span>“${esc(take.line||(take.line=boltLine(R)))}”</span></p>${end}
+ <div class="res">${checks(g,a,cur.isWord)}</div>
+ <div class="btns"><button class="out" data-a="again">Practice again</button>${nextBtn()}</div>${LINKS}</div>`;
+}
+function practiceHTML(){
+ const g=take.g,a=take.a,b=P.best[cur.id];
+ return `<div class="wave"><canvas id="wave"></canvas></div><p class="big">${g.sc}<small>/ 100${b!=null&&b>g.sc?` · best ${b}`:''}</small></p>
+ ${S.bolt?'<p class="note">Practice. It does not count for the match.</p>':''}<div class="res">${checks(g,a,cur.isWord)}</div>
+ <div class="btns"><button class="out" data-a="again">${S.bolt?'Practice again':'Try again'}</button>${nextBtn()}</div>${LINKS}`;
+}
+function showResult(stat){
+ if(!take||!take.g)return;
+ if(!take.round){show('done',practiceHTML());return}
+ const anim=!stat&&!take.shown;take.shown=true;
+ show('done',roundHTML(!anim));renderVS();
+ if(!anim)return;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,R=take.round;
+ document.querySelectorAll('.lane').forEach(l=>{const bar=l.querySelector('.tr i'),num=l.querySelector('b'),to=+num.dataset.to;
+  if(reduce){bar.style.width=to+'%';num.textContent=to;return}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.width=to+'%'}));
+  const t0=performance.now(),step=t=>{const p=Math.min(1,(t-t0)/1050),e=1-Math.pow(1-p,3);num.textContent=Math.round(to*e);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
+ setTimeout(()=>{const L=$('#later');if(!L)return;L.classList.add('show');const w=document.querySelector(R.res==='y'?'.lane.you':R.res==='b'?'.lane.bolt':'.none');if(w)w.classList.add('win');sfx(R.res)},reduce?0:1150);
+}
+function msg(en,ko){quiet();show('msg',`<div class="row"><div class="say grow" style="font-size:17px">${esc(en)}<span class="ko">${esc(ko)}</span></div><button class="go" data-a="again">Try again</button></div>`)}
 
-/* drawing the reader's voice as one line of bars */
+/* the reader's voice drawn as one line of bars */
 const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function cv(){const c=$('#wave');if(!c)return null;const w=c.clientWidth,h=c.clientHeight,d=window.devicePixelRatio||1;if(!w)return null;c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.scale(d,d);return{x,w,h}}
 function bars(x,w,h,fr,col){const bw=3,gp=2,nb=Math.max(1,Math.floor(w/(bw+gp))),per=fr.length/nb;let mx=.04;fr.forEach(f=>{if(f>mx)mx=f});
  for(let i=0;i<nb;i++){const s=Math.floor(i*per),e=Math.max(s+1,Math.floor((i+1)*per));if(s>=fr.length)break;let m=0;for(let k=s;k<e&&k<fr.length;k++)if(fr[k]>m)m=fr[k];
   const bh=Math.max(2,Math.sqrt(m/mx)*(h-6));x.fillStyle=typeof col==='function'?col(s,e):col;x.fillRect(i*(bw+gp),h/2-bh/2,bw,bh)}}
 function drawLive(fr){const c=cv();if(!c)return;const{x,w,h}=c,nb=Math.floor(w/5);bars(x,w,h,fr.slice(-nb),cssv('--rec'))}
-function drawWave(ph){const c=cv();if(!c||!take)return;const{x,w,h}=c,n=take.fr.length,ink=cssv('--ink'),mute=cssv('--rule'),acc=cssv('--acc'),stops=take.a.stops;
+function drawWave(ph){const c=cv();if(!c||!take)return;const{x,w,h}=c,n=take.fr.length,ink=cssv('--ink'),faint=cssv('--rule'),acc=cssv('--you'),stops=take.a.stops;
  const inStop=(s,e)=>stops.some(([a,b])=>s<b&&e>a);
- bars(x,w,h,take.fr,(s,e)=>ph>=0&&s/n<=ph?acc:inStop(s,e)?mute:ink);
+ bars(x,w,h,take.fr,(s,e)=>ph>=0&&s/n<=ph?acc:inStop(s,e)?faint:ink);
  x.fillStyle=cssv('--mute');x.font='12px Lexend, sans-serif';stops.forEach(([a,b])=>{const x0=a/n*w,x1=b/n*w;if(x1-x0>30)x.fillText('stop',x0+(x1-x0)/2-12,h-2)})}
 addEventListener('resize',()=>{if(take&&(phase==='done'||phase==='play'))drawWave(-1)});
 
@@ -471,22 +647,22 @@ addEventListener('resize',()=>{if(take&&(phase==='done'||phase==='play'))drawWav
 function dropTake(){if(take&&take.url){try{au.removeAttribute('src');au.load()}catch(e){}URL.revokeObjectURL(take.url)}take=null}
 function begin(){initAC();show('listen');readModel(()=>countdown())}
 function stopAll(){dropRec();quiet();show('ready')}
-function go(it,auto){dropRec();quiet();cur=it;dropTake();renderPage();try{history.replaceState(null,'','#'+it.id)}catch(e){}if(auto)begin();else show('ready')}
+function go(it,auto){dropRec();quiet();cur=it;dropTake();roundPending=S.bolt;renderPage();try{history.replaceState(null,'','#'+it.id)}catch(e){}if(auto)begin();else show('ready')}
 
 /* menu */
 function renderMenu(){
- const st=streak(),td=P.days[today()]||0,bd=bestDay(),mx=Math.max(td,bd,30),done=Object.keys(P.best).length;
+ const st=streak(),td=P.days[today()]||0,bd=bestDay(),mx=Math.max(td,bd,30),done=Object.keys(P.best).length,mt=P.mw+P.ml+P.md;
  $('#sname').textContent=(S.who||'Reader');
- $('#stat').innerHTML=`<div><b>${fmt(P.pts)}</b><span>points</span></div><div><b>${st}</b><span>day${st===1?'':'s'} in a row</span></div><div><b>${done}/${D.length}</b><span>passages read</span></div>`;
+ $('#stat').innerHTML=`<div><b>${fmt(P.pts)}</b><span>points</span></div><div><b>${st}</b><span>day${st===1?'':'s'} in a row</span></div><div><b>${P.mw} of ${mt}</b><span>matches won against Bolt</span></div><div><b>${done}/${D.length}</b><span>words and passages read</span></div>`;
  $('#duel').innerHTML=`<span>Today</span><div class="track"><i style="width:${td/mx*100}%"></i></div><b>${fmt(td)}</b><span>Best day</span><div class="track"><i class="b" style="width:${bd/mx*100}%"></i></div><b>${fmt(bd)}</b>`;
- $('#dnote').textContent=!bd?(td?'Today is your first record. Beat it tomorrow.':'Read a passage to set your first record.'):td>bd?'New best day.':`${fmt(bd-td+1)} more points to beat your best day.`;
+ $('#dnote').textContent=!bd?(td?'Today is your first record. Beat it tomorrow.':'Read something to set your first record.'):td>bd?'New best day.':`${fmt(bd-td+1)} more points to beat your best day.`;
  $('#lvB').innerHTML=LV.map(l=>`<button data-lv="${l.n}" aria-pressed="${menuLv===l.n}">Level ${l.n}</button>`).join('');
- $('#list').innerHTML=byLv(menuLv).map((d,i)=>{const b=P.best[d.id];return `<li><button data-id="${d.id}" aria-current="${d===cur}"><span class="n">${i+1}</span><span><span class="t">${esc(d.isWord?d.word:d.t||d.f)}</span><span class="x">${esc(d.isWord?d.syl.split(' ').join(' · '):d.x)}</span></span><span class="b${b>=MAX?' top':''}">${b==null?'':b+'/'+MAX}</span></button></li>`}).join('');
+ $('#list').innerHTML=byLv(menuLv).map((d,i)=>{const b=P.best[d.id];return `<li><button data-id="${d.id}" aria-current="${d===cur}"><span class="n">${i+1}</span><span><span class="t">${esc(d.isWord?d.word:d.t||d.f)}</span><span class="x">${esc(d.isWord?d.syl.split(' ').join(' · '):d.x)}</span></span><span class="b${b>=90?' top':''}">${b==null?'':b}</span></button></li>`}).join('');
 }
-function openMenu(){stopAll();menuLv=cur.lv;renderMenu();$('#sheet').hidden=false}
+function openMenu(){if(['listen','count','rec','play'].includes(phase))stopAll();else quiet();menuLv=cur.lv;renderMenu();$('#sheet').hidden=false}
 function closeMenu(){$('#sheet').hidden=true}
 
-/* players */
+/* readers */
 function openWho(){$('#whos').innerHTML=S.players.map(p=>`<button class="out" data-p="${esc(p)}">${esc(p)}</button>`).join('');$('#mname').value='';$('#modal').hidden=false;setTimeout(()=>$('#mname').focus(),50)}
 function setWho(n){n=(n||'').trim().slice(0,20)||'Reader';S.who=n;if(!S.players.includes(n))S.players.push(n);saveS();loadP();$('#modal').hidden=true;closeMenu();go(cur)}
 $('#mform').addEventListener('submit',e=>{e.preventDefault();setWho($('#mname').value)});
@@ -499,33 +675,35 @@ document.addEventListener('click',e=>{
  const lb=t.closest('#lvB [data-lv]');if(lb){menuLv=+lb.dataset.lv;renderMenu();return}
  const li=t.closest('#list [data-id]');if(li){closeMenu();go(D.find(d=>d.id===li.dataset.id));return}
  const b=t.closest('[data-a]');if(!b)return;const a=b.dataset.a;
- if(a==='start'){begin()}
- else if(a==='pause'){stopAll()}
- else if(a==='done'){stopRec()}
+ if(a==='start')begin();
+ else if(a==='pause')stopAll();
+ else if(a==='done')stopRec();
  else if(a==='again'){dropTake();begin()}
- else if(a==='next'){go(D[D.indexOf(cur)+1],true)}
- else if(a==='menu'){openMenu()}
- else if(a==='hearMe'){playMine(()=>show('done',doneHTML()))}
- else if(a==='compare'){show('listen');readModel(()=>{const my=tok;setTimeout(()=>{if(my===tok)playMine(()=>show('done',doneHTML()))},350)})}
+ else if(a==='next')go(D[D.indexOf(cur)+1],true);
+ else if(a==='newmatch'){newMatch();saveP();const nx=D[D.indexOf(cur)+1];if(nx)go(nx,true);else{go(cur);openMenu()}}
+ else if(a==='menu')openMenu();
+ else if(a==='hearMe')playMine(()=>showResult(true));
+ else if(a==='compare'){show('listen');readModel(()=>{const my=tok;setTimeout(()=>{if(my===tok)playMine(()=>showResult(true))},350)})}
 });
 $('#menuB').onclick=openMenu;$('#closeB').onclick=closeMenu;
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeMenu()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeMenu()});
+$('#bsel').onchange=e=>{S.bolt=e.target.value==='1';saveS();roundPending=S.bolt;renderVS();show('ready')};
 $('#vsel').onchange=e=>{S.voice=e.target.value;saveS()};
 $('#ssel').onchange=e=>{S.slow=e.target.value==='1';saveS()};
 $('#kosel').onchange=e=>{S.ko=e.target.value==='1';saveS();document.body.classList.toggle('noko',!S.ko)};
 $('#pswitch').onclick=openWho;
-$('#pcopy').onclick=async e=>{const b=e.target,lines=[`Echo Reading: ${S.who||'Reader'} (${today()})`,`Points: ${P.pts} · Streak: ${streak()} day(s) · Tries: ${P.takes}`,`Today: ${P.days[today()]||0} · Best day: ${bestDay()}`,`Passages read: ${Object.keys(P.best).length}/${D.length}`];
- LV.forEach(l=>{const d=byLv(l.n).filter(x=>P.best[x.id]!=null);if(d.length)lines.push(`Level ${l.n}: `+d.map(x=>`${x.isWord?x.word:x.t||x.f} ${P.best[x.id]}/${MAX}`).join(', '))});
+$('#pcopy').onclick=async e=>{const b=e.target,lines=[`Echo Reading: ${S.who||'Reader'} (${today()})`,`Points: ${P.pts} · Streak: ${streak()} day(s) · Tries: ${P.takes}`,`Today: ${P.days[today()]||0} · Best day: ${bestDay()}`,`Matches against Bolt: won ${P.mw}, lost ${P.ml}, tied ${P.md}`,`Words and passages read: ${Object.keys(P.best).length}/${D.length}`];
+ LV.forEach(l=>{const d=byLv(l.n).filter(x=>P.best[x.id]!=null);if(d.length)lines.push(`Level ${l.n}: `+d.map(x=>`${x.isWord?x.word:x.t||x.f} ${P.best[x.id]}`).join(', '))});
  try{await navigator.clipboard.writeText(lines.join('\n'));b.textContent='Copied'}catch(err){b.textContent='Copy failed'}setTimeout(()=>b.textContent='Copy progress',2000)};
-$('#preset').onclick=e=>{const b=e.target;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to reset';setTimeout(()=>{delete b.dataset.arm;b.textContent='Reset points'},3000);return}
- delete b.dataset.arm;b.textContent='Reset points';P={pts:0,best:{},days:{},tt:{d:'',m:{}},takes:0};saveP();renderMenu();renderPage()};
+$('#preset').onclick=e=>{const b=e.target;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to reset';setTimeout(()=>{delete b.dataset.arm;b.textContent='Reset progress'},3000);return}
+ delete b.dataset.arm;b.textContent='Reset progress';P=fresh();saveP();roundPending=S.bolt;renderMenu();renderPage();show('ready')};
 addEventListener('pagehide',()=>{dropRec();dropTake()});
 addEventListener('hashchange',()=>{const it=D.find(d=>'#'+d.id===location.hash);if(it&&it!==cur)go(it)});
 
-/* boot */
-document.body.classList.toggle('noko',!S.ko);$('#kosel').value=S.ko?'1':'0';$('#ssel').value=S.slow?'1':'0';
-cur=D.find(d=>'#'+d.id===location.hash)||D[0];
+/* start */
+document.body.classList.toggle('noko',!S.ko);$('#kosel').value=S.ko?'1':'0';$('#ssel').value=S.slow?'1':'0';$('#bsel').value=S.bolt?'1':'0';
+cur=D.find(d=>'#'+d.id===location.hash)||D[0];roundPending=S.bolt;
 renderPage();show('ready');
 if(!S.who)openWho();
 }
