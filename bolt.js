@@ -27,7 +27,9 @@
     happy:     () => eyeArc(47, 43) + eyeArc(71, 43) + mouthOpen(59.5, 50.5, 9),
     goodsport: () => wink(46, 43) + eyeArc(71, 43) + `<path d="M50.5 53q9 8 18 0" ${line(3.6)}/>`,
     surprised: () => eyeRing(48, 42) + eyeRing(71, 42) + `<ellipse cx="59.5" cy="56.5" rx="4" ry="4.8" fill="${K}"/>`,
-    rest:      () => `<path d="M42 44h11M66 44h11" ${line(3.6)}/><path d="M54 55q5.5 3.5 11 0" ${line(3.2)}/>`
+    rest:      () => `<path d="M42 44h11M66 44h11" ${line(3.6)}/><path d="M54 55q5.5 3.5 11 0" ${line(3.2)}/>`,
+    /* downloading: eyes on the bar, and the bar fills with --p (0 to 1) */
+    loading:   () => eyeDot(48, 39.5, 0.9) + eyeDot(71, 39.5, 0.9) + `<rect x="39.5" y="50" width="40" height="8" rx="2" fill="${FS}"/><rect class="lbar" x="39.5" y="50" width="40" height="8" rx="2" fill="${B}"/>`
   };
 
   function head(mood, tilt = 0, small = false) {

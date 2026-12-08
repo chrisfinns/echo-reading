@@ -2,7 +2,15 @@
 (function () {
   var DEFAULT = { model: 'onnx-community/whisper-tiny.en', dtype: { encoder_model: 'q8', decoder_model_merged: 'q8' }, device: 'wasm' };
   var w = null, cfg = DEFAULT, id = 0, cbs = {}, fns = [], readyWait = [];
-  var A = { state: 'off', pct: 0, loadMs: 0 };
+  var A = { state: 'off', pct: 0, loaded: 0, total: 0, loadMs: 0 };
+  /* the model files come to about 43 MB; until every file has started, use that as the total
+     so the percentage only ever goes up */
+  var EXPECTED = 42e6;
+  function progress(loaded, total) {
+    A.loaded = loaded; A.total = Math.max(total || 0, EXPECTED);
+    var p = Math.min(1, loaded / A.total); if (p > A.pct) A.pct = p;
+    if (total > 30e6 && loaded >= total) A.pct = 1;   /* every file is in; what is left is starting it up */
+  }
 
   function emit() { fns.forEach(function (f) { try { f(A.state, A.pct); } catch (e) {} }); }
   function settle(ok) { var r = readyWait; readyWait = []; r.forEach(function (f) { f(ok); }); }
@@ -12,8 +20,17 @@
   A.init = function (c) {
     if (w) return;
     if (window.__asrStub) {            /* test hook: a fake checker that answers with the given text */
-      w = { stub: true }; A.state = 'loading'; A.pct = 0.4; emit();
-      setTimeout(function () { A.state = 'ready'; A.pct = 1; emit(); settle(true); }, 300);
+      w = { stub: true }; A.state = 'loading'; A.pct = 0; emit();
+      var slow = window.__asrSlow || 0, t0 = Date.now();
+      if (!slow) setTimeout(function () { A.state = 'ready'; A.pct = 1; emit(); settle(true); }, 300);
+      else (function tick() {          /* a pretend download of 43 MB taking `slow` ms */
+        var f = Math.min(1, (Date.now() - t0) / slow); progress(f * 43.1e6, f < .3 ? 2.4e6 + f * 1e8 : 43.1e6); emit();
+        if (f < 1) return setTimeout(tick, 120);
+        setTimeout(function () {
+          if (window.__asrFail) { A.state = 'error'; w = null; emit(); settle(false); return; }
+          A.state = 'ready'; A.pct = 1; emit(); settle(true);
+        }, 900);
+      })();
       A.run = function () { return new Promise(function (res) { setTimeout(function () { res({ text: window.__asrStub(), ms: 5 }); }, window.__asrDelay || 400); }); };
       return;
     }
@@ -21,10 +38,10 @@
     if (!A.supported()) { A.state = 'unsupported'; emit(); settle(false); return; }
     try { w = new Worker('asr-worker.js', { type: 'module' }); }
     catch (e) { A.state = 'unsupported'; emit(); settle(false); return; }
-    A.state = 'loading'; emit();
+    A.state = 'loading'; A.pct = 0; A.loaded = 0; A.total = 0; emit();
     w.onmessage = function (e) {
       var m = e.data || {};
-      if (m.type === 'progress') { A.pct = m.total ? m.loaded / m.total : 0; emit(); }
+      if (m.type === 'progress') { progress(m.loaded, m.total); emit(); }
       else if (m.type === 'ready') { A.state = 'ready'; A.pct = 1; A.loadMs = m.ms; emit(); settle(true); }
       else if (m.type === 'result' || m.type === 'error') {
         if (m.type === 'error' && m.id == null) { A.state = 'error'; A.err = m.error; w = null; emit(); settle(false); }

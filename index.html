@@ -192,6 +192,20 @@ body.noko .gloss{display:none}
 @keyframes hop{0%{transform:translateY(14px) scaleY(.92)}55%{transform:translateY(-8px)}100%{transform:none}}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.splash{transition:none}.splash .cf{display:none}.splash *,.splash .scene *{animation:none!important}}
+/* the word checker's first download */
+.loader{cursor:default}
+.loader .art{width:150px;height:198px}.loader .art svg{width:100%;height:100%;display:block;overflow:visible}
+.loader.in .art svg .fig{transform-box:fill-box;transform-origin:50% 100%;animation:hop .6s cubic-bezier(.3,1.4,.5,1) both .1s}
+.lbar{transform-box:fill-box;transform-origin:0 50%;transform:scaleX(var(--p,0));transition:transform .3s ease}
+.loader h2{margin-top:18px}.loader.done h2{color:var(--you)}
+.loader .pct{font:600 46px/1 var(--ui);color:var(--you);margin:16px 0 0;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.loader .pbar{width:min(100%,300px);height:10px;border-radius:2px;background:var(--soft);margin:14px auto 0;overflow:hidden}
+.loader .pbar i{display:block;height:100%;width:0;background:var(--you);transition:width .3s ease}
+.loader.fail .pct,.loader.fail .pbar{display:none}
+.loader #ldx{width:min(100%,380px)}
+.loader .txt{margin-top:20px;font-size:15px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;min-height:44px}
+button.chk{display:block;text-align:left;text-decoration:underline;text-underline-offset:3px}
+@media(prefers-reduced-motion:reduce){.lbar,.loader .pbar i{transition:none}}
 /* sheet */
 .sheet{position:fixed;inset:0;z-index:40;background:rgba(20,18,12,.35);display:flex;justify-content:flex-end}
 .sbox{background:var(--bg);width:min(440px,100%);height:100%;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 24px calc(30px + env(safe-area-inset-bottom,0px));border-left:1px solid var(--rule)}
@@ -279,6 +293,7 @@ body.noko .gloss{display:none}
  <div class="who" id="whos"></div>
 </div></div>
 <div class="splash" id="splash" hidden role="dialog" aria-modal="true" aria-labelledby="sph"></div>
+<div class="splash loader" id="loader" hidden role="dialog" aria-modal="true" aria-labelledby="ldh"></div>
 <script src="bolt.js"></script>
 <script src="asr.js"></script>
 <script>
@@ -470,7 +485,7 @@ function show(p,extra){
   if(S.bolt&&roundPending){const first=!(P.rounds>0);A.innerHTML=`<div class="row"><span class="av bolt lg">${BOLT}</span><div class="say grow">Round ${roundNo()} of ${ROUNDS}<span class="sub">${first?'Meet Bolt, a robot reader. Read well to beat Bolt!':'Can you beat Bolt?'}</span><span class="ko">볼트를 이겨 보세요!</span></div><button class="go" data-a="start">${PLAY}Start</button></div>`}
   else if(S.bolt){A.innerHTML=`<div class="row"><div class="say grow">Practice<span class="sub">This one does not count for the match.</span><span class="ko">연습이에요</span></div><button class="go" data-a="start">${PLAY}Start</button></div>`}
   else A.innerHTML=`<div class="row"><div class="say grow">Ready?<span class="ko">준비됐나요?</span></div><button class="go" data-a="start">${PLAY}Start</button></div>`;
-  A.insertAdjacentHTML('beforeend',`<p class="chk" id="chk">${asrNote(false)}</p>`)}
+  A.insertAdjacentHTML('beforeend',chkHTML())}
  else if(p==='listen'){steps(0);A.innerHTML=`<div class="row"><span class="spk"></span><div class="say grow">Listen and follow along<span class="ko">잘 듣고 따라 보세요</span></div>${stop}</div>`}
  else if(p==='count'){steps(1);A.innerHTML=`<div class="row"><div class="num" id="cnum">3</div><div class="say grow">Get ready to read<span class="ko">읽을 준비!</span></div>${stop}</div>`}
  else if(p==='rec'){steps(2);A.innerHTML=`<div class="row"><span class="dot"></span><div class="say grow">Your turn. Read it out loud<span class="ko">소리 내어 읽어 보세요</span></div><button class="out" data-a="done">I’m done</button></div><div class="wave"><canvas id="wave"></canvas></div>`}
@@ -545,12 +560,48 @@ const ASR=window.EchoASR||null;
 const asrOn=()=>!!ASR&&ASR.state!=='unsupported'&&ASR.state!=='error';
 function asrNote(checking){
  if(!ASR)return '';
- if(ASR.state==='loading')return `Getting the word checker ready (first time only)… ${Math.round(ASR.pct*100)}%`;
- if(ASR.state==='ready')return checking?'':'Word check is on.';
- if(ASR.state==='error'||ASR.state==='unsupported')return 'Word check is off on this device, so only timing is scored.';
+ if(ASR.state==='loading')return ASR.pct>=.995?'Word checker starting…':`Word checker loading… ${Math.round(ASR.pct*100)}%`;
+ if(ASR.state==='ready')return checking?'':'✓ Word checker ready';
+ if(ASR.state==='error')return checking?'The word checker didn’t load, so only timing is scored.':'The word checker didn’t load. Tap to try again.';
+ if(ASR.state==='unsupported')return 'Word checker off on this device. Only timing is scored.';
  return '';
 }
-if(ASR){ASR.onchange(()=>{const e=$('#chk');if(e)e.textContent=asrNote(false);const c=$('#chkp');if(c)c.textContent=asrNote(true);const m=$('#asrst');if(m)m.textContent=asrNote(false)})}
+const chkTap=()=>!!ASR&&(ASR.state==='loading'||ASR.state==='error');
+const chkHTML=()=>chkTap()?`<button class="chk" id="chk">${asrNote(false)}</button>`:`<p class="chk" id="chk">${asrNote(false)}</p>`;
+if(ASR){ASR.onchange(()=>{const e=$('#chk');if(e){if(chkTap()!==(e.tagName==='BUTTON'))e.outerHTML=chkHTML();else e.textContent=asrNote(false)}const c=$('#chkp');if(c)c.textContent=asrNote(true);const m=$('#asrst');if(m)m.textContent=asrNote(false);if(ldOn)renderLoader()})}
+
+/* the word checker's first download gets its own screen, so it is clear whether it is loaded */
+let ldOn=false,ldT=0,ldSkipT=0,ldArt='';
+const mb=b=>Math.max(0,Math.round(b/1e6));
+const loaderWanted=()=>!!ASR&&ASR.state==='loading'&&(ASR.pct||0)<.9&&$('#modal').hidden;
+function ldSwap(m){if(ldArt===m)return;ldArt=m;const a=$('#loader .art');if(a)a.innerHTML=boltSVG(m)}
+function openLoader(){
+ if(ldOn||!ASR)return;ldOn=true;ldArt='';const el=$('#loader');clearTimeout(ldT);
+ el.innerHTML='<div class="art"></div><h2 id="ldh"></h2><p class="ko" id="ldko"></p><p class="pct" id="ldp" aria-live="off"></p><div class="pbar" aria-hidden="true"><i id="ldbar"></i></div><p class="sub" id="ldsub"></p><div id="ldx"></div>';
+ el.className='splash loader';el.hidden=false;ldSwap('loading');void el.offsetWidth;el.classList.add('in');renderLoader();
+ clearTimeout(ldSkipT);ldSkipT=setTimeout(()=>{if(ldOn&&ASR.state==='loading'){$('#ldx').innerHTML='<button class="txt" data-ld="skip">Start without it for now</button>'}},20000);
+}
+function renderLoader(){
+ if(!ldOn)return;const el=$('#loader'),st=ASR.state,p=ASR.pct||0,set=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t};
+ if(st==='loading'){
+  const almost=p>=.995;el.classList.remove('fail','done');ldSwap('loading');
+  set('#ldh',almost?'Almost ready…':'Getting the word checker ready');set('#ldko',almost?'거의 다 됐어요':'단어 확인기를 준비하고 있어요');
+  set('#ldp',Math.round(p*100)+'%');$('#ldbar').style.width=(p*100).toFixed(1)+'%';el.style.setProperty('--p',p.toFixed(3));
+  set('#ldsub',almost?'Starting it up on this phone.':ASR.loaded?`${mb(ASR.loaded)} of ${mb(ASR.total)} MB · only the first time`:'About 43 MB · only the first time');
+ }else if(st==='ready'){
+  el.classList.add('done');ldSwap('happy');el.style.setProperty('--p','1');
+  set('#ldh','Word checker ready!');set('#ldko','단어 확인기 준비 완료!');set('#ldp','100%');$('#ldbar').style.width='100%';set('#ldsub','Next time it starts right away.');$('#ldx').innerHTML='';
+  clearTimeout(ldSkipT);clearTimeout(ldT);ldT=setTimeout(closeLoader,1500);
+ }else{
+  el.classList.add('fail');ldSwap('surprised');clearTimeout(ldSkipT);
+  set('#ldh','The word checker didn’t load');set('#ldko','단어 확인기를 불러오지 못했어요');
+  set('#ldsub','You can still read. Scores will use timing only. Try again on Wi-Fi.');
+  $('#ldx').innerHTML='<div class="btns"><button class="out" data-ld="close">OK</button><button class="go" data-ld="retry">Try again</button></div>';
+ }
+}
+function closeLoader(){if(!ldOn)return;ldOn=false;clearTimeout(ldT);clearTimeout(ldSkipT);const el=$('#loader');el.classList.remove('in');setTimeout(()=>{if(!ldOn)el.hidden=true},200)}
+$('#loader').addEventListener('click',e=>{const b=e.target.closest('[data-ld]');if(!b)return;
+ if(b.dataset.ld==='retry'){ASR.init();renderLoader()}else closeLoader()});
 
 /* sound cues */
 let AC=null;
@@ -795,13 +846,14 @@ function closeMenu(){$('#sheet').hidden=true}
 
 /* readers */
 function openWho(){$('#whos').innerHTML=S.players.map(p=>`<button class="out" data-p="${esc(p)}">${esc(p)}</button>`).join('');$('#mname').value='';$('#modal').hidden=false;setTimeout(()=>$('#mname').focus(),50)}
-function setWho(n){n=(n||'').trim().slice(0,20)||'Reader';S.who=n;if(!S.players.includes(n))S.players.push(n);saveS();loadP();$('#modal').hidden=true;closeMenu();go(cur)}
+function setWho(n){n=(n||'').trim().slice(0,20)||'Reader';S.who=n;if(!S.players.includes(n))S.players.push(n);saveS();loadP();$('#modal').hidden=true;closeMenu();go(cur);if(loaderWanted())openLoader()}
 $('#mform').addEventListener('submit',e=>{e.preventDefault();setWho($('#mname').value)});
 
 /* events */
 document.addEventListener('click',e=>{
  const t=e.target;
  if(t.closest('#splash')&&!t.closest('[data-a]')){closeSplash();return}
+ if(t.closest('button#chk')){openLoader();return}
  const p=t.closest('[data-p]');if(p){setWho(p.dataset.p);return}
  const w=t.closest('.w');if(w){sayWord(w.textContent,w);return}
  const sw=t.closest('[data-say]');if(sw){sayWord(sw.dataset.say,sw);return}
@@ -821,7 +873,7 @@ document.addEventListener('click',e=>{
 });
 $('#menuB').onclick=openMenu;$('#closeB').onclick=closeMenu;
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeMenu()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeMenu()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeMenu();if(e.key==='Escape'&&ldOn&&ASR.state!=='loading')closeLoader()});
 $('#bsel').onchange=e=>{S.bolt=e.target.value==='1';saveS();roundPending=S.bolt;renderVS();show('ready')};
 $('#vsel').onchange=e=>{S.voice=e.target.value;saveS()};
 $('#ssel').onchange=e=>{S.slow=e.target.value==='1';saveS()};
@@ -840,7 +892,7 @@ document.body.classList.toggle('noko',!S.ko);$('#kosel').value=S.ko?'1':'0';$('#
 cur=D.find(d=>'#'+d.id===location.hash)||D[0];roundPending=S.bolt;
 renderPage();show('ready');
 if(!S.who)openWho();
-if(ASR)ASR.init();
+if(ASR){ASR.init();setTimeout(()=>{if(loaderWanted())openLoader()},700)}
 }
 </script>
 </body>
