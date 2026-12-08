@@ -203,8 +203,16 @@ body.noko .gloss{display:none}
 .loader .pbar i{display:block;height:100%;width:0;background:var(--you);transition:width .3s ease}
 .loader.fail .pct,.loader.fail .pbar{display:none}
 .loader #ldx{width:min(100%,380px)}
+.loader .why{font-size:16px;color:var(--ink);margin:10px 0 0}
+.loader .wide{width:min(100%,380px);margin-top:26px}
+.asrbox{display:flex;gap:12px;align-items:center;width:100%;margin:14px 0 0;padding:12px 14px;background:var(--boltSoft);border-radius:6px;text-align:left;color:var(--ink)}
+.asrbox .av{width:42px;height:42px}
+.asrbox b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.asrbox .why{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.asrbox .mini{display:block;height:6px;border-radius:2px;background:color-mix(in srgb,var(--you) 18%,transparent);margin-top:8px;overflow:hidden}
+.asrbox .mini i{display:block;height:100%;background:var(--you);transition:width .3s ease}
 .loader .txt{margin-top:20px;font-size:15px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;min-height:44px}
-button.chk{display:block;text-align:left;text-decoration:underline;text-underline-offset:3px}
+@media(prefers-reduced-motion:reduce){.asrbox .mini i{transition:none}}
 @media(prefers-reduced-motion:reduce){.lbar,.loader .pbar i{transition:none}}
 /* sheet */
 .sheet{position:fixed;inset:0;z-index:40;background:rgba(20,18,12,.35);display:flex;justify-content:flex-end}
@@ -560,48 +568,79 @@ const ASR=window.EchoASR||null;
 const asrOn=()=>!!ASR&&ASR.state!=='unsupported'&&ASR.state!=='error';
 function asrNote(checking){
  if(!ASR)return '';
- if(ASR.state==='loading')return ASR.pct>=.995?'Word checker starting…':`Word checker loading… ${Math.round(ASR.pct*100)}%`;
- if(ASR.state==='ready')return checking?'':'✓ Word checker ready';
- if(ASR.state==='error')return checking?'The word checker didn’t load, so only timing is scored.':'The word checker didn’t load. Tap to try again.';
+ if(ASR.state==='loading')return ASR.pct>=.995?'Bolt’s ears are starting up…':`Bolt’s ears are loading… ${Math.round(ASR.pct*100)}%`;
+ if(ASR.state==='ready')return checking?'':'✓ Bolt can hear you. Word checker ready.';
+ if(ASR.state==='error')return checking?'The word checker didn’t load, so only timing is scored.':'Bolt can’t hear your words yet';
  if(ASR.state==='unsupported')return 'Word checker off on this device. Only timing is scored.';
  return '';
 }
-const chkTap=()=>!!ASR&&(ASR.state==='loading'||ASR.state==='error');
-const chkHTML=()=>chkTap()?`<button class="chk" id="chk">${asrNote(false)}</button>`:`<p class="chk" id="chk">${asrNote(false)}</p>`;
-if(ASR){ASR.onchange(()=>{const e=$('#chk');if(e){if(chkTap()!==(e.tagName==='BUTTON'))e.outerHTML=chkHTML();else e.textContent=asrNote(false)}const c=$('#chkp');if(c)c.textContent=asrNote(true);const m=$('#asrst');if(m)m.textContent=asrNote(false);if(ldOn)renderLoader()})}
+/* the same, for the grown-ups' settings */
+function asrAdult(){
+ if(!ASR)return '';
+ if(ASR.state==='loading')return `Word checker loading: ${Math.round(ASR.pct*100)}% of about 43 MB.`;
+ if(ASR.state==='ready')return 'Word checker ready on this device.';
+ if(ASR.state==='error')return 'The word checker didn’t load. Until it does, scores use timing only.';
+ if(ASR.state==='unsupported')return 'Word checker off on this device. Only timing is scored.';
+ return '';
+}
+/* the start screen's notice: a clear box while Bolt's ears (the word checker) aren't ready, a small line once they are */
+const asrWait=()=>!!ASR&&(ASR.state==='loading'||ASR.state==='error');
+function chkHTML(){
+ if(!asrWait())return `<p class="chk" id="chk">${asrNote(false)}</p>`;
+ const err=ASR.state==='error',p=ASR.pct||0;
+ return `<button class="asrbox${err?' err':''}" id="chk" style="--p:${p.toFixed(3)}"><span class="av bolt">${BH(err?'surprised':'loading')}</span><span class="grow"><b>${asrNote(false)}</b><span class="why">${err?'His ears didn’t load. Tap to try again.':'He needs them to check your words. Tap to watch.'}</span>${err?'':`<span class="mini"><i style="width:${(p*100).toFixed(1)}%"></i></span>`}</span></button>`;
+}
+function updChk(){
+ const e=$('#chk');if(!e)return;
+ const want=asrWait()?(ASR.state==='error'?'err':'load'):'p',have=e.tagName==='P'?'p':e.classList.contains('err')?'err':'load';
+ if(want!==have){e.outerHTML=chkHTML();return}
+ if(want==='load'){const p=ASR.pct||0;e.style.setProperty('--p',p.toFixed(3));e.querySelector('b').textContent=asrNote(false);e.querySelector('.mini i').style.width=(p*100).toFixed(1)+'%'}
+ else if(want==='p')e.textContent=asrNote(false);
+}
+if(ASR){ASR.onchange(()=>{updChk();const c=$('#chkp');if(c)c.textContent=asrNote(true);const m=$('#asrst');if(m)m.textContent=asrAdult();
+ if(ldOn)renderLoader();else if(ASR.state==='error'&&!asrSkip&&phase==='ready'&&$('#modal').hidden&&$('#splash').hidden)openLoader()})}
 
-/* the word checker's first download gets its own screen, so it is clear whether it is loaded */
-let ldOn=false,ldT=0,ldSkipT=0,ldArt='';
+/* Bolt's ears (the word checker) get their own screen: after the name, while they download, and
+   when Start is pressed before they are ready. "Read without it" is there, but it is not the easy choice */
+let ldOn=false,ldT=0,ldSkipT=0,ldArt='',ldThen=null,asrSkip=false;
 const mb=b=>Math.max(0,Math.round(b/1e6));
 const loaderWanted=()=>!!ASR&&ASR.state==='loading'&&(ASR.pct||0)<.9&&$('#modal').hidden;
+const asrBlocks=()=>asrWait()&&!asrSkip;
 function ldSwap(m){if(ldArt===m)return;ldArt=m;const a=$('#loader .art');if(a)a.innerHTML=boltSVG(m)}
-function openLoader(){
- if(ldOn||!ASR)return;ldOn=true;ldArt='';const el=$('#loader');clearTimeout(ldT);
- el.innerHTML='<div class="art"></div><h2 id="ldh"></h2><p class="ko" id="ldko"></p><p class="pct" id="ldp" aria-live="off"></p><div class="pbar" aria-hidden="true"><i id="ldbar"></i></div><p class="sub" id="ldsub"></p><div id="ldx"></div>';
+function openLoader(then){
+ if(!ASR)return;if(then)ldThen=then;
+ if(ldOn){renderLoader();return}
+ ldOn=true;ldArt='';const el=$('#loader');clearTimeout(ldT);
+ el.innerHTML='<div class="art"></div><h2 id="ldh"></h2><p class="ko" id="ldko"></p><p class="why" id="ldwhy"></p><p class="pct" id="ldp" aria-live="off"></p><div class="pbar" aria-hidden="true"><i id="ldbar"></i></div><p class="sub" id="ldsub"></p><div id="ldx"></div>';
  el.className='splash loader';el.hidden=false;ldSwap('loading');void el.offsetWidth;el.classList.add('in');renderLoader();
- clearTimeout(ldSkipT);ldSkipT=setTimeout(()=>{if(ldOn&&ASR.state==='loading'){$('#ldx').innerHTML='<button class="txt" data-ld="skip">Start without it for now</button>'}},20000);
+ clearTimeout(ldSkipT);ldSkipT=setTimeout(()=>{if(ldOn&&ASR.state==='loading'){$('#ldx').innerHTML='<button class="txt" data-ld="skip">Read without it for now (Bolt can’t check words)</button>'}},20000);
 }
 function renderLoader(){
  if(!ldOn)return;const el=$('#loader'),st=ASR.state,p=ASR.pct||0,set=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t};
  if(st==='loading'){
   const almost=p>=.995;el.classList.remove('fail','done');ldSwap('loading');
-  set('#ldh',almost?'Almost ready…':'Getting the word checker ready');set('#ldko',almost?'거의 다 됐어요':'단어 확인기를 준비하고 있어요');
+  set('#ldh',almost?'Almost ready…':'Bolt is getting his ears ready');set('#ldko',almost?'거의 다 됐어요':'볼트가 귀를 준비하고 있어요');
+  set('#ldwhy','Then he can hear every word you read.');
   set('#ldp',Math.round(p*100)+'%');$('#ldbar').style.width=(p*100).toFixed(1)+'%';el.style.setProperty('--p',p.toFixed(3));
-  set('#ldsub',almost?'Starting it up on this phone.':ASR.loaded?`${mb(ASR.loaded)} of ${mb(ASR.total)} MB · only the first time`:'About 43 MB · only the first time');
+  set('#ldsub',almost?'Starting it up on this phone.':ASR.loaded?`Word checker · ${mb(ASR.loaded)} of ${mb(ASR.total)} MB · only the first time`:'Word checker · about 43 MB · only the first time');
  }else if(st==='ready'){
-  el.classList.add('done');ldSwap('happy');el.style.setProperty('--p','1');
-  set('#ldh','Word checker ready!');set('#ldko','단어 확인기 준비 완료!');set('#ldp','100%');$('#ldbar').style.width='100%';set('#ldsub','Next time it starts right away.');$('#ldx').innerHTML='';
-  clearTimeout(ldSkipT);clearTimeout(ldT);ldT=setTimeout(closeLoader,1500);
+  el.classList.add('done');el.classList.remove('fail');ldSwap('happy');el.style.setProperty('--p','1');
+  set('#ldh','Bolt can hear you now!');set('#ldko','이제 볼트가 들을 수 있어요!');set('#ldwhy','');set('#ldp','100%');$('#ldbar').style.width='100%';
+  set('#ldsub','Word checker ready. Next time it starts right away.');clearTimeout(ldSkipT);clearTimeout(ldT);
+  if(ldThen)$('#ldx').innerHTML='<button class="go wide" data-ld="go">Start reading</button>';
+  else{$('#ldx').innerHTML='';ldT=setTimeout(closeLoader,1500)}
  }else{
   el.classList.add('fail');ldSwap('surprised');clearTimeout(ldSkipT);
-  set('#ldh','The word checker didn’t load');set('#ldko','단어 확인기를 불러오지 못했어요');
-  set('#ldsub','You can still read. Scores will use timing only. Try again on Wi-Fi.');
-  $('#ldx').innerHTML='<div class="btns"><button class="out" data-ld="close">OK</button><button class="go" data-ld="retry">Try again</button></div>';
+  set('#ldh','Bolt’s ears didn’t load');set('#ldko','볼트의 귀를 불러오지 못했어요');
+  set('#ldwhy','Without them, Bolt can’t check your words.');set('#ldsub','Check the internet (Wi-Fi is best), then try again.');
+  $('#ldx').innerHTML='<div class="btns"><button class="out" data-ld="skip">Read without it</button><button class="go" data-ld="retry">Try again</button></div>';
  }
 }
 function closeLoader(){if(!ldOn)return;ldOn=false;clearTimeout(ldT);clearTimeout(ldSkipT);const el=$('#loader');el.classList.remove('in');setTimeout(()=>{if(!ldOn)el.hidden=true},200)}
-$('#loader').addEventListener('click',e=>{const b=e.target.closest('[data-ld]');if(!b)return;
- if(b.dataset.ld==='retry'){ASR.init();renderLoader()}else closeLoader()});
+$('#loader').addEventListener('click',e=>{const b=e.target.closest('[data-ld]');if(!b)return;const k=b.dataset.ld;
+ if(k==='retry'){ASR.init();renderLoader();return}
+ if(k==='skip')asrSkip=true;
+ const f=k==='close'?null:ldThen;ldThen=null;closeLoader();if(f)f()});
 
 /* sound cues */
 let AC=null;
@@ -831,7 +870,7 @@ addEventListener('resize',()=>{if(take&&(phase==='done'||phase==='play'))drawWav
 
 /* flow; the reader's recording lives only in memory and is thrown away on the next try, a new passage, or leaving the page */
 function dropTake(){if(take&&take.url){try{au.removeAttribute('src');au.load()}catch(e){}URL.revokeObjectURL(take.url)}take=null}
-function begin(){initAC();document.querySelectorAll('.w.miss').forEach(e=>e.classList.remove('miss'));show('listen');readModel(()=>countdown())}
+function begin(){if(asrBlocks()){openLoader(begin);return}initAC();document.querySelectorAll('.w.miss').forEach(e=>e.classList.remove('miss'));show('listen');readModel(()=>countdown())}
 function stopAll(){dropRec();quiet();show('ready')}
 function go(it,auto){dropRec();quiet();cur=it;dropTake();roundPending=S.bolt;renderPage();try{history.replaceState(null,'','#'+it.id)}catch(e){}if(auto)begin();else show('ready')}
 
@@ -845,12 +884,12 @@ function renderMenu(){
  $('#lvB').innerHTML=LV.map(l=>`<button data-lv="${l.n}" aria-pressed="${menuLv===l.n}">Level ${l.n}</button>`).join('');
  $('#list').innerHTML=byLv(menuLv).map((d,i)=>{const b=P.best[d.id];return `<li><button data-id="${d.id}" aria-current="${d===cur}"><span class="n">${i+1}</span><span><span class="t">${esc(d.isWord?d.word:d.t||d.f)}</span><span class="x">${esc(d.isWord?d.syl.split(' ').join(' · '):d.x)}</span></span><span class="b${b>=90?' top':''}">${b==null?'':b}</span></button></li>`}).join('');
 }
-function openMenu(){const st=$('#asrst');if(st)st.textContent=asrNote(false);if(['listen','count','rec','play'].includes(phase))stopAll();else quiet();menuLv=cur.lv;renderMenu();$('#sheet').hidden=false}
+function openMenu(){const st=$('#asrst');if(st)st.textContent=asrAdult();if(['listen','count','rec','play'].includes(phase))stopAll();else quiet();menuLv=cur.lv;renderMenu();$('#sheet').hidden=false}
 function closeMenu(){$('#sheet').hidden=true}
 
 /* readers */
 function openWho(){$('#whos').innerHTML=S.players.map(p=>`<button class="out" data-p="${esc(p)}">${esc(p)}</button>`).join('');$('#mname').value='';$('#modal').hidden=false;setTimeout(()=>$('#mname').focus(),50)}
-function setWho(n){n=(n||'').trim().slice(0,20)||'Reader';S.who=n;if(!S.players.includes(n))S.players.push(n);saveS();loadP();$('#modal').hidden=true;closeMenu();go(cur);if(loaderWanted())openLoader()}
+function setWho(n){n=(n||'').trim().slice(0,20)||'Reader';S.who=n;if(!S.players.includes(n))S.players.push(n);saveS();loadP();$('#modal').hidden=true;closeMenu();go(cur);if(asrWait())openLoader()}
 $('#mform').addEventListener('submit',e=>{e.preventDefault();setWho($('#mname').value)});
 
 /* events */
@@ -877,7 +916,7 @@ document.addEventListener('click',e=>{
 });
 $('#menuB').onclick=openMenu;$('#closeB').onclick=closeMenu;
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeMenu()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeMenu();if(e.key==='Escape'&&ldOn&&ASR.state!=='loading')closeLoader()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeMenu();if(e.key==='Escape'&&ldOn&&ASR.state==='ready')closeLoader()});
 $('#bsel').onchange=e=>{S.bolt=e.target.value==='1';saveS();roundPending=S.bolt;renderVS();show('ready')};
 $('#vsel').onchange=e=>{S.voice=e.target.value;saveS()};
 $('#ssel').onchange=e=>{S.slow=e.target.value==='1';saveS()};
