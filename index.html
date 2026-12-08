@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Echo Reading</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f6f3eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161618" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Echo Reading">
 <meta name="description" content="Listen, read it back, hear yourself, and race Bolt the robot reader.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,8 +22,8 @@
    COLOUR warm off-white paper, near-black ink; ultramarine for the reader, orange for Bolt; red only for the live microphone
    TYPE Andika for the passage, Lexend for everything else
    LAYOUT one centred column: top bar with the match score, step line, passage, action area; a menu sheet holds levels, progress and settings */
-:root{color-scheme:light;--bg:#f6f3eb;--ink:#211f1b;--mute:#6f6a60;--rule:#e2dccf;--soft:#ebe5d8;--you:#2d48d2;--youSoft:#e1e3f1;--bolt:#cc641b;--boltSoft:#f2dfcb;--rec:#d63a33;--read:"Andika","Segoe UI",system-ui,sans-serif;--ui:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;--kr:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#161618;--ink:#ecebe6;--mute:#9e9a91;--rule:#2d2c30;--soft:#242327;--you:#97a6ff;--youSoft:#262c52;--bolt:#f2a35e;--boltSoft:#3d2a1b;--rec:#ff6b63}}
+:root{color-scheme:light;--bg:#f6f3eb;--ink:#211f1b;--mute:#6f6a60;--rule:#e2dccf;--soft:#ebe5d8;--you:#2d48d2;--youSoft:#e1e3f1;--bolt:#cc641b;--boltSoft:#f2dfcb;--rec:#d63a33;--youShade:#1f34a3;--youText:#fff;--bLit:#f47b20;--bShade:#d65f12;--bHi:#ffad66;--bFace:#fff2de;--bFaceShade:#efd9b8;--bInk:#4a2a17;--bShadow:#e7dfce;--read:"Andika","Segoe UI",system-ui,sans-serif;--ui:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;--kr:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#161618;--ink:#ecebe6;--mute:#9e9a91;--rule:#2d2c30;--soft:#242327;--you:#97a6ff;--youSoft:#262c52;--bolt:#f2a35e;--boltSoft:#3d2a1b;--rec:#ff6b63;--youShade:#6c7de0;--youText:#11132a;--bShadow:#28272c}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 [hidden]{display:none!important}
@@ -32,7 +39,12 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .av{width:28px;height:28px;flex:none;display:inline-grid;place-items:center;border-radius:50%;font:600 13px/1 var(--ui)}
 .av.you{background:var(--you);color:#fff}
 @media(prefers-color-scheme:dark){.av.you{color:#11132a}}
-.av.bolt{border-radius:0}
+.av.bolt{border-radius:0;overflow:visible}
+.av.bolt svg{overflow:visible}
+.bolt-h.thinking .antenna circle{animation:blink 1s steps(2,jump-none) infinite}
+@keyframes blink{50%{opacity:.35}}
+.av.bolt.pop svg{transform-origin:50% 100%;animation:boltpop .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes boltpop{0%{transform:scale(.6) translateY(4px)}100%{transform:none}}
 .av svg{width:100%;height:100%;display:block}
 .av.lg{width:46px;height:46px;font-size:18px}
 .av.sm{width:22px;height:22px}
@@ -138,6 +150,11 @@ body.noko .gloss{display:none}
 .lane.win.you b{color:var(--you)}
 .lane.win.bolt b{color:var(--bolt)}
 .verdict{font:600 clamp(23px,3vw,28px)/1.2 var(--ui);letter-spacing:-.015em;margin:0}
+.vrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bwin{width:56px;height:74px;flex:none;margin:-10px 4px -12px 0}
+.bwin svg{width:100%;height:100%;display:block;overflow:visible;transform-origin:50% 100%}
+.later.show .bwin svg{animation:boltpop .55s cubic-bezier(.3,1.6,.5,1) both .1s}
+.act::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:22px;background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 0%,transparent),var(--bg));pointer-events:none}
 .verdict.you{color:var(--you)}
 .verdict.bolt{color:var(--bolt)}
 .quote{font-size:15px;color:var(--mute);margin:10px 0 12px;display:flex;gap:10px;align-items:center}
@@ -148,7 +165,33 @@ body.noko .gloss{display:none}
 .later{opacity:0;transform:translateY(4px);transition:opacity .35s,transform .35s}
 .later.show{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.ring{animation:none}}
-@media(prefers-reduced-motion:reduce){.dot,.spk{animation:none}.tr i,.later{transition:none}}
+@media(prefers-reduced-motion:reduce){.dot,.spk{animation:none}.tr i,.later{transition:none}.bolt-h .antenna circle,.av.bolt.pop svg,.bwin svg{animation:none!important}}
+/* splashes: a short full-screen moment over the result. Round win and new best leave by themselves; match results wait for a tap */
+.splash{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(28px + env(safe-area-inset-top,0px)) max(6vw,18px) calc(28px + env(safe-area-inset-bottom,0px));text-align:center;opacity:0;transition:opacity .2s ease;cursor:pointer}
+.splash.in{opacity:1}
+.splash .scene{width:min(100%,380px);height:auto;display:block;overflow:visible}
+.splash h2{font:600 clamp(28px,8vw,34px)/1.15 var(--ui);letter-spacing:-.02em;margin:22px 0 6px;color:var(--ink)}
+.splash.you h2{color:var(--you)}.splash.bolt h2{color:var(--bolt)}
+.splash .ko{font-size:16px;margin:0}
+.splash .sub{color:var(--mute);font-size:15px;margin:12px 0 0}
+.splash .tag{display:inline-flex;align-items:center;gap:8px;margin-top:16px;border:2px solid var(--you);color:var(--you);padding:7px 12px;border-radius:4px;font:600 15px/1 var(--ui)}
+.splash .score{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0 0;font:600 17px/1 var(--ui)}
+.splash .mp{display:flex;gap:5px}.splash .mp i{width:16px;height:16px;border-radius:3px;display:block;background:var(--soft)}
+.splash .mp i.y{background:var(--you)}.splash .mp i.b{background:var(--bolt)}.splash .mp i.d{background:linear-gradient(135deg,var(--you) 50%,var(--bolt) 50%)}
+.splash .btns{width:min(100%,380px);margin:28px auto 0;cursor:default}
+.splash .scene .cf,.splash .scene .pop,.splash .scene .ray,.splash .scene .fig,.splash .scene .you{transform-box:fill-box;transform-origin:center}
+.splash.in .scene .cf{animation:cf .7s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(120ms + var(--d,0ms))}
+.splash.in .scene .pop{animation:pop .5s cubic-bezier(.3,1.5,.5,1) both .08s}
+.splash.in .scene .ray{animation:ray .4s ease-out both .25s}
+.splash.in .scene .you{animation:pop .45s cubic-bezier(.3,1.5,.5,1) both}
+.splash.in .scene .fig{transform-origin:50% 100%;animation:hop .6s cubic-bezier(.3,1.4,.5,1) both .12s}
+.splash.in h2,.splash.in .ko,.splash.in .sub,.splash.in .tag,.splash.in .score,.splash.in .btns{animation:rise .35s ease-out both .18s}
+@keyframes cf{from{opacity:0;transform:translateY(30px) scale(.3)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes ray{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes hop{0%{transform:translateY(14px) scaleY(.92)}55%{transform:translateY(-8px)}100%{transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.splash{transition:none}.splash .cf{display:none}.splash *,.splash .scene *{animation:none!important}}
 /* sheet */
 .sheet{position:fixed;inset:0;z-index:40;background:rgba(20,18,12,.35);display:flex;justify-content:flex-end}
 .sbox{background:var(--bg);width:min(440px,100%);height:100%;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 24px calc(30px + env(safe-area-inset-bottom,0px));border-left:1px solid var(--rule)}
@@ -235,6 +278,8 @@ body.noko .gloss{display:none}
  <form id="mform"><input id="mname" maxlength="20" autocomplete="off" placeholder="Your name"><button class="go" type="submit">Next</button></form>
  <div class="who" id="whos"></div>
 </div></div>
+<div class="splash" id="splash" hidden role="dialog" aria-modal="true" aria-labelledby="sph"></div>
+<script src="bolt.js"></script>
 <script src="asr.js"></script>
 <script>
 {
@@ -332,7 +377,8 @@ const today=()=>ymd(new Date());
 const fmt=n=>n.toLocaleString('en-US');
 const norm=w=>w.toLowerCase().replace(/’/g,"'");
 const CK='<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',DASH='<svg class="i" viewBox="0 0 24 24"><path d="M7 12h10"/></svg>';
-const BOLT='<svg viewBox="0 0 28 28" aria-hidden="true"><path class="bs" d="M14 7.5V4.2" fill="none" stroke-width="2.2" stroke-linecap="round"/><circle class="bf" cx="14" cy="3.2" r="2.2"/><rect class="bf" x="3" y="7.5" width="22" height="17.5" rx="5"/><circle class="be" cx="10" cy="15.5" r="2.6"/><circle class="be" cx="18" cy="15.5" r="2.6"/><rect class="be" x="10.5" y="20.2" width="7" height="2" rx="1"/></svg>';
+const BH=m=>boltSVG(m,{head:true}),BOLT=BH('ready');
+const MOOD={y:'goodsport',b:'happy',d:'surprised'};
 const CUP='<svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>';
 
 D.forEach(it=>{
@@ -353,7 +399,8 @@ const fresh=()=>({pts:0,best:{},days:{},tt:{d:'',m:{}},takes:0,rounds:0,real:0,h
 function loadP(){let p=LS.get(pkey(),null);if(!p){const o=LS.get('echo.v2.p.'+(S.who||'Reader'),null);p=o?{pts:o.pts||0,days:o.days||{}}:{}}P=Object.assign(fresh(),p)}
 const saveP=()=>LS.set(pkey(),P);
 loadP();
-let cur=D[0],phase='ready',take=null,tok=0,menuLv=1,roundPending=true;
+let cur=D[0],phase='ready',take=null,tok=0,menuLv=1,roundPending=true,boltMood='ready';
+function setBolt(m){boltMood=m;const el=document.querySelector('#vs .av.bolt');if(el)el.innerHTML=BH(m)}
 const initial=()=>((S.who||'R').trim().charAt(0)||'R').toUpperCase();
 
 function streak(){let n=0;const d=new Date();if(!(P.days[ymd(d)]>0))d.setDate(d.getDate()-1);while(P.days[ymd(d)]>0){n++;d.setDate(d.getDate()-1)}return n}
@@ -391,7 +438,7 @@ function renderVS(){
  document.body.classList.toggle('solo',!S.bolt);
  const t=tally(),m=P.match,over=matchOver();
  $('#vs').setAttribute('aria-label',`Match: you ${t.y}, Bolt ${t.b}`);
- $('#vs').innerHTML=`<span class="av you">${esc(initial())}</span><span class="lab">You</span><b class="n">${t.y}</b><span class="pips">${Array.from({length:ROUNDS},(_,i)=>`<i class="${m.res[i]||''}${!over&&roundPending&&i===m.res.length?' now':''}"></i>`).join('')}</span><b class="n">${t.b}</b><span class="lab">Bolt</span><span class="av bolt">${BOLT}</span>`;
+ $('#vs').innerHTML=`<span class="av you">${esc(initial())}</span><span class="lab">You</span><b class="n">${t.y}</b><span class="pips">${Array.from({length:ROUNDS},(_,i)=>`<i class="${m.res[i]||''}${!over&&roundPending&&i===m.res.length?' now':''}"></i>`).join('')}</span><b class="n">${t.b}</b><span class="lab">Bolt</span><span class="av bolt">${BH(boltMood)}</span>`;
 }
 
 /* the page */
@@ -417,6 +464,7 @@ const A=$('#act');
 const PLAY='<svg class="i" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>';
 function show(p,extra){
  phase=p;
+ const bm={ready:'ready',listen:'ready',count:'ready',rec:'listening',play:'listening',checking:'thinking',msg:'ready'}[p];if(bm)setBolt(bm);
  const stop='<button class="txt" data-a="pause">Stop</button>';
  if(p==='ready'){steps(-1);
   if(S.bolt&&roundPending){const first=!(P.rounds>0);A.innerHTML=`<div class="row"><span class="av bolt lg">${BOLT}</span><div class="say grow">Round ${roundNo()} of ${ROUNDS}<span class="sub">${first?'Meet Bolt, a robot reader. Read well to beat Bolt!':'Can you beat Bolt?'}</span><span class="ko">볼트를 이겨 보세요!</span></div><button class="go" data-a="start">${PLAY}Start</button></div>`}
@@ -508,7 +556,7 @@ if(ASR){ASR.onchange(()=>{const e=$('#chk');if(e)e.textContent=asrNote(false);co
 let AC=null;
 function initAC(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state!=='running')AC.resume()}catch(e){}}
 function beep(f,d){if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.18,AC.currentTime+.01);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+.02)}catch(e){}}
-function sfx(r){if(r==='y'){beep(784,.12);setTimeout(()=>beep(1046,.22),130)}else if(r==='b'){beep(440,.14);setTimeout(()=>beep(349,.24),150)}else beep(660,.16)}
+function sfx(r){if(r==='match'){beep(659,.1);setTimeout(()=>beep(784,.1),110);setTimeout(()=>beep(1046,.3),220);return}if(r==='best'){beep(880,.1);setTimeout(()=>beep(1175,.22),120);return}if(r==='y'){beep(784,.12);setTimeout(()=>beep(1046,.22),130)}else if(r==='b'){beep(440,.14);setTimeout(()=>beep(349,.24),150)}else beep(660,.16)}
 
 /* microphone: it is switched on during the countdown, so the first word is never cut off */
 let rec=null;
@@ -604,7 +652,8 @@ function score(){
  const it=D.find(d=>d.id===take.id),g=grade(take.a,it,take.words);take.g=g;
  const d=today();if(P.tt.d!==d)P.tt={d,m:{}};const n=(P.tt.m[it.id]||0)+1;P.tt.m[it.id]=n;
  let earned=n>3?5:g.sc;
- if(P.best[it.id]==null||g.sc>P.best[it.id])P.best[it.id]=g.sc;
+ const prev=P.best[it.id];take.prevBest=prev;take.newBest=prev!=null&&g.sc>prev&&!g.off;
+ if(prev==null||g.sc>prev)P.best[it.id]=g.sc;
  if(S.bolt&&roundPending){take.round=playRound(g.sc,g.off);roundPending=false;earned+=take.round.bonus}
  markMissed();
  P.pts+=earned;P.days[d]=(P.days[d]||0)+earned;P.takes++;saveP();
@@ -657,10 +706,10 @@ function roundHTML(stat){
  const v=R.res==='y'?['you','You win this round!','이번 라운드는 내가 이겼어요!']:R.res==='b'?['bolt','Bolt wins this round.','볼트가 이겼어요. 다음엔 이겨 봐요!']:['','It’s a tie!','비겼어요!'];
  const lane=(who,nm,av,val)=>`<div class="lane ${who}${stat&&((who==='you'&&R.res==='y')||(who==='bolt'&&R.res==='b'))?' win':''}"><span class="av ${who}">${av}</span><span class="nm">${nm}</span><div class="tr"><i style="width:${stat?val:0}%"></i></div><b data-to="${val}">${stat?val:0}</b></div>`;
  let end='';
- if(R.end){const t=R.t;end=`<div class="matchend ${R.end==='b'?'bolt':''}">${R.end==='b'?`<span class="av bolt">${BOLT}</span>`:CUP}<div><b>${R.end==='y'?`You win the match, ${t.y} to ${t.b}!`:R.end==='b'?`Bolt wins the match, ${t.b} to ${t.y}.`:`The match is a tie, ${t.y} to ${t.b}.`}</b><span class="ko" style="display:block">${R.end==='y'?'경기에서 이겼어요!':R.end==='b'?'볼트가 경기에서 이겼어요.':'경기가 비겼어요.'}</span></div></div>`}
- return `<p class="rh">Round ${R.no} of ${ROUNDS}</p><div class="race">${lane('you','You',esc(initial()),me)}${lane('bolt','Bolt',BOLT,bot)}</div>
- <div class="later${stat?' show':''}" id="later"><p class="verdict ${v[0]}">${v[1]}</p><p class="ko" style="margin:2px 0 0">${v[2]}</p>
- <p class="quote"><span class="av bolt sm">${BOLT}</span><span>“${esc(take.line||(take.line=boltLine(R)))}”</span></p>${end}
+ if(R.end){const t=R.t;end=`<div class="matchend ${R.end==='b'?'bolt':''}">${R.end==='b'?`<span class="av bolt">${BH('happy')}</span>`:CUP}<div><b>${R.end==='y'?`You win the match, ${t.y} to ${t.b}!`:R.end==='b'?`Bolt wins the match, ${t.b} to ${t.y}.`:`The match is a tie, ${t.y} to ${t.b}.`}</b><span class="ko" style="display:block">${R.end==='y'?'경기에서 이겼어요!':R.end==='b'?'볼트가 경기에서 이겼어요.':'경기가 비겼어요.'}</span></div></div>`}
+ return `<p class="rh">Round ${R.no} of ${ROUNDS}</p><div class="race">${lane('you','You',esc(initial()),me)}${lane('bolt','Bolt',BH(stat?MOOD[R.res]:'ready'),bot)}</div>
+ <div class="later${stat?' show':''}" id="later"><div class="vrow"><div><p class="verdict ${v[0]}">${v[1]}</p><p class="ko" style="margin:2px 0 0">${v[2]}</p></div>${R.res==='b'?`<span class="bwin">${boltSVG('happy')}</span>`:''}</div>
+ <p class="quote"><span class="av bolt sm">${BH(MOOD[R.res])}</span><span>“${esc(take.line||(take.line=boltLine(R)))}”</span></p>${end}
  <div class="res">${checks(g,a,cur.isWord)}</div>${missHTML()}
  <div class="btns"><button class="out" data-a="again">Practice again</button>${nextBtn()}</div>${LINKS}</div>`;
 }
@@ -672,7 +721,7 @@ function practiceHTML(){
 }
 function showResult(stat){
  if(!take||!take.g)return;
- if(!take.round){show('done',practiceHTML());return}
+ if(!take.round){const first=!stat&&!take.shown;take.shown=true;show('done',practiceHTML());setBolt('ready');if(first)setTimeout(celebrate,250);return}
  const anim=!stat&&!take.shown;take.shown=true;
  show('done',roundHTML(!anim));renderVS();
  if(!anim)return;
@@ -681,8 +730,35 @@ function showResult(stat){
   if(reduce){bar.style.width=to+'%';num.textContent=to;return}
   requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.width=to+'%'}));
   const t0=performance.now(),step=t=>{const p=Math.min(1,(t-t0)/1050),e=1-Math.pow(1-p,3);num.textContent=Math.round(to*e);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
- setTimeout(()=>{const L=$('#later');if(!L)return;L.classList.add('show');const w=document.querySelector(R.res==='y'?'.lane.you':R.res==='b'?'.lane.bolt':'.none');if(w)w.classList.add('win');sfx(R.res)},reduce?0:1150);
+ setTimeout(()=>{const L=$('#later');if(!L)return;L.classList.add('show');const w=document.querySelector(R.res==='y'?'.lane.you':R.res==='b'?'.lane.bolt':'.none');if(w)w.classList.add('win');const bl=document.querySelector('.lane.bolt .av');if(bl)bl.innerHTML=BH(MOOD[R.res]);setBolt(MOOD[R.res]);sfx(R.res);celebrate()},reduce?0:1150);
 }
+/* splashes */
+let spT=0,spOpen=false;
+function celebrate(){
+ if(!take||take.celebrated)return;take.celebrated=true;
+ const R=take.round,best=take.newBest;
+ if(R&&R.end)splash('match');else if(R&&R.res==='y')splash('roundWon');else if(best)splash('newBest');
+}
+function splash(kind){
+ const el=$('#splash'),R=take.round,ch=esc(initial()),g=take.g;let cls='you',art,h,ko,more='',auto=true;
+ if(kind==='roundWon'){art=BOLT_SCENES.roundWon(ch);h='You win this round!';ko='이번 라운드는 내가 이겼어요!';if(take.newBest)more=`<span class="tag">New best · ${g.sc}</span>`}
+ else if(kind==='newBest'){art=BOLT_SCENES.newBest(g.sc);h='New best!';ko='최고 기록!';more=`<p class="sub">Your best here was ${take.prevBest}.</p>`}
+ else{auto=false;const t=R.t,res=P.match.res,pips=`<p class="score"><span class="mp" aria-hidden="true">${res.map(x=>`<i class="${x}"></i>`).join('')}</span><b>${R.end==='b'?`Bolt ${t.b}, you ${t.y}`:`${t.y} to ${t.b}`}</b></p>`;
+  if(R.end==='y'){art=BOLT_SCENES.matchWon(ch);h='You win the match!';ko='경기에서 이겼어요!'}
+  else if(R.end==='b'){cls='bolt';art=BOLT_SCENES.matchLost(ch);h='Bolt wins the match.';ko='볼트가 경기에서 이겼어요.';more='<p class="sub">So close! Want a rematch?</p>'}
+  else{cls='';art=BOLT_SCENES.matchTie(ch);h='It’s a tie!';ko='경기가 비겼어요.'}
+  more=pips+more+`<div class="btns"><button class="out" data-a="closesplash">See my reading</button><button class="go" data-a="newmatch">${R.end==='b'?'Rematch':'New match'}</button></div>`}
+ clearTimeout(spT);el.className='splash '+cls;el.dataset.kind=kind;
+ el.innerHTML=`${art}<h2 id="sph">${h}</h2><p class="ko">${ko}</p>${more}`;
+ el.hidden=false;spOpen=true;void el.offsetWidth;el.classList.add('in');
+ if(kind==='match')sfx(R.end==='y'?'match':R.end);else if(kind==='newBest')sfx('best');
+ if(auto)spT=setTimeout(closeSplash,1700);else setTimeout(()=>{const b=el.querySelector('.go');if(b)b.focus({preventScroll:true})},400);
+}
+function closeSplash(now){
+ const el=$('#splash');if(!spOpen)return;spOpen=false;clearTimeout(spT);el.classList.remove('in');
+ if(now){el.hidden=true;return}spT=setTimeout(()=>{el.hidden=true},200);
+}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&spOpen)closeSplash()});
 function msg(en,ko){quiet();show('msg',`<div class="row"><div class="say grow" style="font-size:17px">${esc(en)}<span class="ko">${esc(ko)}</span></div><button class="go" data-a="again">Try again</button></div>`)}
 
 /* the reader's voice drawn as one line of bars */
@@ -725,12 +801,14 @@ $('#mform').addEventListener('submit',e=>{e.preventDefault();setWho($('#mname').
 /* events */
 document.addEventListener('click',e=>{
  const t=e.target;
+ if(t.closest('#splash')&&!t.closest('[data-a]')){closeSplash();return}
  const p=t.closest('[data-p]');if(p){setWho(p.dataset.p);return}
  const w=t.closest('.w');if(w){sayWord(w.textContent,w);return}
  const sw=t.closest('[data-say]');if(sw){sayWord(sw.dataset.say,sw);return}
  const lb=t.closest('#lvB [data-lv]');if(lb){menuLv=+lb.dataset.lv;renderMenu();return}
  const li=t.closest('#list [data-id]');if(li){closeMenu();go(D.find(d=>d.id===li.dataset.id));return}
  const b=t.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(b.closest('#splash'))closeSplash(a!=='closesplash');if(a==='closesplash')return;
  if(a==='start')begin();
  else if(a==='pause')stopAll();
  else if(a==='done')stopRec();
