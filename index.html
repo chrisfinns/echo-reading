@@ -745,12 +745,16 @@ function missHTML(){
  const ms=[...new Set(missedWords().map(m=>m.t))].slice(0,6);
  return ms.length?`<div class="miss-list"><span>Check these words:</span>${ms.map(t=>`<button data-say="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:'';
 }
-function nextBtn(){
+function nextBtn(cls='go'){
  const ni=D.indexOf(cur)+1,W=cur.isWord;
- if(S.bolt&&matchOver())return '<button class="go" data-a="newmatch">New match</button>';
- if(ni>=D.length)return '<button class="go" data-a="menu">All done</button>';
- return `<button class="go" data-a="next">${S.bolt?'Next round':W?'Next word':'Next passage'}</button>`;
+ if(S.bolt&&matchOver())return `<button class="${cls}" data-a="newmatch">New match</button>`;
+ if(ni>=D.length)return `<button class="${cls}" data-a="menu">All done</button>`;
+ return `<button class="${cls}" data-a="next">${S.bolt?'Next round':W?'Next word':'Next passage'}</button>`;
 }
+/* after a weak try (missed words or a low score), "Try again" is the big button; after three tries
+   of the same passage in a day, moving on is the big button again, so nobody gets stuck */
+function weak(){const g=take&&take.g;if(!g)return false;const n=(P.tt.d===today()&&P.tt.m[cur.id])||0;return n<3&&(!!g.off||g.sc<70||(!!g.wd&&g.wd.acc<.85))}
+function btnsHTML(){return weak()?`<div class="btns">${nextBtn('out')}<button class="go" data-a="again">Try again</button></div>`:`<div class="btns"><button class="out" data-a="again">${S.bolt?'Practice again':'Try again'}</button>${nextBtn()}</div>`}
 const LINKS='<div class="row links"><button class="txt" data-a="hearMe">Hear me again</button><button class="txt" data-a="compare">Michael, then me</button></div>';
 function roundHTML(stat){
  const R=take.round,g=take.g,a=take.a,me=R.me,bot=R.bot;
@@ -762,13 +766,13 @@ function roundHTML(stat){
  <div class="later${stat?' show':''}" id="later"><div class="vrow"><div><p class="verdict ${v[0]}">${v[1]}</p><p class="ko" style="margin:2px 0 0">${v[2]}</p></div>${R.res==='b'?`<span class="bwin">${boltSVG('happy')}</span>`:''}</div>
  <p class="quote"><span class="av bolt sm">${BH(MOOD[R.res])}</span><span>“${esc(take.line||(take.line=boltLine(R)))}”</span></p>${end}
  <div class="res">${checks(g,a,cur.isWord)}</div>${missHTML()}
- <div class="btns"><button class="out" data-a="again">Practice again</button>${nextBtn()}</div>${LINKS}</div>`;
+ ${btnsHTML()}${LINKS}</div>`;
 }
 function practiceHTML(){
  const g=take.g,a=take.a,b=P.best[cur.id];
  return `<div class="wave"><canvas id="wave"></canvas></div><p class="big">${g.sc}<small>/ 100${b!=null&&b>g.sc?` · best ${b}`:''}</small></p>
  ${S.bolt?'<p class="note">Practice. It does not count for the match.</p>':''}<div class="res">${checks(g,a,cur.isWord)}</div>${missHTML()}
- <div class="btns"><button class="out" data-a="again">${S.bolt?'Practice again':'Try again'}</button>${nextBtn()}</div>${LINKS}`;
+ ${btnsHTML()}${LINKS}`;
 }
 function showResult(stat){
  if(!take||!take.g)return;
