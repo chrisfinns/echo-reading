@@ -306,8 +306,26 @@ body.noko .gloss{display:none}
 <script src="asr.js"></script>
 <script>
 {
-const LV=[{n:1,name:'One sentence',ko:'한 문장'},{n:2,name:'Two sentences',ko:'두 문장'},{n:3,name:'Short stories',ko:'짧은 이야기'},{n:4,name:'Longer stories',ko:'긴 이야기'},{n:5,name:'Sound patterns',ko:'소리 연습'}];
+const LV=[{n:1,name:'Sound patterns',ko:'소리 연습'},{n:2,name:'Big words',ko:'긴 단어'},{n:3,name:'Two sentences',ko:'두 문장'},{n:4,name:'Short stories',ko:'짧은 이야기'},{n:5,name:'Longer stories',ko:'긴 이야기'}];
 const D=[
+{id:'e-1',f:'Short a',x:'Pam has a black cat.',w:'Pam has black cat'},
+{id:'e-2',f:'Short e',x:'Ted has a red pen.',w:'Ted red pen'},
+{id:'e-3',f:'Short i',x:'The pig is big and pink.',w:'pig is big pink'},
+{id:'e-4',f:'Short o',x:'Tom got a hot dog.',w:'Tom got hot dog'},
+{id:'e-5',f:'Short u',x:'The pup jumps up and runs.',w:'pup jumps up runs'},
+{id:'e-6',f:'sh and ch',x:'I had fish and chips for lunch.',w:'fish chips lunch'},
+{id:'e-7',f:'th',x:'I think this is my thumb.',w:'think this thumb',tip:'For th, put the tip of your tongue between your teeth. Try this and think.'},
+{id:'e-8',f:'Blends',x:'Fred and Brad swim fast.',w:'Fred Brad swim fast',tip:'Say the two sounds fast together: f + r = fr, s + w = sw.'},
+{id:'e-9',f:'ng and nk',x:'The king drank a pink drink.',w:'king drank pink drink'},
+{id:'e-10',f:'L and R',x:'Lily likes red roses.',w:'Lily likes red roses',tip:'L: your tongue touches the top, behind your teeth. R: your tongue pulls back and touches nothing.'},
+{id:'e-11',f:'F, V, P and B',x:'Val found five big balloons.',w:'Val found five big balloons',tip:'F and V: your top teeth touch your bottom lip. P and B: your lips pop.'},
+{id:'e-12',f:'Tricky words',x:'Two of my friends said hi.',w:'my hi',k:'two of friends said',tip:'Tricky words do not sound the way they look. Listen first!'},
+{id:'e-13',f:'-ed endings',x:'We jumped, played and shouted.',w:'jumped played shouted',tip:'-ed can sound like t (jumped), d (played) or id (shouted).'},
+{id:'e-14',f:'Magic e',x:'Jake rode his white bike.',w:'Jake rode white bike',tip:'Magic e is quiet, but it makes the vowel say its name: rod → rode.'},
+{id:'e-15',f:'Compound words',x:'I see a sunflower and a goldfish.',w:'sunflower goldfish',tip:'A compound word is two small words put together: gold + fish.'},
+{id:'e-16',f:'Two-syllable words',x:'The rabbit ate a carrot.',w:'rabbit carrot',tip:'Clap the beats: rab-bit, car-rot.'},
+{id:'e-17',f:'Soft c and g',x:'The giant is in the city.',w:'giant city',tip:'Before e, i or y, c often says /s/ and g often says /j/.'},
+{id:'e-18',f:'Asking a question',x:'Where is my library book?',w:'library book',k:'where',tip:'Listen to how Michael’s voice moves at the end of a question.'},
 {id:'b-1',f:'Big words',x:'A frog is an amphibian, so it can live in water and on land.',k:'water',g:[['amphibian','am phib i an',1]],tip:'An amphibian lives in water and on land.'},
 {id:'b-2',f:'Big words',x:'The hippopotamus opened its enormous mouth and yawned in the muddy river.',g:[['hippopotamus','hip po pot a mus',2],['enormous','e nor mous',1]]},
 {id:'b-3',f:'Big words',x:'My little brother looked at the thermometer and said it was freezing outside.',k:'brother said was',g:[['thermometer','ther mom e ter',1]]},
@@ -371,25 +389,8 @@ const D=[
 {id:'4-9',t:'The Surprise Party',f:'Story',x:'Next Saturday is Mom’s birthday, so Dad and I are planning a surprise party. We made a list of everything we need: balloons, candles and a chocolate cake. I wrote invitations for her friends and hid them in my backpack. On Saturday morning, Dad will take Mom to the park. While they are gone, my aunt and I will decorate the living room. When Mom opens the door, we will all jump out and shout, “Surprise!”',w:'planning surprise balloons candles invitations backpack decorate',k:'are friends gone aunt door chocolate',tip:'Most people say chocolate in two beats: CHOK-lit.',g:[['invitations','in vi ta tions',2],['decorate','dec o rate',0]]},
 {id:'4-10',t:'Volcanoes',f:'Science facts',x:'A volcano is an opening in the Earth’s surface. Deep underground, it is so hot that rock melts. This melted rock is called magma. When magma comes out of a volcano, we call it lava. Lava can be hotter than an oven! When lava cools down, it turns into hard rock. Over many years, this new rock can build tall mountains and even new islands.',w:'volcano opening underground melts magma lava hotter cools mountains',k:'earth’s surface called comes many islands',tip:'In islands, the s is silent: EYE-lands.',g:[['underground','un der ground',2],['volcano','vol ca no',1]]},
 {id:'4-11',t:'The Brave Little Turtle',f:'Story',x:'A little turtle hatched on a sandy beach at night. The moon was shining on the ocean, and the turtle crawled toward the light. Hungry birds were waiting, and big crabs ran across the sand. The turtle was scared, but it did not stop. At last, a wave washed over it and carried it into the sea. The little turtle swam and swam until the beach was far behind.',w:'turtle hatched sandy shining crawled hungry scared washed swam',k:'ocean toward were was',tip:'In ocean, ce sounds like sh: OH-shun.'},
-{id:'4-12',t:'The Old Lighthouse',f:'Story',x:'Grandpa took me to visit an old lighthouse by the sea. We climbed one hundred and twenty steps to the top. My legs were tired, but the view was amazing! I could see boats, birds and a tiny island far away. Grandpa told me that long ago, a keeper lived in the lighthouse. Every night, he lit a big lamp so ships would not crash into the rocks. Today, the light turns on by itself.',w:'lighthouse hundred twenty steps amazing keeper lamp ships crash',k:'one were view could island would',tip:'In view, iew sounds like you: VYOO.'},
-{id:'1-1',f:'Short a',x:'Pam has a black backpack, a map and a fantastic plan.',w:'Pam has black backpack map fantastic plan'},
-{id:'1-2',f:'Short e',x:'Ted left his red helmet next to the tent at the end of the trip.',w:'Ted left red helmet next tent end',k:'of'},
-{id:'1-3',f:'Short i',x:'The children will visit a big pink castle on a misty hill.',w:'children will visit big pink misty hill',k:'castle',tip:'The t in castle is silent: KAS-ul.'},
-{id:'1-4',f:'Short o',x:'Tom got a hot box of popcorn at the shop by the pond.',w:'Tom got hot box popcorn shop pond',k:'of'},
-{id:'1-5',f:'Short u',x:'My uncle has a funny puppy that jumps up and runs under the bus.',w:'uncle funny puppy jumps up runs under bus'},
-{id:'1-6',f:'sh and ch',x:'The children chose fresh fish and chips for lunch at the beach.',w:'children chose fresh fish chips lunch beach'},
-{id:'1-7',f:'th',x:'This Thursday, three of their friends will go to the theater together.',w:'this thursday three theater together',k:'of their friends',tip:'For th, put the tip of your tongue between your teeth. Try this and three.'},
-{id:'1-8',f:'Blends',x:'Fred and his friend climbed a steep, slippery tree to grab a plum.',w:'Fred steep slippery tree grab plum',k:'friend climbed',tip:'The b in climbed is silent.'},
-{id:'1-9',f:'ng and nk',x:'The king sang a long song while his monkey drank pink lemonade.',w:'king sang long song monkey drank pink'},
-{id:'1-10',f:'L and R',x:'Laura really loves riding her little red bicycle along the river.',w:'Laura really loves riding little red along river',k:'bicycle',tip:'L: your tongue touches the top, behind your teeth. R: your tongue pulls back and touches nothing.'},
-{id:'1-11',f:'F, V, P and B',x:'Victor found five purple balloons and a very big birthday present.',w:'Victor found five purple balloons very big birthday present',tip:'F and V: your top teeth touch your bottom lip. P and B: your lips pop.'},
-{id:'1-12',f:'Tricky words',x:'Two of my friends said they were busy, so they could not come again.',w:'not',k:'two of friends said they were busy could come again',tip:'Tricky words do not sound the way they look. Listen first!'},
-{id:'1-13',f:'-ed endings',x:'We jumped, laughed and shouted when our team finally scored a goal.',w:'jumped shouted scored',k:'laughed our',tip:'-ed can sound like t (jumped), d (scored) or id (shouted).'},
-{id:'1-14',f:'Magic e',x:'The brave knight rode a white horse across the frozen lake.',w:'brave rode white frozen lake',k:'knight',tip:'In knight, the k and gh are silent: NITE.'},
-{id:'1-15',f:'Compound words',x:'My grandmother keeps a goldfish, a sunflower and a teapot in her bedroom.',w:'grandmother goldfish sunflower teapot bedroom',tip:'A compound word is two small words put together: gold + fish.'},
-{id:'1-16',f:'Two-syllable words',x:'The tiny rabbit hopped into the garden and nibbled a carrot.',w:'tiny rabbit garden nibbled carrot',tip:'Clap the beats: rab-bit, gar-den, nib-bled, car-rot.'},
-{id:'1-17',f:'Soft c and g',x:'The gentle giant danced in the city center under an orange moon.',w:'gentle giant danced city center orange'},
-{id:'1-18',f:'Asking a question',x:'Where did you put the library books that we borrowed yesterday?',w:'library borrowed yesterday',k:'where put',tip:'Listen to how Michael’s voice moves at the end of a question.'}
+{id:'4-12',t:'The Old Lighthouse',f:'Story',x:'Grandpa took me to visit an old lighthouse by the sea. We climbed one hundred and twenty steps to the top. My legs were tired, but the view was amazing! I could see boats, birds and a tiny island far away. Grandpa told me that long ago, a keeper lived in the lighthouse. Every night, he lit a big lamp so ships would not crash into the rocks. Today, the light turns on by itself.',w:'lighthouse hundred twenty steps amazing keeper lamp ships crash',k:'one were view could island would',tip:'In view, iew sounds like you: VYOO.'}
+
 ];
 const ROUNDS=5;
 const $=s=>document.querySelector(s);
@@ -405,7 +406,7 @@ const MOOD={y:'goodsport',b:'happy',d:'surprised'};
 const CUP='<svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>';
 
 D.forEach(it=>{
- it.lv={b:1,2:2,3:3,4:4,1:5,w:6}[it.id.split('-')[0]];
+ it.lv={e:1,b:2,2:3,3:4,4:5,w:6}[it.id.split('-')[0]];
  if(it.word){it.isWord=true;it.x=it.word;it.f=it.syl.split(' ').length+' syllables';it.w=it.word}
  const fw=new Set((it.w||'').split(' ').filter(Boolean).map(norm)),kw=new Set((it.k||'').split(' ').filter(Boolean).map(norm)),gw=new Set((it.g||[]).map(x=>norm(x[0])));
  const ss=it.x.match(/[^.!?]+[.!?]+[”"’]?\s*|[^.!?]+$/g)||[it.x];
