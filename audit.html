@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audio check · Echo Reading</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Lexend:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f6f3eb;--card:#fffdf8;--ink:#211f1b;--mute:#6f6a60;--rule:#e2dccf;--you:#2d48d2;--youSoft:#e1e3f1;--ok:#1d7a46;--okSoft:#dcecdf;--no:#b8322b;--noSoft:#f6dfd9;--on:#fff;--read:"Andika","Segoe UI",system-ui,sans-serif;--ui:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;--kr:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#161618;--card:#1e1e21;--ink:#ecebe6;--mute:#9e9a91;--rule:#2d2c30;--you:#97a6ff;--youSoft:#262c52;--ok:#7fd3a0;--okSoft:#1c3a29;--no:#ff8f86;--noSoft:#47231f;--on:#11132a}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--ui)}
+main{max-width:720px;margin:0 auto;padding:20px 16px 130px}
+h1{font-size:22px;margin:0 0 4px}p{margin:0 0 14px}.m{color:var(--mute);font-size:14px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:1px solid var(--rule);border-radius:8px;background:var(--card);padding:0 14px}
+:focus-visible{outline:2px solid var(--you);outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.tabs button{font-size:14px;text-align:left}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+ol{list-style:none;margin:0;padding:0}
+li{border-top:1px solid var(--rule);padding:10px 0;display:grid;grid-template-columns:44px 1fr auto;gap:4px 12px;align-items:center}
+li.now{background:var(--youSoft);box-shadow:0 0 0 8px var(--youSoft);border-color:transparent;border-radius:2px}
+.pl{width:44px;padding:0;display:grid;place-items:center;color:var(--you)}
+.t{font:19px/1.35 var(--read);overflow-wrap:anywhere}
+.t small{display:block;font:14px/1.4 var(--ui);color:var(--mute)}
+.old{border:0;background:none;min-height:0;padding:0;color:var(--mute);text-decoration:underline;font-size:14px}
+.v{display:flex;gap:6px}.v button{padding:0 12px;min-width:52px}
+.v .ok[aria-pressed=true]{background:var(--okSoft);border-color:var(--ok);color:var(--ok);font-weight:600}
+.v .no[aria-pressed=true]{background:var(--noSoft);border-color:var(--no);color:var(--no);font-weight:600}
+.note{grid-column:2/-1;min-height:44px;border:1px solid var(--rule);border-radius:8px;background:var(--card);padding:0 12px;width:100%}
+.pg{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:14px 0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--rule);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.bar>div{max-width:720px;margin:0 auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar .go{background:var(--you);border-color:var(--you);color:var(--on);font-weight:600;flex:1 1 150px}
+.bar .bad{border-color:var(--no);color:var(--no);font-weight:600;flex:1 1 150px}
+.bar .fine{border-color:var(--ok);color:var(--ok);font-weight:600;flex:1 1 150px}
+textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,monospace;background:var(--card);color:inherit;border:1px solid var(--rule);border-radius:8px;padding:10px}
+@media(max-width:480px){li{grid-template-columns:44px 1fr}.v{grid-column:2}.note{grid-column:2}}
+</style>
+</head>
+<body><main>
+<h1>Audio check</h1>
+<p class="m">New recordings stay out of the app until you OK them. Press Play all, listen, and press Redo when one is wrong. Your answers are kept on this device.</p>
+<div class="tabs" id="tabs"></div>
+<p class="m" id="info"></p>
+<ol id="list"></ol>
+<div class="pg" id="pg"></div>
+<section id="res"><p><button id="copy">Copy results</button> <span class="m" id="cs"></span></p><p class="m">Send the copied text to Claude. Approved recordings then go into the app, and the Redo ones get recorded again. You can send part of it now and the rest later.</p><textarea id="ta" hidden readonly aria-label="Results"></textarea></section>
+</main>
+<div class="bar"><div><button class="go" id="play">Play all</button><button class="bad" id="bad" hidden>Redo this one</button><button class="fine" id="fine" hidden></button></div></div>
+<script src="passages.js"></script>
+<script src="vocab.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='echo.audit.v1';let A={};try{A=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}};
+const PAGE=40,PL='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+const V={};window.VOCAB.forEach(v=>[v[0],...(v[3]?v[3].split(' '):[])].forEach(f=>V[f.toLowerCase().replace(/’/g,"'")]=v));
+let R={},LIVE={p:{},w:{}},G=[],g=0,pg=0,at=-1,run=false,heard=new Set();
+const au=new Audio();
+/* an answer only counts for the version of the recording it was given for */
+const st=k=>{const a=A[k];return a&&a[0]===R[k].v?a:null};
+const mark=(k,s,n)=>{if(s)A[k]=[R[k].v,s,n||''];else delete A[k];save()};
+const url=(k,old)=>{const [t]=k.split(':');return (old?'':'review/')+t+'/'+R[k].f+'.mp3'};
+const hasOld=k=>{const [t,n]=[k[0],k.slice(2)];return !!LIVE[t][n]};
+const page=()=>G[g].ks.slice(pg*PAGE,pg*PAGE+PAGE);
+const left=ks=>ks.filter(k=>!st(k)).length;
+function row(k,i){
+ const a=st(k),P=k[0]==='p',n=k.slice(2),d=P&&window.PASSAGES.find(x=>x.id===n),v=!P&&V[n];
+ const sub=[P?`Level ${d.lv} · ${esc(d.t||d.f)}`:v?esc(v[2]):'',R[k].chk?`Computer heard “${esc(R[k].chk)}”`:''].filter(Boolean).join(' · ');
+ return `<li data-k="${esc(k)}" class="${i===at?'now':''}"><button class="pl" data-a="play" aria-label="Play ${esc(P?d.x:n)}">${PL}</button><div class="t" lang="en">${esc(P?d.x:n)}<small>${sub}${hasOld(k)?`${sub?' · ':''}<button class="old" data-a="old">Hear the old one</button>`:''}</small></div><div class="v"><button class="ok" data-a="ok" aria-pressed="${!!a&&a[1]==='ok'}">OK</button><button class="no" data-a="no" aria-pressed="${!!a&&a[1]==='no'}">Redo</button></div>${a&&a[1]==='no'?`<input class="note" placeholder="What is wrong? (optional)" maxlength="120" value="${esc(a[2])}">`:''}</li>`}
+function draw(){
+ $('#tabs').innerHTML=G.map((x,i)=>{const l=left(x.ks);return `<button data-g="${i}" aria-pressed="${i===g}">${x.n} · ${l?l+' left':'done'}</button>`}).join('');
+ const all=Object.keys(R),l=left(all);
+ if(!all.length){$('#info').textContent='Nothing is waiting for a check.';$('.bar').hidden=$('#res').hidden=true;return}
+ $('#info').textContent=`${G[g].h} ${all.length-l} of ${all.length} checked in total.`;
+ $('#list').innerHTML=page().map(row).join('');
+ const n=Math.ceil(G[g].ks.length/PAGE);$('#pg').hidden=n<2;$('#pg').innerHTML=`<button data-p="-1" ${pg?'':'disabled'}>Back</button><span class="m">Page ${pg+1} of ${n}</span><button data-p="1" ${pg<n-1?'':'disabled'}>Next page</button>`;
+ bar()}
+function bar(){
+ $('#play').textContent=run?'Pause':at>=0?'Go on':'Play all';$('#bad').hidden=at<0;
+ const f=page().filter(k=>heard.has(k)&&!st(k));$('#fine').hidden=run||!f.length;$('#fine').textContent=`OK the ${f.length} I heard`}
+function light(){document.querySelectorAll('#list li').forEach((e,i)=>e.classList.toggle('now',i===at));const e=document.querySelectorAll('#list li')[at];if(e&&run)e.scrollIntoView({block:'center',behavior:'smooth'})}
+let tm=0;
+function sound(k,old){clearTimeout(tm);au.src=url(k,old);au.dataset.k=old?'':k;au.play().catch(()=>{run=false;bar()})}
+function step(){const ks=page();if(at>=ks.length){run=false;at=-1;light();bar();return}light();bar();sound(ks[at])}
+au.onended=()=>{const k=au.dataset.k;if(k)heard.add(k);if(run)tm=setTimeout(()=>{at++;step()},k&&k[0]==='p'?900:650);else bar()};
+au.onerror=()=>{$('#cs').textContent='A recording did not load. Check the connection.';run=false;bar()};
+const halt=()=>{run=false;clearTimeout(tm);au.pause()};
+$('#play').onclick=()=>{if(run){halt();bar()}else{run=true;if(at<0){const i=page().findIndex(k=>!st(k)&&!heard.has(k));at=i<0?0:i}step()}};
+/* the clip on screen as "now" is still the one just heard until the next one starts */
+$('#bad').onclick=()=>{const k=page()[at];if(!k)return;mark(k,'no');draw();if(run)light()};
+$('#fine').onclick=()=>{page().forEach(k=>{if(heard.has(k)&&!st(k))mark(k,'ok')});at=-1;draw()};
+$('#list').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const li=b.closest('li'),k=li.dataset.k,a=b.dataset.a,i=page().indexOf(k);
+ if(a==='play'||a==='old'){halt();at=i;light();sound(k,a==='old');bar();return}
+ const s=st(k);mark(k,s&&s[1]===a?null:a);draw();if(a==='no'&&!run){const n=document.querySelectorAll('#list li')[i].querySelector('.note');if(n)n.focus()}};
+$('#list').oninput=e=>{if(e.target.classList.contains('note')){const k=e.target.closest('li').dataset.k;mark(k,'no',e.target.value.replace(/\s+/g,' '))}};
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-g]');if(b){halt();g=+b.dataset.g;pg=0;at=-1;draw()}};
+$('#pg').onclick=e=>{const b=e.target.closest('[data-p]');if(b){halt();pg+=+b.dataset.p;at=-1;draw();scrollTo(0,0)}};
+$('#copy').onclick=async()=>{const ok=[],no=[];Object.keys(R).forEach(k=>{const a=st(k);if(a)(a[1]==='ok'?ok:no).push(k+'#'+R[k].v+(a[1]==='no'&&a[2]?' '+a[2]:''))});
+ if(!ok.length&&!no.length){$('#cs').textContent='Nothing is marked yet.';return}
+ const t=['Echo Reading audio check',...(ok.length?['OK '+ok.join(' ')]:[]),...no.map(x=>'REDO '+x)].join('\n');
+ try{await navigator.clipboard.writeText(t);$('#cs').textContent=`Copied: ${ok.length} OK, ${no.length} to redo.`}catch(e){const a=$('#ta');a.hidden=false;a.value=t;a.select();$('#cs').textContent='Copy the text below.'}};
+(async()=>{try{
+ const j=async f=>{const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw 0;return r.json()};
+ const [rv,lv]=await Promise.all([j('review/audio.json'),j('audio.json')]);R=rv.clips;LIVE=lv;
+ const ks=Object.keys(R),ord=window.PASSAGES.map(d=>d.id),pend=new Set(window.PASSAGES.filter(d=>d.pend).map(d=>d.id));
+ const ps=ks.filter(k=>k[0]==='p').sort((a,b)=>ord.indexOf(a.slice(2))-ord.indexOf(b.slice(2))),ws=ks.filter(k=>k[0]==='w').sort();
+ const big=k=>!!V[k.slice(2)];
+ G=[{n:'New sentences',h:'These appear in the app once they are OK.',ks:ps.filter(k=>pend.has(k.slice(2)))},
+  {n:'Fixed sentences',h:'These replace ones that had a wrong word.',ks:ps.filter(k=>!pend.has(k.slice(2)))},
+  {n:'Listen closely',h:'The computer check was not sure about these words.',ks:ws.filter(k=>R[k].chk)},
+  {n:'Word list words',h:'Words from the printed lists.',ks:ws.filter(k=>!R[k].chk&&big(k))},
+  {n:'Other words',h:'Everyday words. The computer check heard all of these correctly.',ks:ws.filter(k=>!R[k].chk&&!big(k))}].filter(x=>x.ks.length);
+ draw()}catch(e){$('#info').textContent='The recordings could not load. Refresh the page to try again.';$('.bar').hidden=$('#res').hidden=true}})();
+</script></body></html>

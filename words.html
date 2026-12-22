@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word list · Echo Reading</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Lexend:wght@400;500;600&family=Noto+Sans+KR:wght@400;500&display=swap">
+<style>
+:root{--bg:#f6f3eb;--ink:#211f1b;--mute:#6f6a60;--rule:#d9d2c3;--you:#2d48d2;--read:"Andika","Segoe UI",system-ui,sans-serif;--ui:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;--kr:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--ui)}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+a{color:var(--you)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:0 0 8px}
+.ctl label{display:grid;gap:4px;font-size:13px;color:var(--mute);min-width:0;flex:1 1 150px}
+select,input,button{font:inherit;color:inherit;min-height:44px;border:1px solid var(--rule);border-radius:8px;background:#fff;padding:0 12px;width:100%}
+button.go{background:var(--you);border-color:var(--you);color:#fff;font-weight:600;flex:1 1 130px;width:auto;cursor:pointer}
+.hint{color:var(--mute);font-size:14px;margin:0 0 24px}
+.hint button{min-height:0;width:auto;border:0;background:none;padding:0;color:var(--you);text-decoration:underline;cursor:pointer}
+h1{font-size:24px;line-height:1.25;margin:0}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:baseline;flex-wrap:wrap;margin:0 0 10px}
+.nm{color:var(--mute);font-size:14px}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-size:13px;font-weight:500;color:var(--mute);padding:6px 8px;border-bottom:2px solid var(--ink)}
+td{padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:baseline}
+td.w{font:700 19px/1.3 var(--read)}
+td.k{font:16px/1.4 var(--kr)}
+td.s{font:17px/1.3 var(--read);white-space:nowrap}
+td.x{width:44px;padding:0;text-align:right}
+td.x button{width:44px;border:0;background:none;color:var(--mute);cursor:pointer;font-size:20px;padding:0}
+.key{font-size:13px;color:var(--mute);margin:14px 0 0}
+@media screen and (max-width:520px){td,th{padding-left:4px;padding-right:4px}td.w{font-size:16px}td.k{font-size:14px}td.s{font-size:14px}td.x,td.x button{width:36px}}
+@page{size:A4;margin:14mm}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}main{max-width:none;padding:0}
+ .no,td.x,th.x{display:none!important}
+ tr{break-inside:avoid}thead{display:table-header-group}
+ td{padding:.9mm 2mm;border-color:#bbb}td.w{font-size:14pt;line-height:1.2}td.k{font-size:12pt}td.s{font-size:12.5pt}
+ th,.nm,.key{color:#333}
+}
+</style>
+</head>
+<body><main>
+<div class="ctl no">
+ <label>Level<select id="lv"></select></label>
+ <label>Passage<select id="ps"></select></label>
+ <label>Order<select id="or"><option value="0">As they appear</option><option value="1">A to Z</option></select></label>
+ <label>Student<input id="nm" autocomplete="off" maxlength="30"></label>
+ <button class="go" id="pr">Print</button>
+</div>
+<p class="hint no"><span id="ct"></span> Tap × to leave out a word the student already knows. <button id="un" hidden>Put them all back</button></p>
+<div class="top"><h1 id="h"></h1><span class="nm" id="n"></span></div>
+<table><thead><tr><th>Word</th><th>Korean · 뜻</th><th>Say it · 발음</th><th class="x"></th></tr></thead><tbody id="b"></tbody></table>
+<p class="key">Say the CAPITAL part the loudest (대문자를 가장 세게 읽으세요). uh = short, weak sound · ou = <b>ou</b>t · oh = g<b>o</b> · ay = d<b>ay</b> · y in the middle of a word = m<b>y</b> · uu = p<b>u</b>t</p>
+</main>
+<script src="passages.js"></script>
+<script src="vocab.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const n=w=>w.toLowerCase().replace(/’/g,"'"),D=window.PASSAGES,V={};
+window.VOCAB.forEach(v=>[v[0],...(v[3]?v[3].split(' '):[])].forEach(f=>V[n(f)]=v));
+const wordsOf=d=>(d.x.match(/[A-Za-z0-9’']+(?:-[A-Za-z]+)*/g)||[]).map(w=>V[n(w)]).filter(Boolean);
+const out=new Set(),q=new URLSearchParams(location.search);
+$('#lv').innerHTML=window.LV.map(l=>`<option value="${l.n}">${l.n}. ${esc(l.name)}</option>`).join('')+'<option value="0">All levels</option>';
+if(q.get('level'))$('#lv').value=q.get('level');
+if(!$('#lv').value)$('#lv').value='1';
+const inLv=()=>{const l=+$('#lv').value;return l?D.filter(d=>d.lv===l):D};
+function fillP(){$('#ps').disabled=$('#lv').value==='0';$('#ps').innerHTML='<option value="">All of them</option>'+($('#lv').value==='0'?'':inLv().map(d=>`<option value="${d.id}">${esc(d.t||d.x.split(/(?<=[.!?])\s/)[0])}</option>`).join(''))}
+function draw(){
+ const l=window.LV.find(x=>x.n===+$('#lv').value),p=D.find(d=>d.id===$('#ps').value);
+ let ws=[...new Set((p?[p]:inLv()).flatMap(wordsOf))];const all=ws.length;ws=ws.filter(v=>!out.has(v[0]));
+ if($('#or').value==='1')ws.sort((a,b)=>a[0].localeCompare(b[0],'en',{sensitivity:'base'}));
+ $('#h').textContent=p?(p.t||'Words for one passage'):l?`Level ${l.n}: ${l.name}`:'Echo Reading words';
+ const nm=$('#nm').value.trim();$('#n').textContent=nm?'Name: '+nm:'Name: ____________________';
+ $('#ct').textContent=ws.length===1?'1 word.':ws.length+' words.';$('#un').hidden=!out.size;
+ $('#b').innerHTML=ws.map(v=>`<tr><td class="w" lang="en">${esc(v[0])}</td><td class="k" lang="ko">${esc(v[1])}</td><td class="s">${esc(v[2])}</td><td class="x"><button data-w="${esc(v[0])}" aria-label="Leave out ${esc(v[0])}">×</button></td></tr>`).join('')||'<tr><td colspan="4">No words to list here.</td></tr>';
+}
+$('#lv').onchange=()=>{fillP();draw()};$('#ps').onchange=$('#or').onchange=draw;$('#nm').oninput=draw;
+$('#b').onclick=e=>{const b=e.target.closest('[data-w]');if(b){out.add(b.dataset.w);draw()}};
+$('#un').onclick=()=>{out.clear();draw()};$('#pr').onclick=()=>print();
+fillP();draw();
+</script></body></html>

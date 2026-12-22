@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Put teacher-approved recordings live.
+
+    python3 tools/publish.py results.txt
+
+results.txt is what "Copy results" on audit.html gives. Each line is
+    OK <key>#<version> <key>#<version> ...
+    REDO <key>#<version> <note>
+where key is w:<word> or p:<passage id>. Only the exact version that was heard goes live.
+A waiting sentence appears in the app once its recording and every word in it are approved.
+"""
+import json, re, shutil, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+WORD = re.compile(r"[A-Za-z0-9’']+(?:-[A-Za-z]+)*")
+
+
+def dump(path, data):
+    path.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf8')
+
+
+def main(results):
+    live = json.loads((ROOT / 'audio.json').read_text('utf8'))
+    rev = json.loads((ROOT / 'review/audio.json').read_text('utf8'))
+    clips, ok, redo, skipped = rev['clips'], [], [], []
+    for line in Path(results).read_text('utf8').splitlines():
+        kind, _, rest = line.strip().partition(' ')
+        if kind == 'OK':
+            ok += rest.split()
+        elif kind == 'REDO':
+            redo.append(rest)
+    done = 0
+    for item in ok:
+        key, _, version = item.rpartition('#')
+        clip = clips.get(key)
+        if not clip or clip['v'] != version:
+            skipped.append(item)
+            continue
+        kind, name = key.split(':', 1)
+        src = ROOT / 'review' / kind / (clip['f'] + '.mp3')
+        shutil.move(src, ROOT / kind / src.name)
+        live[kind][name] = {'d': clip['d'], 's': clip['s']} if kind == 'p' else clip['f']
+        del clips[key]
+        done += 1
+
+    lines, shown, waiting = [], [], []
+    for line in (ROOT / 'passages.js').read_text('utf8').split('\n'):
+        m = re.match(r"\{id:'([^']+)',pend:1,", line)
+        if m and m.group(1) in live['p']:
+            text = re.search(r",x:'(.*?)'[,}]", line).group(1)
+            missing = sorted({w.lower().replace('’', "'") for w in WORD.findall(text)} - set(live['w']))
+            if missing:
+                waiting.append(f"{m.group(1)} (needs: {', '.join(missing)})")
+            else:
+                line = line.replace('pend:1,', '', 1)
+                shown.append(m.group(1))
+        lines.append(line)
+    (ROOT / 'passages.js').write_text('\n'.join(lines), encoding='utf8')
+    dump(ROOT / 'audio.json', live)
+    dump(ROOT / 'review/audio.json', rev)
+    print(f"{done} recordings live, {len(clips)} still waiting.")
+    if shown: print('New sentences now in the app:', ' '.join(shown))
+    if waiting: print('Approved, but waiting for a word:', '; '.join(waiting))
+    if skipped: print('Skipped (already live, or re-recorded since):', ' '.join(skipped))
+    if redo: print('To re-record:\n  ' + '\n  '.join(redo))
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 2: sys.exit(__doc__)
+    main(sys.argv[1])
