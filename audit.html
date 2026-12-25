@@ -72,7 +72,7 @@ const page=()=>G[g].ks.slice(pg*PAGE,pg*PAGE+PAGE);
 const left=ks=>ks.filter(k=>!st(k)).length;
 function row(k,i){
  const a=st(k),P=k[0]==='p',n=k.slice(2),d=P&&window.PASSAGES.find(x=>x.id===n),v=!P&&V[n];
- const sub=[P?`Level ${d.lv} · ${esc(d.t||d.f)}`:v?esc(v[2]):'',R[k].chk?`Computer heard “${esc(R[k].chk)}”`:''].filter(Boolean).join(' · ');
+ const sub=[P?`Level ${d.lv} · ${esc(d.t||d.f)}`:v?esc(v[2]):'',R[k].re!=null?`<b>New take</b>${R[k].re?` · you said: ${esc(R[k].re)}`:''}`:'',R[k].chk?`Computer heard “${esc(R[k].chk)}”`:''].filter(Boolean).join(' · ');
  return `<li data-k="${esc(k)}" class="${i===at?'now':''}"><button class="pl" data-a="play" aria-label="Play ${esc(P?d.x:n)}">${PL}</button><div class="t" lang="en">${esc(P?d.x:n)}<small>${sub}${hasOld(k)?`${sub?' · ':''}<button class="old" data-a="old">Hear the old one</button>`:''}</small></div><div class="v"><button class="ok" data-a="ok" aria-pressed="${!!a&&a[1]==='ok'}">OK</button><button class="no" data-a="no" aria-pressed="${!!a&&a[1]==='no'}">Redo</button></div>${a&&a[1]==='no'?`<input class="note" placeholder="What is wrong? (optional)" maxlength="120" value="${esc(a[2])}">`:''}</li>`}
 function draw(){
  $('#tabs').innerHTML=G.map((x,i)=>{const l=left(x.ks);return `<button data-g="${i}" aria-pressed="${i===g}">${x.n} · ${l?l+' left':'done'}</button>`}).join('');
@@ -138,10 +138,14 @@ $('#copy').onclick=async()=>{const ok=[],no=[];Object.keys(R).forEach(k=>{const 
  const ks=Object.keys(R),ord=window.PASSAGES.map(d=>d.id),pend=new Set(window.PASSAGES.filter(d=>d.pend).map(d=>d.id));
  const ps=ks.filter(k=>k[0]==='p').sort((a,b)=>ord.indexOf(a.slice(2))-ord.indexOf(b.slice(2))),ws=ks.filter(k=>k[0]==='w').sort();
  const big=k=>!!V[k.slice(2)];
- G=[{n:'New sentences',h:'These appear in the app once they are OK.',ks:ps.filter(k=>pend.has(k.slice(2)))},
-  {n:'Fixed sentences',h:'These replace ones that had a wrong word.',ks:ps.filter(k=>!pend.has(k.slice(2)))},
-  {n:'Listen closely',h:'The computer check was not sure about these words.',ks:ws.filter(k=>R[k].chk)},
-  {n:'Word list words',h:'Words from the printed lists.',ks:ws.filter(k=>!R[k].chk&&big(k))},
-  {n:'Other words',h:'Everyday words. The computer check heard all of these correctly.',ks:ws.filter(k=>!R[k].chk&&!big(k))}].filter(x=>x.ks.length);
+ /* new takes of clips marked Redo, and words that hold back a new sentence */
+ const need=new Set(window.PASSAGES.filter(d=>d.pend).flatMap(d=>(d.x.match(/[A-Za-z0-9’']+(?:-[A-Za-z]+)*/g)||[]).map(w=>'w:'+w.toLowerCase().replace(/’/g,"'"))).filter(k=>!LIVE.w[k.slice(2)]));
+ const top=k=>R[k].re!=null||need.has(k),rest=ks=>ks.filter(k=>!top(k));
+ G=[{n:'Do these first',h:'New takes of the ones you marked Redo, then the words your new sentences are waiting for.',ks:[...ps,...ws].filter(top).sort((a,b)=>(R[a].re==null)-(R[b].re==null))},
+  {n:'New sentences',h:'These appear in the app once they are OK.',ks:rest(ps).filter(k=>pend.has(k.slice(2)))},
+  {n:'Fixed sentences',h:'These replace ones that had a wrong word.',ks:rest(ps).filter(k=>!pend.has(k.slice(2)))},
+  {n:'Listen closely',h:'The computer check was not sure about these words.',ks:rest(ws).filter(k=>R[k].chk)},
+  {n:'Word list words',h:'Words from the printed lists.',ks:rest(ws).filter(k=>!R[k].chk&&big(k))},
+  {n:'Other words',h:'Everyday words. The computer check heard all of these correctly.',ks:rest(ws).filter(k=>!R[k].chk&&!big(k))}].filter(x=>x.ks.length);
  draw()}catch(e){$('#info').textContent='The recordings could not load. Refresh the page to try again.';$('.bar').hidden=$('#res').hidden=true}})();
 </script></body></html>
