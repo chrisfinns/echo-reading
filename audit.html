@@ -35,6 +35,9 @@ li.now{background:var(--youSoft);box-shadow:0 0 0 8px var(--youSoft);border-colo
 .bar .go{background:var(--you);border-color:var(--you);color:var(--on);font-weight:600;flex:1 1 150px}
 .bar .bad{border-color:var(--no);color:var(--no);font-weight:600;flex:1 1 150px}
 .bar .fine{border-color:var(--ok);color:var(--ok);font-weight:600;flex:1 1 150px}
+.keys{display:flex;flex-wrap:wrap;gap:6px 16px}
+kbd{display:inline-block;min-width:26px;text-align:center;font:600 13px/1.7 var(--ui);color:var(--ink);border:1px solid var(--rule);border-bottom-width:2px;border-radius:5px;background:var(--card);padding:0 6px}
+@media(hover:none){.keys{display:none}}
 textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,monospace;background:var(--card);color:inherit;border:1px solid var(--rule);border-radius:8px;padding:10px}
 @media(max-width:480px){li{grid-template-columns:44px 1fr}.v{grid-column:2}.note{grid-column:2}}
 </style>
@@ -42,6 +45,7 @@ textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,monospace;background
 <body><main>
 <h1>Audio check</h1>
 <p class="m">New recordings stay out of the app until you OK them. Press Play all, listen, and press Redo when one is wrong. Your answers are kept on this device.</p>
+<p class="m keys"><span><kbd>Space</kbd> play or pause</span><span><kbd>↓</kbd> next</span><span><kbd>↑</kbd> back</span><span><kbd>→</kbd> OK, then next</span><span><kbd>←</kbd> Redo, then next</span></p>
 <div class="tabs" id="tabs"></div>
 <p class="m" id="info"></p>
 <ol id="list"></ol>
@@ -98,6 +102,32 @@ $('#list').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const l
 $('#list').oninput=e=>{if(e.target.classList.contains('note')){const k=e.target.closest('li').dataset.k;mark(k,'no',e.target.value.replace(/\s+/g,' '))}};
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-g]');if(b){halt();g=+b.dataset.g;pg=0;at=-1;draw()}};
 $('#pg').onclick=e=>{const b=e.target.closest('[data-p]');if(b){halt();pg+=+b.dataset.p;at=-1;draw();scrollTo(0,0)}};
+/* keyboard: moving to a clip always plays it, so nothing is marked OK before it has been played */
+let resume=false;
+function move(by){
+ const ks=page(),pages=Math.ceil(G[g].ks.length/PAGE);clearTimeout(tm);resume=false;
+ if(at<0){const i=ks.findIndex(k=>!st(k));at=i<0?0:i}
+ else if(at+by>=0&&at+by<ks.length)at+=by;
+ else if(by>0&&pg<pages-1){pg++;at=0}
+ else if(by<0&&pg>0){pg--;at=PAGE-1}
+ else{halt();draw();return}
+ draw();const e=document.querySelectorAll('#list li')[at];if(e)e.scrollIntoView({block:'center'});sound(page()[at])}
+const typing=e=>e.target.matches('input,textarea');
+addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||!G.length)return;
+ if(typing(e)){if(e.key==='Enter'||e.key==='Escape')e.target.blur();return}
+ if(![' ','ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();if(e.key===' '||e.key==='ArrowLeft'||e.key==='ArrowRight'){if(e.repeat)return}
+ if(e.key===' '){
+  if(run||!au.paused){resume=run;halt();bar()}
+  else if(at<0)move(1);
+  else if(resume){resume=false;run=true;step()}
+  else sound(page()[at]);
+ }else if(e.key==='ArrowDown'||e.key==='ArrowUp')move(e.key==='ArrowDown'?1:-1);
+ else if(at<0)move(1);
+ else{mark(page()[at],e.key==='ArrowRight'?'ok':'no');move(1)}
+});
+addEventListener('keyup',e=>{if(e.key===' '&&!typing(e))e.preventDefault()});
 $('#copy').onclick=async()=>{const ok=[],no=[];Object.keys(R).forEach(k=>{const a=st(k);if(a)(a[1]==='ok'?ok:no).push(k+'#'+R[k].v+(a[1]==='no'&&a[2]?' '+a[2]:''))});
  if(!ok.length&&!no.length){$('#cs').textContent='Nothing is marked yet.';return}
  const t=['Echo Reading audio check',...(ok.length?['OK '+ok.join(' ')]:[]),...no.map(x=>'REDO '+x)].join('\n');
