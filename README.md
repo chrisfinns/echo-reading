@@ -1,6 +1,6 @@
 # Echo Reading
 
-Listen, say it back, hear yourself. Leveled reading practice for grade 2 ESL readers: big multisyllabic words, one-sentence and two-sentence phonics practice, and short stories.
+Listen, say it back, hear yourself. Leveled reading practice for grade 2 ESL readers: a Starter unit of everyday phrases ("How are you?", "I like pizza."), big multisyllabic words, one-sentence and two-sentence phonics practice, and short stories.
 
 - `index.html`: the whole app (no build step)
 - `p/`: recorded passages and words (natural American voice)

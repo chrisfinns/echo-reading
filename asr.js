@@ -89,6 +89,12 @@
   var NUM = { '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four', '5': 'five', '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine', '10': 'ten', '11': 'eleven', '12': 'twelve', '20': 'twenty', '100': 'hundred' };
   function norm(t) { t = String(t).toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, ''); return NUM[t] || t; }
   function simp(t) { return t.replace(/ph/g, 'f').replace(/ck/g, 'k').replace(/(.)\1+/g, '$1').replace(/h$/, ''); }
+  /* words that sound the same, so the checker's spelling is only a guess
+     (lice/rice: the common Korean l/r slip, not worth failing a beginner for) */
+  var HOM = { eye: 'i', high: 'hi', sea: 'see', to: 'two', too: 'two', ate: 'eight', no: 'know', four: 'for', bye: 'by', buy: 'by', meat: 'meet', lice: 'rice', ok: 'okay', peekachew: 'pikachu', pikachew: 'pikachu' };
+  /* on two- and three-word sentences the model often mishears these openers; accept its usual guesses */
+  var NEAR = { can: ' cant ', im: ' time sign aim ime ' };
+  function hom(t) { return HOM.hasOwnProperty(t) ? HOM[t] : t; }
   function lev(a, b) {
     var m = a.length, n = b.length, d = [], i, j;
     for (i = 0; i <= m; i++) d[i] = [i];
@@ -98,7 +104,8 @@
   }
   function same(a, b) {
     if (!a || !b) return false;
-    if (a === b) return true;
+    if (a === b || hom(a) === hom(b)) return true;
+    if (NEAR.hasOwnProperty(a) && NEAR[a].indexOf(' ' + b + ' ') >= 0) return true;   /* a: the passage, b: what was heard */
     var sa = simp(a), sb = simp(b);
     if (sa === sb) return true;
     var L = Math.max(a.length, b.length);
@@ -107,8 +114,23 @@
   }
   function tokens(text) { return (String(text).match(/[A-Za-z0-9’']+/g) || []).map(norm).filter(Boolean); }
   A.tokens = tokens;
+  /* line up what was heard with how the passage writes it: "I am" for "I'm" (and back), "good bye" for "goodbye" */
+  var SHORT = { im: 'i am', whats: 'what is', its: 'it is', dont: 'do not', lets: 'let us', cant: 'can not', were: 'we are', theyre: 'they are' };
+  function align(T, H) {
+    var has = {}, out = [], i, p, all = ' ' + T.join(' ') + ' ';
+    T.forEach(function (t) { has[t] = true; });
+    for (i = 0; i < H.length; i++) {
+      p = i + 1 < H.length ? H[i] + H[i + 1] : '';
+      var c = i + 1 < H.length ? Object.keys(SHORT).filter(function (k) { return has[k] && SHORT[k] === H[i] + ' ' + H[i + 1] && all.indexOf(' ' + SHORT[k] + ' ') < 0; })[0] : null;
+      if (c) { out.push(c); i++; }
+      else if (p.length >= 5 && has[p]) { out.push(p); i++; }
+      else if (!has[H[i]] && SHORT.hasOwnProperty(H[i]) && all.indexOf(' ' + SHORT[H[i]] + ' ') >= 0) out.push.apply(out, SHORT[H[i]].split(' '));
+      else out.push(H[i]);
+    }
+    return out;
+  }
   A.check = function (target, text) {
-    var T = Array.isArray(target) ? target.map(norm) : tokens(target), H = tokens(text), n = T.length, m = H.length, i, j;
+    var T = Array.isArray(target) ? target.map(norm) : tokens(target), H = align(T, tokens(text)), n = T.length, m = H.length, i, j;
     var dp = []; for (i = 0; i <= n; i++) { dp[i] = new Array(m + 1).fill(0); }
     for (i = 1; i <= n; i++) for (j = 1; j <= m; j++) dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1], same(T[i - 1], H[j - 1]) ? dp[i - 1][j - 1] + 1 : 0);
     var hit = new Array(n).fill(false); i = n; j = m;

@@ -80,6 +80,7 @@ main{flex:1;display:flex;flex-direction:column}
 .meta b{color:var(--you);font-weight:500}
 h1{font:600 clamp(22px,3vw,28px)/1.2 var(--ui);letter-spacing:-.015em;margin:0 0 6px}
 .text{font-family:var(--read);font-size:clamp(28px,4.4vw,44px);line-height:1.55;margin:4px 0 0;max-width:30ch}
+.text.xl{font-size:clamp(36px,6vw,60px);line-height:1.35}
 .text.mid{font-size:clamp(24px,3.3vw,34px);max-width:34ch}
 .text.long{font-size:clamp(21px,2.6vw,27px);line-height:1.65;max-width:42ch}
 .s{border-radius:3px;transition:background .2s}
@@ -104,6 +105,10 @@ h1{font:600 clamp(22px,3vw,28px)/1.2 var(--ui);letter-spacing:-.015em;margin:0 0
 .syl i{font-style:normal;color:var(--rule);margin:0 .28em}
 .gloss{font-family:var(--kr);font-size:18px;color:var(--mute);margin:10px 0 0}
 body.noko .gloss{display:none}
+.own{font:20px/1.5 var(--read);margin:14px 0 0}
+.own b{font:500 15px var(--ui);color:var(--you);margin-right:6px}
+.own i{display:inline-block;width:3.2em;border-bottom:2px solid var(--ink)}
+.own .ko{display:block}
 .key{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:18px}
 .key u{text-decoration-thickness:2px;text-underline-offset:3px;color:var(--ink)}
 .key em{font-style:normal;color:var(--you)}
@@ -269,6 +274,8 @@ body.noko .gloss{display:none}
   <div class="meta"><span id="lvl"></span><b id="focus"></b><span id="best"></span></div>
   <h1 id="ttl" hidden></h1>
   <div class="text" id="text" lang="en"></div>
+  <p class="gloss" id="mean" lang="ko" hidden></p>
+  <p class="own" id="own" hidden></p>
   <p class="bigw" id="bigw" hidden></p>
   <p class="tip" id="tip" hidden></p>
   <div class="key" id="key"><span id="kf"><u>Underlined</u> = sound it out</span><span id="kk"><em>Blue</em> = tricky word</span><span id="kg"><strong>Bold</strong> = big word</span><span>Tap a word to hear it</span></div>
@@ -306,8 +313,39 @@ body.noko .gloss{display:none}
 <script src="asr.js"></script>
 <script>
 {
-const LV=[{n:1,name:'Sound patterns',ko:'소리 연습'},{n:2,name:'Big words',ko:'긴 단어'},{n:3,name:'Two sentences',ko:'두 문장'},{n:4,name:'Short stories',ko:'짧은 이야기'},{n:5,name:'Longer stories',ko:'긴 이야기'}];
+const LV=[{n:0,name:'Starter: everyday phrases',ko:'처음 시작: 매일 쓰는 말'},{n:1,name:'Sound patterns',ko:'소리 연습'},{n:2,name:'Big words',ko:'긴 단어'},{n:3,name:'Two sentences',ko:'두 문장'},{n:4,name:'Short stories',ko:'짧은 이야기'},{n:5,name:'Longer stories',ko:'긴 이야기'}];
+/* starter items: f = topic, ko = what it means, own = the frame for the reader's own sentence (shown after scoring) */
 const D=[
+{id:'s-1',f:'Hello',x:'Hi! How are you?',ko:'안녕! 잘 지내?'},
+{id:'s-2',f:'Hello',x:'I’m good. Thank you!',ko:'잘 지내. 고마워!'},
+{id:'s-3',f:'Hello',x:'What’s your name?',ko:'이름이 뭐야?'},
+{id:'s-4',f:'Hello',x:'My name is Sam.',ko:'내 이름은 샘이야.',own:'My name is ___.'},
+{id:'s-5',f:'Hello',x:'Nice to meet you!',ko:'만나서 반가워!'},
+{id:'s-6',f:'About me',x:'How old are you?',ko:'몇 살이야?'},
+{id:'s-7',f:'About me',x:'I’m eight years old.',ko:'나는 여덟 살이야.',own:'I’m ___ years old.'},
+{id:'s-8',f:'About me',x:'I’m happy.',ko:'나는 기분이 좋아.',own:'I’m ___.'},
+{id:'s-9',f:'About me',x:'This is my friend.',ko:'얘는 내 친구야.',own:'This is my ___.'},
+{id:'s-10',f:'About me',x:'I have a dog.',ko:'나는 강아지가 있어.',own:'I have a ___.'},
+{id:'s-11',f:'I like',x:'I like Pikachu.',ko:'나는 피카츄를 좋아해.',own:'I like ___.'},
+{id:'s-12',f:'I like',x:'I like pizza.',ko:'나는 피자를 좋아해.',own:'I like ___.'},
+{id:'s-13',f:'I like',x:'I don’t like bugs.',ko:'나는 벌레를 안 좋아해.',own:'I don’t like ___.'},
+{id:'s-14',f:'I like',x:'Do you like soccer?',ko:'너 축구 좋아해?',own:'Do you like ___?'},
+{id:'s-15',f:'I like',x:'Yes, I do!',ko:'응, 좋아해!'},
+{id:'s-16',f:'Eat and drink',x:'I’m hungry.',ko:'배고파.'},
+{id:'s-17',f:'Eat and drink',x:'I eat rice.',ko:'나는 밥을 먹어.',own:'I eat ___.'},
+{id:'s-18',f:'Eat and drink',x:'I drink milk.',ko:'나는 우유를 마셔.',own:'I drink ___.'},
+{id:'s-19',f:'Eat and drink',x:'Can I have some water?',ko:'물 좀 줄래?',own:'Can I have some ___?'},
+{id:'s-20',f:'Eat and drink',x:'It’s yummy!',ko:'맛있어!'},
+{id:'s-21',f:'I can',x:'I can draw.',ko:'나는 그림을 그릴 수 있어.',own:'I can ___.'},
+{id:'s-22',f:'I can',x:'I can swim.',ko:'나는 수영할 수 있어.',own:'I can ___.'},
+{id:'s-23',f:'I can',x:'Can you swim?',ko:'너 수영할 수 있어?',own:'Can you ___?'},
+{id:'s-24',f:'I can',x:'Yes, I can!',ko:'응, 할 수 있어!'},
+{id:'s-25',f:'I can',x:'Can you help me?',ko:'나 좀 도와줄래?'},
+{id:'s-26',f:'Every day',x:'Good morning!',ko:'좋은 아침!'},
+{id:'s-27',f:'Every day',x:'Let’s play!',ko:'같이 놀자!',own:'Let’s ___!'},
+{id:'s-28',f:'Every day',x:'I’m sorry.',ko:'미안해.'},
+{id:'s-29',f:'Every day',x:'It’s okay!',ko:'괜찮아!'},
+{id:'s-30',f:'Every day',x:'Bye! See you later!',ko:'잘 가! 또 봐!'},
 {id:'e-1',f:'Short a',x:'Pam has a black cat.',w:'Pam has black cat'},
 {id:'e-2',f:'Short e',x:'Ted has a red pen.',w:'Ted red pen'},
 {id:'e-3',f:'Short i',x:'The pig is big and pink.',w:'pig is big pink'},
@@ -406,14 +444,14 @@ const MOOD={y:'goodsport',b:'happy',d:'surprised'};
 const CUP='<svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>';
 
 D.forEach(it=>{
- it.lv={e:1,b:2,2:3,3:4,4:5,w:6}[it.id.split('-')[0]];
+ it.lv={s:0,e:1,b:2,2:3,3:4,4:5,w:6}[it.id.split('-')[0]];
  if(it.word){it.isWord=true;it.x=it.word;it.f=it.syl.split(' ').length+' syllables';it.w=it.word}
  const fw=new Set((it.w||'').split(' ').filter(Boolean).map(norm)),kw=new Set((it.k||'').split(' ').filter(Boolean).map(norm)),gw=new Set((it.g||[]).map(x=>norm(x[0])));
  const ss=it.x.match(/[^.!?]+[.!?]+[”"’]?\s*|[^.!?]+$/g)||[it.x];
  it.s=ss.map(t=>t.trim()).filter(Boolean).map(t=>{const ws=[];t.replace(/[A-Za-z0-9’']+(?:-[A-Za-z]+)*/g,(m,o)=>{const n=norm(m);ws.push({t:m,o,c:(kw.has(n)?'k':fw.has(n)?'f':'')+(gw.has(n)?' g':'')});return m});return{t,ws}});
  it.n=it.s.reduce((a,s)=>a+s.ws.length,0);
 });
-const byLv=lv=>D.filter(d=>d.lv===lv);
+const byLv=lv=>D.filter(d=>d.lv===lv),lvName=n=>n?`Level ${n}`:'Starter';
 
 /* saved state: settings per device, progress and the match per reader */
 let S=Object.assign({voice:'',slow:false,ko:true,who:'',players:[],bolt:true},LS.get('echo.v2.s',{}),LS.get('echo.v3.s',{}));
@@ -468,26 +506,30 @@ function renderVS(){
 /* the page */
 function renderPage(){
  const its=byLv(cur.lv),i=its.indexOf(cur),b=P.best[cur.id];
- $('#lvl').textContent=`Level ${cur.lv} · ${i+1} of ${its.length}`;
+ $('#lvl').textContent=`${lvName(cur.lv)} · ${i+1} of ${its.length}`;
  $('#focus').textContent=cur.f;
  $('#best').textContent=b==null?'':`Best ${b}`;
  const h=$('#ttl');h.hidden=!cur.t;h.textContent=cur.t||'';
  const tx=$('#text');$('#key').hidden=!!cur.isWord;
  if(cur.isWord){const sy=cur.syl.split(' ');tx.className='';tx.innerHTML=`<div class="word"><span class="s" data-s="0"><span class="w" data-s="0" data-w="0">${esc(cur.word)}</span></span></div><div class="syl">${sy.map((x,i)=>i===cur.st?`<b>${esc(x)}</b>`:esc(x)).join('<i>·</i>')}</div><div class="gloss">${esc(cur.ko)}</div>`}
- else{tx.className='text'+(cur.n>45?' long':cur.n>18?' mid':'');
+ else{tx.className='text'+(cur.n>45?' long':cur.n>18?' mid':cur.lv===0?' xl':'');
   tx.innerHTML=cur.s.map((s,si)=>{let h='',p=0;s.ws.forEach((w,wi)=>{h+=esc(s.t.slice(p,w.o))+`<span class="w ${w.c}" data-s="${si}" data-w="${wi}">${esc(w.t)}</span>`;p=w.o+w.t.length});return `<span class="s" data-s="${si}">${h+esc(s.t.slice(p))}</span>`}).join(' ')}
  const has=c=>cur.s.some(s=>s.ws.some(w=>w.c.split(' ').includes(c)));$('#kf').hidden=!has('f');$('#kk').hidden=!has('k');$('#kg').hidden=!has('g');
+ const gl=$('#mean');gl.hidden=cur.isWord||!cur.ko;gl.textContent=cur.isWord?'':cur.ko||'';
+ const ow=$('#own');ow.innerHTML=cur.own?`<b>Now you!</b> ${esc(cur.own).replace(/_+/g,'<i></i>')}<span class="ko">내 문장을 만들어 말해 보세요</span>`:'';showOwn();
  const bw=$('#bigw');bw.hidden=!(cur.g&&cur.g.length);bw.innerHTML=(cur.g||[]).map(([w,sy,st])=>`<span>${sy.split(' ').map((x,i)=>i===st?`<b>${esc(x)}</b>`:esc(x)).join('<i>·</i>')}</span>`).join('');
  const tp=$('#tip');tp.hidden=!cur.tip;tp.innerHTML=cur.tip?'<b>Tip:</b> '+esc(cur.tip):'';
  renderVS();
 }
+/* the reader's own sentence waits until the score is in, so it never gets mixed into the reading */
+function showOwn(){$('#own').hidden=!cur.own||phase!=='done'}
 function steps(k){document.querySelectorAll('#steps li').forEach((li,i)=>{li.className=i<k?'past':i===k?'on':''})}
 
 /* the action area at the bottom */
 const A=$('#act');
 const PLAY='<svg class="i" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>';
 function show(p,extra){
- phase=p;
+ phase=p;showOwn();
  const bm={ready:'ready',listen:'ready',count:'ready',rec:'listening',play:'listening',checking:'thinking',msg:'ready'}[p];if(bm)setBolt(bm);
  const stop='<button class="txt" data-a="pause">Stop</button>';
  if(p==='ready'){steps(-1);
@@ -722,7 +764,7 @@ function analyze(fr,dt,it){
  const a=v.indexOf(true),b=v.lastIndexOf(true),voiced=v.filter(Boolean).length*dt;
  if(a<0)return{ok:false,v,stops:[],dt};
  const L=Math.round((isW?.45:1)/dt),stops=[];i=a;while(i<=b){if(!v[i]){let j=i;while(j<=b&&!v[j])j++;if(j-i>=L)stops.push([i,j]);i=j}else i++}
- const sec=(b-a+1)*dt,r={ok:voiced>=(isW?.25:Math.max(.6,n*.12)),v,stops,sec,start:a*dt,free:isW?0:Math.floor(n/30),dt,wpm:n/sec*60};
+ const sec=(b-a+1)*dt,r={ok:voiced>=(isW?.25:Math.max(n<=5?.3:.6,n*.12)),v,stops,sec,start:a*dt,free:isW?0:Math.floor(n/30),dt,wpm:n/sec*60};
  if(isW){const m=MAN&&MAN.p[it.id],md=m?(m.s[0][1]-m.s[0][0]):it.syl.split(' ').length*.24;r.ratio=sec/md}
  return r;
 }
@@ -734,7 +776,10 @@ function grade(a,it,wd){
  else{const lens=a.stops.map(([x,y])=>(y-x)*a.dt).sort((p,q)=>q-p).slice(a.free);pM=Math.min(45,lens.reduce((s,l)=>s+Math.min(15,8+6*(l-1)),0))}
  let pP=0,pace='ok';
  if(it.isWord){const r=a.ratio;if(r<.8){pP=Math.min(30,(.8-r)*100);pace='fast'}else if(r>2.2){pP=Math.min(30,(r-2.2)*25);pace='slow'}}
- else{const w=a.wpm;if(w<60){pP=Math.min(30,60-w);pace='slow'}else if(w>165){pP=Math.min(30,(w-165)*.6);pace='fast'}}
+ else{const w=a.wpm;
+  /* a short sentence has no pauses, so Michael himself reads it at over 200 words a minute: reading it like he does is never too fast */
+  let top=165;if(it.n<=10){const m=MAN&&MAN.p[it.id];top=Math.max(240,m?1.25*it.n/(m.s[m.s.length-1][1]-m.s[0][0])*60:0)}
+  if(w<60){pP=Math.min(30,60-w);pace='slow'}else if(w>top){pP=Math.min(30,(w-top)*.6);pace='fast'}}
  if(!wd)return{sc:Math.max(10,Math.round(100-pS-pM-pP)),pS,pM,pP,pace,wd:null};
  const flu=40-(pS/20)*10-(Math.min(pM,45)/45)*15-(pP/30)*15,wp=60*Math.max(0,Math.min(1,(wd.acc-.25)/.65));
  return{sc:Math.max(5,Math.round(wp+flu)),pS,pM,pP,pace,wd,off:wd.acc<.3};
@@ -777,7 +822,7 @@ function checks(g,a,W){
  return wt+it(g.pS===0,st)+it(g.pM===0,sm)+it(g.pace==='ok',pc);
 }
 /* words the checker did not hear: marked in the passage and listed to tap and hear */
-function missedWords(){const wd=take&&take.g&&take.g.wd;if(!wd||wd.acc<.3)return[];const out=[];let k=0;cur.s.forEach((s,si)=>s.ws.forEach((w,wi)=>{if(!wd.hit[k]&&w.t.replace(/[^A-Za-z]/g,'').length>=4)out.push({si,wi,t:w.t});k++}));return out}
+function missedWords(){const wd=take&&take.g&&take.g.wd;if(!wd||wd.acc<.3)return[];const out=[];let k=0;cur.s.forEach((s,si)=>s.ws.forEach((w,wi)=>{if(!wd.hit[k]&&w.t.replace(/[^A-Za-z]/g,'').length>=(cur.lv===0?3:4))out.push({si,wi,t:w.t});k++}));return out}
 function markMissed(){document.querySelectorAll('.w.miss').forEach(e=>e.classList.remove('miss'));missedWords().forEach(m=>{const e=$(`.w[data-s="${m.si}"][data-w="${m.wi}"]`);if(e)e.classList.add('miss')})}
 function missHTML(){
  const g=take.g;if(!g||!g.wd)return take.late?'<p class="note">The word check was not ready in time, so this try was scored on timing only.</p>':'';
@@ -873,7 +918,7 @@ addEventListener('resize',()=>{if(take&&(phase==='done'||phase==='play'))drawWav
 function dropTake(){if(take&&take.url){try{au.removeAttribute('src');au.load()}catch(e){}URL.revokeObjectURL(take.url)}take=null}
 function begin(){if(asrBlocks()){openLoader(begin);return}initAC();document.querySelectorAll('.w.miss').forEach(e=>e.classList.remove('miss'));show('listen');readModel(()=>countdown())}
 function stopAll(){dropRec();quiet();show('ready')}
-function go(it,auto){dropRec();quiet();cur=it;dropTake();roundPending=S.bolt;renderPage();try{history.replaceState(null,'','#'+it.id)}catch(e){}if(auto)begin();else show('ready')}
+function go(it,auto){dropRec();quiet();cur=it;P.at=it.id;saveP();dropTake();roundPending=S.bolt;renderPage();try{history.replaceState(null,'','#'+it.id)}catch(e){}if(auto)begin();else show('ready')}
 
 /* menu */
 function renderMenu(){
@@ -882,8 +927,8 @@ function renderMenu(){
  $('#stat').innerHTML=`<div><b>${fmt(P.pts)}</b><span>points</span></div><div><b>${st}</b><span>day${st===1?'':'s'} in a row</span></div><div><b>${P.mw} of ${mt}</b><span>matches won against Bolt</span></div><div><b>${done}/${D.length}</b><span>words and passages read</span></div>`;
  $('#duel').innerHTML=`<span>Today</span><div class="track"><i style="width:${td/mx*100}%"></i></div><b>${fmt(td)}</b><span>Best day</span><div class="track"><i class="b" style="width:${bd/mx*100}%"></i></div><b>${fmt(bd)}</b>`;
  $('#dnote').textContent=!bd?(td?'Today is your first record. Beat it tomorrow.':'Read something to set your first record.'):td>bd?'New best day.':`${fmt(bd-td+1)} more points to beat your best day.`;
- $('#lvB').innerHTML=LV.map(l=>`<button data-lv="${l.n}" aria-pressed="${menuLv===l.n}">Level ${l.n}</button>`).join('');
- $('#list').innerHTML=byLv(menuLv).map((d,i)=>{const b=P.best[d.id];return `<li><button data-id="${d.id}" aria-current="${d===cur}"><span class="n">${i+1}</span><span><span class="t">${esc(d.isWord?d.word:d.t||d.f)}</span><span class="x">${esc(d.isWord?d.syl.split(' ').join(' · '):d.x)}</span></span><span class="b${b>=90?' top':''}">${b==null?'':b}</span></button></li>`}).join('');
+ $('#lvB').innerHTML=LV.map(l=>`<button data-lv="${l.n}" aria-pressed="${menuLv===l.n}">${lvName(l.n)}</button>`).join('');
+ $('#list').innerHTML=byLv(menuLv).map((d,i)=>{const b=P.best[d.id];return `<li><button data-id="${d.id}" aria-current="${d===cur}"><span class="n">${i+1}</span><span><span class="t">${esc(d.isWord?d.word:d.lv===0?d.x:d.t||d.f)}</span><span class="x">${d.lv===0?`${esc(d.f)}<span class="ko"> · ${esc(d.ko)}</span>`:esc(d.isWord?d.syl.split(' ').join(' · '):d.x)}</span></span><span class="b${b>=90?' top':''}">${b==null?'':b}</span></button></li>`}).join('');
 }
 function openMenu(){const st=$('#asrst');if(st)st.textContent=asrAdult();if(['listen','count','rec','play'].includes(phase))stopAll();else quiet();menuLv=cur.lv;renderMenu();$('#sheet').hidden=false}
 function closeMenu(){$('#sheet').hidden=true}
@@ -924,7 +969,7 @@ $('#ssel').onchange=e=>{S.slow=e.target.value==='1';saveS()};
 $('#kosel').onchange=e=>{S.ko=e.target.value==='1';saveS();document.body.classList.toggle('noko',!S.ko)};
 $('#pswitch').onclick=openWho;
 $('#pcopy').onclick=async e=>{const b=e.target,lines=[`Echo Reading: ${S.who||'Reader'} (${today()})`,`Points: ${P.pts} · Streak: ${streak()} day(s) · Tries: ${P.takes}`,`Today: ${P.days[today()]||0} · Best day: ${bestDay()}`,`Matches against Bolt: won ${P.mw}, lost ${P.ml}, tied ${P.md}`,`Words and passages read: ${Object.keys(P.best).length}/${D.length}`];
- LV.forEach(l=>{const d=byLv(l.n).filter(x=>P.best[x.id]!=null);if(d.length)lines.push(`Level ${l.n}: `+d.map(x=>`${x.isWord?x.word:x.t||x.f} ${P.best[x.id]}`).join(', '))});
+ LV.forEach(l=>{const d=byLv(l.n).filter(x=>P.best[x.id]!=null);if(d.length)lines.push(`${lvName(l.n)}: `+d.map(x=>`${x.isWord?x.word:l.n===0?x.x:x.t||x.f} ${P.best[x.id]}`).join(', '))});
  try{await navigator.clipboard.writeText(lines.join('\n'));b.textContent='Copied'}catch(err){b.textContent='Copy failed'}setTimeout(()=>b.textContent='Copy progress',2000)};
 $('#preset').onclick=e=>{const b=e.target;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to reset';setTimeout(()=>{delete b.dataset.arm;b.textContent='Reset progress'},3000);return}
  delete b.dataset.arm;b.textContent='Reset progress';P=fresh();saveP();roundPending=S.bolt;renderMenu();renderPage();show('ready')};
@@ -933,7 +978,8 @@ addEventListener('hashchange',()=>{const it=D.find(d=>'#'+d.id===location.hash);
 
 /* start */
 document.body.classList.toggle('noko',!S.ko);$('#kosel').value=S.ko?'1':'0';$('#ssel').value=S.slow?'1':'0';$('#bsel').value=S.bolt?'1':'0';
-cur=D.find(d=>'#'+d.id===location.hash)||D[0];roundPending=S.bolt;
+/* a link wins, then where this reader stopped; readers from before the Starter level begin at Level 1 as they did */
+cur=D.find(d=>'#'+d.id===location.hash)||D.find(d=>d.id===P.at)||(P.takes?D.find(d=>d.lv===1):D[0]);roundPending=S.bolt;
 renderPage();show('ready');
 if(!S.who)openWho();
 if(ASR){ASR.init();setTimeout(()=>{if(loaderWanted())openLoader()},700)}
