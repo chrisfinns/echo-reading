@@ -115,7 +115,8 @@
   function tokens(text) { return (String(text).match(/[A-Za-z0-9’']+/g) || []).map(norm).filter(Boolean); }
   A.tokens = tokens;
   /* line up what was heard with how the passage writes it: "I am" for "I'm" (and back), "good bye" for "goodbye" */
-  var SHORT = { im: 'i am', whats: 'what is', its: 'it is', dont: 'do not', lets: 'let us', cant: 'can not', were: 'we are', theyre: 'they are' };
+  var SHORT = { im: 'i am', whats: 'what is', its: 'it is', dont: 'do not', lets: 'let us', cant: 'can not', were: 'we are', theyre: 'they are',
+    hes: 'he is', shes: 'she is', whos: 'who is', wheres: 'where is', thats: 'that is', youre: 'you are', isnt: 'is not', visit: 'is it' };
   function align(T, H) {
     var has = {}, out = [], i, p, all = ' ' + T.join(' ') + ' ';
     T.forEach(function (t) { has[t] = true; });
