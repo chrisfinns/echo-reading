@@ -238,6 +238,15 @@ body.noko .gloss{display:none}
 .lv button{flex:1;min-height:44px;font-size:14px;border-left:1px solid var(--rule)}
 .lv button:first-child{border-left:0}
 .lv button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lv button{padding:8px 6px;font-weight:500;font-size:15px}
+.lv button .ko{display:block;font-size:12px;font-weight:400}
+.lv button[aria-pressed=true] .ko{color:inherit;opacity:.8}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0 14px}
+.units button{text-align:left;padding:8px 12px;min-height:56px;border:1px solid var(--rule);border-radius:8px}
+.units button[aria-pressed=true]{border-color:var(--you);box-shadow:inset 0 0 0 1px var(--you)}
+.units .k{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.units b{display:block;font:500 15px/1.35 var(--ui)}
+.units .ko{display:block;font-size:12px}
 .list{list-style:none;margin:8px 0 0;padding:0}
 .list button{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;min-height:52px;border-bottom:1px solid var(--rule);padding:6px 0}
 .list button[aria-current=true] .t{color:var(--you)}
@@ -288,7 +297,8 @@ body.noko .gloss{display:none}
  <div class="stat" id="stat"></div>
  <div class="duel" id="duel"></div><p class="dnote" id="dnote"></p>
  <h2>Passages</h2>
- <div class="lv" id="lvB"></div>
+ <div class="lv" id="secB"></div>
+ <div class="units" id="lvB"></div>
  <ol class="list" id="list"></ol>
  <h2>Settings for grown-ups</h2>
  <div class="set">
@@ -310,42 +320,16 @@ body.noko .gloss{display:none}
 <div class="splash" id="splash" hidden role="dialog" aria-modal="true" aria-labelledby="sph"></div>
 <div class="splash loader" id="loader" hidden role="dialog" aria-modal="true" aria-labelledby="ldh"></div>
 <script src="bolt.js"></script>
+<script src="starter.js"></script>
 <script src="asr.js"></script>
 <script>
 {
-const LV=[{n:0,name:'Starter: everyday phrases',ko:'처음 시작: 매일 쓰는 말'},{n:1,name:'Sound patterns',ko:'소리 연습'},{n:2,name:'Big words',ko:'긴 단어'},{n:3,name:'Two sentences',ko:'두 문장'},{n:4,name:'Short stories',ko:'짧은 이야기'},{n:5,name:'Longer stories',ko:'긴 이야기'}];
-/* starter items: f = topic, ko = what it means, own = the frame for the reader's own sentence (shown after scoring) */
+/* two sections: Beginner (the units in starter.js) and Intermediate (Levels 1 to 5) */
+const SEC=[{k:'b',name:'Beginner',ko:'처음 배워요'},{k:'i',name:'Intermediate',ko:'조금 할 수 있어요'}],U=window.STARTER||[];
+const LV=[...U.map((u,i)=>({n:'u'+(i+1),sec:'b',label:`Unit ${i+1}`,name:u.name,ko:u.ko})),{n:'1',sec:'i',label:'Level 1',name:'Sound patterns',ko:'소리 연습'},{n:'2',sec:'i',label:'Level 2',name:'Big words',ko:'긴 단어'},{n:'3',sec:'i',label:'Level 3',name:'Two sentences',ko:'두 문장'},{n:'4',sec:'i',label:'Level 4',name:'Short stories',ko:'짧은 이야기'},{n:'5',sec:'i',label:'Level 5',name:'Longer stories',ko:'긴 이야기'}];
+/* beginner items: ko = what it means, own = the frame for the reader's own sentence (shown after the score) */
 const D=[
-{id:'s-1',f:'Hello',x:'Hi! How are you?',ko:'안녕! 잘 지내?'},
-{id:'s-2',f:'Hello',x:'I’m good. Thank you!',ko:'잘 지내. 고마워!'},
-{id:'s-3',f:'Hello',x:'What’s your name?',ko:'이름이 뭐야?'},
-{id:'s-4',f:'Hello',x:'My name is Sam.',ko:'내 이름은 샘이야.',own:'My name is ___.'},
-{id:'s-5',f:'Hello',x:'Nice to meet you!',ko:'만나서 반가워!'},
-{id:'s-6',f:'About me',x:'How old are you?',ko:'몇 살이야?'},
-{id:'s-7',f:'About me',x:'I’m eight years old.',ko:'나는 여덟 살이야.',own:'I’m ___ years old.'},
-{id:'s-8',f:'About me',x:'I’m happy.',ko:'나는 기분이 좋아.',own:'I’m ___.'},
-{id:'s-9',f:'About me',x:'This is my friend.',ko:'얘는 내 친구야.',own:'This is my ___.'},
-{id:'s-10',f:'About me',x:'I have a dog.',ko:'나는 강아지가 있어.',own:'I have a ___.'},
-{id:'s-11',f:'I like',x:'I like Pikachu.',ko:'나는 피카츄를 좋아해.',own:'I like ___.'},
-{id:'s-12',f:'I like',x:'I like pizza.',ko:'나는 피자를 좋아해.',own:'I like ___.'},
-{id:'s-13',f:'I like',x:'I don’t like bugs.',ko:'나는 벌레를 안 좋아해.',own:'I don’t like ___.'},
-{id:'s-14',f:'I like',x:'Do you like soccer?',ko:'너 축구 좋아해?',own:'Do you like ___?'},
-{id:'s-15',f:'I like',x:'Yes, I do!',ko:'응, 좋아해!'},
-{id:'s-16',f:'Eat and drink',x:'I’m hungry.',ko:'배고파.'},
-{id:'s-17',f:'Eat and drink',x:'I eat rice.',ko:'나는 밥을 먹어.',own:'I eat ___.'},
-{id:'s-18',f:'Eat and drink',x:'I drink milk.',ko:'나는 우유를 마셔.',own:'I drink ___.'},
-{id:'s-19',f:'Eat and drink',x:'Can I have some water?',ko:'물 좀 줄래?',own:'Can I have some ___?'},
-{id:'s-20',f:'Eat and drink',x:'It’s yummy!',ko:'맛있어!'},
-{id:'s-21',f:'I can',x:'I can draw.',ko:'나는 그림을 그릴 수 있어.',own:'I can ___.'},
-{id:'s-22',f:'I can',x:'I can swim.',ko:'나는 수영할 수 있어.',own:'I can ___.'},
-{id:'s-23',f:'I can',x:'Can you swim?',ko:'너 수영할 수 있어?',own:'Can you ___?'},
-{id:'s-24',f:'I can',x:'Yes, I can!',ko:'응, 할 수 있어!'},
-{id:'s-25',f:'I can',x:'Can you help me?',ko:'나 좀 도와줄래?'},
-{id:'s-26',f:'Every day',x:'Good morning!',ko:'좋은 아침!'},
-{id:'s-27',f:'Every day',x:'Let’s play!',ko:'같이 놀자!',own:'Let’s ___!'},
-{id:'s-28',f:'Every day',x:'I’m sorry.',ko:'미안해.'},
-{id:'s-29',f:'Every day',x:'It’s okay!',ko:'괜찮아!'},
-{id:'s-30',f:'Every day',x:'Bye! See you later!',ko:'잘 가! 또 봐!'},
+...U.flatMap((u,i)=>u.s.map(([x,ko,own],j)=>({id:`u${i+1}-${j+1}`,f:u.name,x,ko,own}))),
 {id:'e-1',f:'Short a',x:'Pam has a black cat.',w:'Pam has black cat'},
 {id:'e-2',f:'Short e',x:'Ted has a red pen.',w:'Ted red pen'},
 {id:'e-3',f:'Short i',x:'The pig is big and pink.',w:'pig is big pink'},
@@ -444,14 +428,14 @@ const MOOD={y:'goodsport',b:'happy',d:'surprised'};
 const CUP='<svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>';
 
 D.forEach(it=>{
- it.lv={s:0,e:1,b:2,2:3,3:4,4:5,w:6}[it.id.split('-')[0]];
+ const k=it.id.split('-')[0];it.lv=k[0]==='u'?k:{e:'1',b:'2',2:'3',3:'4',4:'5',w:'6'}[k];it.beg=k[0]==='u';
  if(it.word){it.isWord=true;it.x=it.word;it.f=it.syl.split(' ').length+' syllables';it.w=it.word}
  const fw=new Set((it.w||'').split(' ').filter(Boolean).map(norm)),kw=new Set((it.k||'').split(' ').filter(Boolean).map(norm)),gw=new Set((it.g||[]).map(x=>norm(x[0])));
  const ss=it.x.match(/[^.!?]+[.!?]+[”"’]?\s*|[^.!?]+$/g)||[it.x];
  it.s=ss.map(t=>t.trim()).filter(Boolean).map(t=>{const ws=[];t.replace(/[A-Za-z0-9’']+(?:-[A-Za-z]+)*/g,(m,o)=>{const n=norm(m);ws.push({t:m,o,c:(kw.has(n)?'k':fw.has(n)?'f':'')+(gw.has(n)?' g':'')});return m});return{t,ws}});
  it.n=it.s.reduce((a,s)=>a+s.ws.length,0);
 });
-const byLv=lv=>D.filter(d=>d.lv===lv),lvName=n=>n?`Level ${n}`:'Starter';
+const byLv=lv=>D.filter(d=>d.lv===lv),lvOf=n=>LV.find(l=>l.n===n)||LV[0],lvName=n=>lvOf(n).label;
 
 /* saved state: settings per device, progress and the match per reader */
 let S=Object.assign({voice:'',slow:false,ko:true,who:'',players:[],bolt:true},LS.get('echo.v2.s',{}),LS.get('echo.v3.s',{}));
@@ -461,7 +445,7 @@ const fresh=()=>({pts:0,best:{},days:{},tt:{d:'',m:{}},takes:0,rounds:0,real:0,h
 function loadP(){let p=LS.get(pkey(),null);if(!p){const o=LS.get('echo.v2.p.'+(S.who||'Reader'),null);p=o?{pts:o.pts||0,days:o.days||{}}:{}}P=Object.assign(fresh(),p)}
 const saveP=()=>LS.set(pkey(),P);
 loadP();
-let cur=D[0],phase='ready',take=null,tok=0,menuLv=1,roundPending=true,boltMood='ready';
+let cur=D[0],phase='ready',take=null,tok=0,menuLv=LV[0].n,roundPending=true,boltMood='ready';
 function setBolt(m){boltMood=m;const el=document.querySelector('#vs .av.bolt');if(el)el.innerHTML=BH(m)}
 const initial=()=>((S.who||'R').trim().charAt(0)||'R').toUpperCase();
 
@@ -512,7 +496,7 @@ function renderPage(){
  const h=$('#ttl');h.hidden=!cur.t;h.textContent=cur.t||'';
  const tx=$('#text');$('#key').hidden=!!cur.isWord;
  if(cur.isWord){const sy=cur.syl.split(' ');tx.className='';tx.innerHTML=`<div class="word"><span class="s" data-s="0"><span class="w" data-s="0" data-w="0">${esc(cur.word)}</span></span></div><div class="syl">${sy.map((x,i)=>i===cur.st?`<b>${esc(x)}</b>`:esc(x)).join('<i>·</i>')}</div><div class="gloss">${esc(cur.ko)}</div>`}
- else{tx.className='text'+(cur.n>45?' long':cur.n>18?' mid':cur.lv===0?' xl':'');
+ else{tx.className='text'+(cur.n>45?' long':cur.n>18?' mid':cur.beg?' xl':'');
   tx.innerHTML=cur.s.map((s,si)=>{let h='',p=0;s.ws.forEach((w,wi)=>{h+=esc(s.t.slice(p,w.o))+`<span class="w ${w.c}" data-s="${si}" data-w="${wi}">${esc(w.t)}</span>`;p=w.o+w.t.length});return `<span class="s" data-s="${si}">${h+esc(s.t.slice(p))}</span>`}).join(' ')}
  const has=c=>cur.s.some(s=>s.ws.some(w=>w.c.split(' ').includes(c)));$('#kf').hidden=!has('f');$('#kk').hidden=!has('k');$('#kg').hidden=!has('g');
  const gl=$('#mean');gl.hidden=cur.isWord||!cur.ko;gl.textContent=cur.isWord?'':cur.ko||'';
@@ -822,7 +806,7 @@ function checks(g,a,W){
  return wt+it(g.pS===0,st)+it(g.pM===0,sm)+it(g.pace==='ok',pc);
 }
 /* words the checker did not hear: marked in the passage and listed to tap and hear */
-function missedWords(){const wd=take&&take.g&&take.g.wd;if(!wd||wd.acc<.3)return[];const out=[];let k=0;cur.s.forEach((s,si)=>s.ws.forEach((w,wi)=>{if(!wd.hit[k]&&w.t.replace(/[^A-Za-z]/g,'').length>=(cur.lv===0?3:4))out.push({si,wi,t:w.t});k++}));return out}
+function missedWords(){const wd=take&&take.g&&take.g.wd;if(!wd||wd.acc<.3)return[];const out=[];let k=0;cur.s.forEach((s,si)=>s.ws.forEach((w,wi)=>{if(!wd.hit[k]&&w.t.replace(/[^A-Za-z]/g,'').length>=(cur.beg?3:4))out.push({si,wi,t:w.t});k++}));return out}
 function markMissed(){document.querySelectorAll('.w.miss').forEach(e=>e.classList.remove('miss'));missedWords().forEach(m=>{const e=$(`.w[data-s="${m.si}"][data-w="${m.wi}"]`);if(e)e.classList.add('miss')})}
 function missHTML(){
  const g=take.g;if(!g||!g.wd)return take.late?'<p class="note">The word check was not ready in time, so this try was scored on timing only.</p>':'';
@@ -927,8 +911,10 @@ function renderMenu(){
  $('#stat').innerHTML=`<div><b>${fmt(P.pts)}</b><span>points</span></div><div><b>${st}</b><span>day${st===1?'':'s'} in a row</span></div><div><b>${P.mw} of ${mt}</b><span>matches won against Bolt</span></div><div><b>${done}/${D.length}</b><span>words and passages read</span></div>`;
  $('#duel').innerHTML=`<span>Today</span><div class="track"><i style="width:${td/mx*100}%"></i></div><b>${fmt(td)}</b><span>Best day</span><div class="track"><i class="b" style="width:${bd/mx*100}%"></i></div><b>${fmt(bd)}</b>`;
  $('#dnote').textContent=!bd?(td?'Today is your first record. Beat it tomorrow.':'Read something to set your first record.'):td>bd?'New best day.':`${fmt(bd-td+1)} more points to beat your best day.`;
- $('#lvB').innerHTML=LV.map(l=>`<button data-lv="${l.n}" aria-pressed="${menuLv===l.n}">${lvName(l.n)}</button>`).join('');
- $('#list').innerHTML=byLv(menuLv).map((d,i)=>{const b=P.best[d.id];return `<li><button data-id="${d.id}" aria-current="${d===cur}"><span class="n">${i+1}</span><span><span class="t">${esc(d.isWord?d.word:d.lv===0?d.x:d.t||d.f)}</span><span class="x">${d.lv===0?`${esc(d.f)}<span class="ko"> · ${esc(d.ko)}</span>`:esc(d.isWord?d.syl.split(' ').join(' · '):d.x)}</span></span><span class="b${b>=90?' top':''}">${b==null?'':b}</span></button></li>`}).join('');
+ const sec=lvOf(menuLv).sec;
+ $('#secB').innerHTML=SEC.map(s=>`<button data-sec="${s.k}" aria-pressed="${s.k===sec}">${s.name}<span class="ko">${s.ko}</span></button>`).join('');
+ $('#lvB').innerHTML=LV.filter(l=>l.sec===sec).map(l=>{const its=byLv(l.n),k=its.filter(d=>P.best[d.id]!=null).length;return `<button data-lv="${l.n}" aria-pressed="${menuLv===l.n}"><span class="k">${l.label}<span>${k}/${its.length}</span></span><b>${esc(l.name)}</b><span class="ko">${esc(l.ko)}</span></button>`}).join('');
+ $('#list').innerHTML=byLv(menuLv).map((d,i)=>{const b=P.best[d.id];return `<li><button data-id="${d.id}" aria-current="${d===cur}"><span class="n">${i+1}</span><span><span class="t">${esc(d.isWord?d.word:d.beg?d.x:d.t||d.f)}</span><span class="x">${d.beg?`<span class="ko">${esc(d.ko)}</span>`:esc(d.isWord?d.syl.split(' ').join(' · '):d.x)}</span></span><span class="b${b>=90?' top':''}">${b==null?'':b}</span></button></li>`}).join('');
 }
 function openMenu(){const st=$('#asrst');if(st)st.textContent=asrAdult();if(['listen','count','rec','play'].includes(phase))stopAll();else quiet();menuLv=cur.lv;renderMenu();$('#sheet').hidden=false}
 function closeMenu(){$('#sheet').hidden=true}
@@ -946,7 +932,8 @@ document.addEventListener('click',e=>{
  const p=t.closest('[data-p]');if(p){setWho(p.dataset.p);return}
  const w=t.closest('.w');if(w){sayWord(w.textContent,w);return}
  const sw=t.closest('[data-say]');if(sw){sayWord(sw.dataset.say,sw);return}
- const lb=t.closest('#lvB [data-lv]');if(lb){menuLv=+lb.dataset.lv;renderMenu();return}
+ const sc=t.closest('#secB [data-sec]');if(sc){if(lvOf(menuLv).sec!==sc.dataset.sec)menuLv=cur.lv&&lvOf(cur.lv).sec===sc.dataset.sec?cur.lv:LV.find(l=>l.sec===sc.dataset.sec).n;renderMenu();return}
+ const lb=t.closest('#lvB [data-lv]');if(lb){menuLv=lb.dataset.lv;renderMenu();return}
  const li=t.closest('#list [data-id]');if(li){closeMenu();go(D.find(d=>d.id===li.dataset.id));return}
  const b=t.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(b.closest('#splash'))closeSplash(a!=='closesplash');if(a==='closesplash')return;
@@ -969,7 +956,7 @@ $('#ssel').onchange=e=>{S.slow=e.target.value==='1';saveS()};
 $('#kosel').onchange=e=>{S.ko=e.target.value==='1';saveS();document.body.classList.toggle('noko',!S.ko)};
 $('#pswitch').onclick=openWho;
 $('#pcopy').onclick=async e=>{const b=e.target,lines=[`Echo Reading: ${S.who||'Reader'} (${today()})`,`Points: ${P.pts} · Streak: ${streak()} day(s) · Tries: ${P.takes}`,`Today: ${P.days[today()]||0} · Best day: ${bestDay()}`,`Matches against Bolt: won ${P.mw}, lost ${P.ml}, tied ${P.md}`,`Words and passages read: ${Object.keys(P.best).length}/${D.length}`];
- LV.forEach(l=>{const d=byLv(l.n).filter(x=>P.best[x.id]!=null);if(d.length)lines.push(`${lvName(l.n)}: `+d.map(x=>`${x.isWord?x.word:l.n===0?x.x:x.t||x.f} ${P.best[x.id]}`).join(', '))});
+ LV.forEach(l=>{const d=byLv(l.n).filter(x=>P.best[x.id]!=null);if(d.length)lines.push(`${lvName(l.n)}: `+d.map(x=>`${x.isWord?x.word:l.sec==='b'?x.x:x.t||x.f} ${P.best[x.id]}`).join(', '))});
  try{await navigator.clipboard.writeText(lines.join('\n'));b.textContent='Copied'}catch(err){b.textContent='Copy failed'}setTimeout(()=>b.textContent='Copy progress',2000)};
 $('#preset').onclick=e=>{const b=e.target;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to reset';setTimeout(()=>{delete b.dataset.arm;b.textContent='Reset progress'},3000);return}
  delete b.dataset.arm;b.textContent='Reset progress';P=fresh();saveP();roundPending=S.bolt;renderMenu();renderPage();show('ready')};
@@ -979,7 +966,7 @@ addEventListener('hashchange',()=>{const it=D.find(d=>'#'+d.id===location.hash);
 /* start */
 document.body.classList.toggle('noko',!S.ko);$('#kosel').value=S.ko?'1':'0';$('#ssel').value=S.slow?'1':'0';$('#bsel').value=S.bolt?'1':'0';
 /* a link wins, then where this reader stopped; readers from before the Starter level begin at Level 1 as they did */
-cur=D.find(d=>'#'+d.id===location.hash)||D.find(d=>d.id===P.at)||(P.takes?D.find(d=>d.lv===1):D[0]);roundPending=S.bolt;
+cur=D.find(d=>'#'+d.id===location.hash)||D.find(d=>d.id===P.at)||(P.takes?D.find(d=>d.lv==='1'):D[0]);roundPending=S.bolt;
 renderPage();show('ready');
 if(!S.who)openWho();
 if(ASR){ASR.init();setTimeout(()=>{if(loaderWanted())openLoader()},700)}
