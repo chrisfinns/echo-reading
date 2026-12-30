@@ -16,6 +16,7 @@ Listen, say it back, hear yourself. Two sections of reading practice for young E
 - `sync.js`: keeps a signed-in reader's progress the same on every device; reading still works offline
 - `teacher.html`: the teacher's page: every student's progress, adding students, new PINs, removing a student
 - `api/`: the small server behind those two (Vercel functions + Postgres). Tables are made on first use
+- `.claude/agents/ui-designer.md`: a Claude Code design agent. The designers it learns from are one file each in `.claude/designers/`; copy `_template.md` to add another
 - `tools/publish.py`: puts the approved ones live (`python3 tools/publish.py results.txt`, using the text from "Copy results" on either check page)
 - `h/`: single words in the Heart voice, for sentences that Heart reads (`vo` in `audio.json`)
 - `p/`: recorded passages and words (natural American voice)
