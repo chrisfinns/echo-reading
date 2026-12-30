@@ -280,27 +280,57 @@ body.noko .gloss{display:none}
 .mbox .btns .out,.mbox .btns .go{width:auto}
 .mbox .who{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .mbox .who .out{min-height:44px;font-size:15px}
-/* home screen */
-body.athome main>:not(#home),body.athome #vs{display:none}
-body.athome .menu{margin-left:auto}
-.home{padding-block:32px 48px}
-.home h1{font:600 clamp(30px,5vw,40px)/1.2 var(--ui);letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
-.home .hk{margin:4px 0 0;color:var(--mute);font-size:16px}
-.home .sum{margin:14px 0 0;font-size:16px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 22px}
-.home .sum b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-.home .res1{--pic:84px;margin:28px 0 0;padding:22px 0 24px;border-block:1px solid var(--rule)}
-.home .res1 .pic{margin:0 0 12px}
-.home .res1 .x{font:clamp(26px,4.4vw,36px)/1.35 var(--read);margin:0 0 16px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.home .res1 .go{width:100%;max-width:420px;min-height:64px;padding:0 10px;font-size:20px;white-space:nowrap}
-.home .res1 .go .ko{font-size:14px;font-weight:400;color:inherit;opacity:.85}
-.home .lv{margin-top:26px}
-.home .units{grid-template-columns:repeat(auto-fill,minmax(min(100%,156px),1fr));gap:10px;margin-top:12px}
-.home .units button{padding:12px 14px;min-height:88px;display:flex;flex-direction:column;align-items:stretch}
-.home .units b{font-size:16px;margin-top:2px}
-.home .units .ko{margin-bottom:10px}
-.home .units .pb{display:block;height:4px;border-radius:2px;margin-top:auto;background:var(--rule);overflow:hidden}
-.home .units .pb i{display:block;height:100%;background:var(--you)}
-@media(max-height:700px){.home{padding-block:18px 32px}.home .res1{--pic:60px;margin-top:18px;padding:16px 0 18px}}
+/* home screen: the reader's points are a hill and Bolt stands on top. --s (0 to 1) is how high the hill is */
+:root{--sky:#cfe0ff;--hill:#2d48d2;--crest:#8fa0ff;--hillShade:#1f34a3;--sun:#ffcf4a;--sunShade:#d99a1b;--sunInk:#4a2a17}
+@media(prefers-color-scheme:dark){:root{--sky:#1b2046;--hill:#3d55d6;--hillShade:#2a3da8}}
+.hi{display:none;font:600 22px/1.2 var(--ui);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.athome{background:var(--sky)}
+body.athome .bar{border-color:transparent}
+body.athome main>:not(#home),body.atunits main>:not(#units),body.athome #vs,body.atunits #vs,body.athome #homeB{display:none}
+body.athome .hi{display:block}
+body.athome .menu,body.atunits .menu{margin-left:auto}
+.home{--bw:168px;--num:92px;--top:62px;flex:1;display:flex;flex-direction:column;overflow-x:clip;text-align:center;color:#fff}
+.home .sky{flex:1 0 auto;display:flex;align-items:flex-end;justify-content:center;padding-top:8px;position:relative;z-index:1}
+.home .bb{display:block;width:var(--bw);margin-bottom:-7px;--bShadow:var(--hillShade)}
+.home .bb svg{display:block;width:100%;height:auto}
+.home .bb.hop{animation:homehop .6s cubic-bezier(.3,1.4,.5,1)}
+@keyframes homehop{35%{transform:translateY(-26px)}}
+.home .hill{--up:calc(var(--s)*max(0px,100svh - var(--room)));position:relative;padding:calc(46px + var(--up)*.62) 20px calc(18px + env(safe-area-inset-bottom,0px));transition:padding-top .8s cubic-bezier(.3,1.5,.5,1)}
+.home .hill .race{margin-top:calc(20px + var(--up)*.38)}
+.home .hill::before{content:"";position:absolute;z-index:0;top:0;bottom:0;left:50%;width:max(136%,560px);transform:translateX(-50%);background:var(--hill);border-top:6px solid var(--crest);border-radius:50% 50% 0 0/110px 110px 0 0}
+.home .hill>*{position:relative}
+.home{--room:682px}
+.home .pn{font:600 var(--num)/1 var(--ui);letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin:0}
+.home .pn.long{--num:68px}
+.home .pl2{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;min-height:36px;margin:8px 0 0;font-size:20px;font-weight:500}
+.home .td{background:var(--sun);color:var(--sunInk);border-radius:99px;padding:3px 14px;font-weight:600;font-size:18px}
+.home .ko{color:inherit;font-size:17px}.home .td .ko{font-size:16px}
+.home .hello{font:600 38px/1.2 var(--ui);letter-spacing:-.02em;margin:0}
+.home .hello .ko{display:block;font-size:24px;font-weight:500;margin-top:8px;letter-spacing:0}
+.home .race{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;max-width:400px;min-height:84px;margin:0 auto;background:var(--sun);color:var(--sunInk);border-radius:24px;box-shadow:0 7px 0 var(--sunShade);font:600 28px/1.15 var(--ui);text-align:left;transition:transform .08s,box-shadow .08s}
+.home .race:active{transform:translateY(5px);box-shadow:0 2px 0 var(--sunShade)}
+.home .race svg{width:34px;height:34px;flex:none}
+.home .race .ko{display:block;font-size:17px;font-weight:500;margin-top:2px}
+.home .pick{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:48px;margin:22px auto 0;padding:0 18px;border:2px solid var(--crest);border-radius:99px;font-size:17px;font-weight:500}
+.home .pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home .pick svg{width:20px;height:20px;flex:none}
+.home :focus-visible,body.athome .menu:focus-visible{outline-color:var(--ink)}.home .hill :focus-visible{outline-color:#fff}
+@media(max-height:760px){.home{--bw:124px;--num:70px;--room:560px}.home .hill{padding-bottom:12px}.home .pn.long{--num:56px}.home .hill .race{margin-top:calc(14px + var(--up)*.38)}.home .race{min-height:72px;font-size:25px}.home .pick{margin-top:17px}.home .hello{font-size:32px}.home .hello .ko{font-size:21px}}
+@media(max-height:600px){.home{--bw:88px;--num:56px;--room:480px}.home .hill{padding-top:28px}.home .pl2{margin-top:2px}.home .hill .race{margin-top:8px}.home .race{min-height:64px}.home .pick{margin-top:14px;min-height:44px}}
+@media(max-height:480px){.home{--bw:62px;--num:44px;--room:400px}.home .hill{padding-top:18px}.home .pl2{min-height:30px;font-size:17px}.home .td{font-size:15px}.home .race{min-height:56px;font-size:22px}.home .race .ko{font-size:14px}.home .hello{font-size:26px}.home .hello .ko{font-size:18px;margin-top:2px}}
+@media(prefers-reduced-motion:reduce){.home .hill{transition:none}.home .bb.hop{animation:none}}
+/* choosing a unit */
+.units2{padding-block:24px 48px}
+.units2 h1{font:600 28px/1.2 var(--ui);letter-spacing:-.02em;margin:0 0 18px}
+.units2 h1 .ko{font-size:17px;font-weight:400;letter-spacing:0;margin-left:8px}
+.units2 .units{grid-template-columns:repeat(auto-fill,minmax(min(100%,156px),1fr));gap:10px;margin-top:14px}
+.units2 .units button{padding:12px 14px;min-height:96px;display:flex;flex-direction:column;align-items:stretch}
+.units2 .units .k{font-size:14px}.units2 .units .k em{font:600 18px/1.3 var(--ui);color:var(--ink)}
+.units2 .units b{font-size:15px}
+.units2 .units .ko{font-size:14px;margin-bottom:10px}
+.units2 .units .pb{display:block;height:6px;border-radius:3px;margin-top:auto;background:var(--rule);overflow:hidden}
+.units2 .units .pb i{display:block;height:100%;background:var(--you)}
+.units2 .units [aria-current=true]{border-color:var(--you);box-shadow:inset 0 0 0 1px var(--you)}
 /* the score needs room: the steps and the picture make way for it when the screen is not tall */
 @media(max-height:860px){body.scored .steps,body.scored #pic{display:none}}
 @media(max-height:700px){#pic{--pic:46px;margin:2px 0 0}}
@@ -315,12 +345,13 @@ body.athome .menu{margin-left:auto}
 </head>
 <body>
 <header class="bar"><div class="in barin">
- <button class="name" id="homeB" aria-label="Home"><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z"/></svg><span>Echo Reading</span></button>
+ <b class="hi" id="hi"></b><button class="name" id="homeB" aria-label="Home"><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z"/></svg><span>Echo Reading</span></button>
  <div class="vs" id="vs" role="status"></div>
  <button class="menu" id="menuB" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div></header>
 <main>
- <section class="in home" id="home" hidden></section>
+ <section class="home" id="home" hidden></section>
+ <section class="in units2" id="units" hidden></section>
  <div class="in"><ol class="steps" id="steps"><li>Listen</li><li>Get ready</li><li>Read</li><li>Hear it</li><li>Score</li></ol></div>
  <section class="in page" aria-live="off">
   <div class="meta"><span id="lvl"></span><b id="focus"></b><span id="best"></span></div>
@@ -868,7 +899,7 @@ function begin(){if(asrBlocks()){openLoader(begin);return}initAC();document.quer
 function stopAll(){dropRec();quiet();show('ready')}
 /* where a reader starts: where they stopped; readers from before the Beginner section start at Level 1 as they did */
 const home=()=>D.find(d=>d.id===P.at)||(P.takes&&D.find(d=>d.lv===1))||D[0];
-function go(it,auto){if(isHome()){closeHome();scrollTo(0,0)}dropRec();quiet();cur=it;P.at=it.id;saveP();dropTake();roundPending=S.bolt;renderPage();try{history.replaceState(null,'','#'+it.id)}catch(e){}if(auto)begin();else show('ready')}
+function go(it,auto){if(isHome()){homeView('');scrollTo(0,0)}dropRec();quiet();cur=it;P.at=it.id;saveP();dropTake();roundPending=S.bolt;renderPage();try{history.replaceState(null,'','#'+it.id)}catch(e){}if(auto)begin();else show('ready')}
 
 /* menu */
 function renderMenu(){
@@ -884,21 +915,32 @@ function renderMenu(){
 }
 /* home screen: carry on where the reader stopped, or pick a unit */
 const picOf=it=>(PREVIEW||window.picOK(it.id))&&window.PICS_OK[it.id]!=='none'?window.picHTML(it.id):'';
-const isHome=()=>document.body.classList.contains('athome');
+const bodyHas=c=>document.body.classList.contains(c),isHome=()=>bodyHas('athome')||bodyHas('atunits');
 /* the passage the reader stopped at, or the next unread one when that is already done */
 const resume=()=>{const at=home();return P.best[at.id]==null?at:D.slice(D.indexOf(at)+1).find(d=>P.best[d.id]==null)||D.find(d=>P.best[d.id]==null)||at};
-let homeSec='';
-function renderHome(){
- const it=resume(),its=byLv(it.lv),st=streak(),sec=homeSec||lvOf(it.lv).sec,live=LV.filter(l=>l.sec===sec&&byLv(l.n).length);
- $('#home').innerHTML=`<h1>Hi, ${esc(S.who||'Reader')}!</h1><p class="ko hk">안녕! 오늘도 같이 읽어요.</p>
- ${P.takes||P.pts?`<p class="sum"><span><b>${fmt(P.pts)}</b> points</span>${st?`<span><b>${st}</b> day${st===1?'':'s'} in a row</span>`:''}${P.mw?`<span><b>${P.mw}</b> win${P.mw===1?'':'s'} against Bolt</span>`:''}</p>`:''}
- <div class="res1"><div class="meta"><span>${lvName(it.lv)} · ${its.indexOf(it)+1} of ${its.length}</span><b>${esc(it.f)}</b></div>${picOf(it)}<p class="x" lang="en">${esc(it.isWord?it.word:it.t||it.x)}</p>
- <button class="go" data-a="resume">${PLAY}${P.takes?'Keep reading<span class="ko">이어서 읽기</span>':'Start reading<span class="ko">읽기 시작</span>'}</button></div>
- <div class="lv">${SEC.map(s=>`<button data-hsec="${s.k}" aria-pressed="${s.k===sec}">${s.name}<span class="ko">${s.ko}</span></button>`).join('')}</div>
- ${live.length?`<div class="units">${live.map(l=>{const a=byLv(l.n),k=a.filter(d=>P.best[d.id]!=null).length;return `<button data-unit="${l.n}"><span class="k">${l.label}<span>${k===a.length?'Done!':`${k}/${a.length}`}</span></span><b>${esc(l.name)}</b><span class="ko">${esc(l.ko)}</span><span class="pb"><i style="width:${k/a.length*100}%"></i></span></button>`}).join('')}</div>`:'<p class="hk">Coming soon: the teacher is checking these recordings. <span class="ko">곧 나와요!</span></p>'}`;
+/* the hill grows in steps a child can see. It follows all points ever earned, so it never shrinks */
+const HILL=[100,500,1500,4000,10000],hillAt=p=>HILL.filter(x=>p>=x).length/HILL.length;
+let homeSec='',cntRaf=0;
+function renderHome(){if(bodyHas('atunits')){renderUnits();return}
+ const it=resume(),l=lvOf(it.lv),fresh0=!P.takes&&!P.pts,td=P.days[today()]||0,sk='echo.v3.seen.'+pkey(),seen=LS.get(sk,null),up=seen!=null&&P.pts>seen&&!matchMedia('(prefers-reduced-motion:reduce)').matches,from=up?seen:P.pts;
+ LS.set(sk,P.pts);cancelAnimationFrame(cntRaf);$('#hi').textContent=`Hi, ${S.who||'Reader'}!`;
+ $('#home').innerHTML=`<div class="sky"><button class="bb${up?' hop':''}" id="hbolt" aria-label="Bolt">${boltSVG(td?'happy':'wave')}</button></div>
+ <div class="hill" style="--s:${hillAt(from)}">${fresh0?'<h1 class="hello">I’m Bolt!<span class="ko">안녕! 나는 볼트야.</span></h1>'
+ :`<h1 class="pn${P.pts>99999?' long':''}" id="hpts" aria-label="${fmt(P.pts)} points">${fmt(from)}</h1><p class="pl2"><span>points <span class="ko">점수</span></span>${td?`<span class="td">+${fmt(td)} today <span class="ko">오늘</span></span>`:''}</p>`}
+ <button class="race" data-a="resume">${PLAY}<span>${fresh0?'Start!<span class="ko">시작</span>':S.bolt?'Race Bolt!<span class="ko">볼트와 시합하기</span>':'Read!<span class="ko">읽기</span>'}</span></button>
+ <button class="pick" id="pickB" aria-label="Choose a unit. Now: ${l.label}, ${esc(l.name)}"><span>${l.label} · ${S.ko?`<span class="ko">${esc(l.ko)}</span>`:esc(l.name)}</span><svg class="i" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></button></div>`;
+ if(up){const e=$('#hpts'),t0=performance.now(),to=P.pts;requestAnimationFrame(()=>requestAnimationFrame(()=>{const m=$('#home .hill');if(m)m.style.setProperty('--s',hillAt(to))}));
+  const f=t=>{const k=Math.min(1,(t-t0)/900);e.textContent=fmt(Math.round(from+(to-from)*(1-(1-k)**3)));if(k<1&&e.isConnected)cntRaf=requestAnimationFrame(f)};cntRaf=requestAnimationFrame(f)}
 }
-function openHome(){dropRec();quiet();dropTake();closeMenu();show('ready');homeSec='';renderHome();document.body.classList.add('athome');$('#home').hidden=false;scrollTo(0,0);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-function closeHome(){document.body.classList.remove('athome');$('#home').hidden=true}
+function renderUnits(){
+ const it=resume(),sec=homeSec||lvOf(it.lv).sec,live=LV.filter(l=>l.sec===sec&&byLv(l.n).length);
+ $('#units').innerHTML=`<h1>Choose <span class="ko">골라 읽기</span></h1><div class="lv">${SEC.map(s=>`<button data-hsec="${s.k}" aria-pressed="${s.k===sec}">${s.name}<span class="ko">${s.ko}</span></button>`).join('')}</div>
+ ${live.length?`<div class="units">${live.map(l=>{const a=byLv(l.n),k=a.filter(d=>P.best[d.id]!=null).length;return `<button data-unit="${l.n}" aria-current="${l.n===it.lv}"><span class="k"><em>${l.label}</em><span>${k===a.length?'Done!':`${k}/${a.length}`}</span></span><b>${esc(l.name)}</b><span class="ko">${esc(l.ko)}</span><span class="pb"><i style="width:${k/a.length*100}%"></i></span></button>`}).join('')}</div>`:'<p class="hk">Coming soon: the teacher is checking these recordings. <span class="ko">곧 나와요!</span></p>'}`;
+}
+function homeView(v){document.body.classList.toggle('athome',v==='home');document.body.classList.toggle('atunits',v==='units');$('#home').hidden=v!=='home';$('#units').hidden=v!=='units';if(v){renderHome();scrollTo(0,0)}}
+function openHome(){dropRec();quiet();dropTake();closeMenu();show('ready');homeSec='';homeView('home');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+/* tapping Bolt makes him jump */
+let jokeT=0;function boltJoke(){const b=$('#hbolt');b.innerHTML=boltSVG('surprised');b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');clearTimeout(jokeT);jokeT=setTimeout(()=>{if(b.isConnected)b.innerHTML=boltSVG(P.days[today()]?'happy':'wave')},900)}
 function openMenu(){$('#svst').textContent=S.id?'Progress is saved online under the reader’s name and PIN: only the name, points, scores and reading days.':'Progress is saved on this device only.';const st=$('#asrst');if(st)st.textContent=asrAdult();if(['listen','count','rec','play'].includes(phase))stopAll();else quiet();menuLv=cur.lv;renderMenu();$('#sheet').hidden=false}
 function closeMenu(){$('#sheet').hidden=true}
 
@@ -978,12 +1020,14 @@ document.addEventListener('click',e=>{
  const sw=t.closest('[data-say]');if(sw){sayWord(sw.dataset.say,sw);return}
  const sc=t.closest('#secB [data-sec]');if(sc){if(lvOf(menuLv).sec!==sc.dataset.sec)menuLv=cur.lv&&lvOf(cur.lv).sec===sc.dataset.sec?cur.lv:(LV.find(l=>l.sec===sc.dataset.sec&&byLv(l.n).length)||LV.find(l=>l.sec===sc.dataset.sec)).n;renderMenu();return}
  const lb=t.closest('#lvB [data-lv]');if(lb){menuLv=lvOf(lb.dataset.lv).n;renderMenu();return}
+ if(t.closest('#hbolt')){boltJoke();return}
+ if(t.closest('#pickB')){homeSec='';homeView('units');return}
  const hs=t.closest('[data-hsec]');if(hs){homeSec=hs.dataset.hsec;renderHome();return}
  const hu=t.closest('[data-unit]');if(hu){const a=byLv(lvOf(hu.dataset.unit).n);go(a.find(d=>P.best[d.id]==null)||a[0]);return}
  const li=t.closest('#list [data-id]');if(li){closeMenu();go(D.find(d=>d.id===li.dataset.id));return}
  const b=t.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(b.closest('#splash'))closeSplash(a!=='closesplash');if(a==='closesplash')return;
- if(a==='resume')go(resume());
+ if(a==='resume')go(resume(),P.takes>0);
  else if(a==='start')begin();
  else if(a==='pause')stopAll();
  else if(a==='done')stopRec();

@@ -80,6 +80,7 @@
   const L0 = [37, 86], R0 = [83, 86], STAND = [[50, 114, 0, -1], [70, 114, 0, 1]];
   const POSES = {
     ready:     { arms: [[L0, [29, 97], [31, 108], 'fist', -1], [R0, [91, 97], [89, 108], 'fist', 1]], legs: STAND },
+    wave:      { tilt: 3, head: 5, arms: [[L0, [29, 97], [31, 108], 'fist', -1], [R0, [101, 84], [108, 60], 'open', 1]], legs: STAND },
     listening: { tilt: -6, arms: [[L0, [29, 97], [31, 108], 'fist', -1], [R0, [99, 84], [104, 62], 'open', 1]], legs: STAND },
     thinking:  { arms: [[L0, [29, 97], [31, 108], 'fist', -1], [R0, [96, 100], [79, 78], 'fist', 1]], legs: STAND, extra: 'q' },
     happy:     { lift: 6, tilt: -4, head: -7, arms: [[L0, [24, 80], [19, 62], 'fist', -1], [R0, [96, 80], [101, 62], 'fist', 1]], legs: [[50, 114, 12, -1], [70, 114, -22, 1]] },
