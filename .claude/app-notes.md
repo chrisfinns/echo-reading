@@ -20,6 +20,9 @@ Designers that suit it: `andy-j-pizza` (ideas and characters), `zenvironments` (
 - No mystery marks. If a child would ask "what is that?", explain it or remove it.
 - Keep Bolt's look and personality. He is the star.
 - Voices and art should feel gentle enough for children.
+- Show three or four concepts first, then make mock-ups of the one the teacher picks.
+- Art should feel slightly older: right for 8 and 9, still fine for 6. Go easy on smiley furniture, pink and baby pastels.
+- Bolt's house: things not bought yet are a mystery, a dotted outline or a very faded silhouette, so nobody can tell what they are. The first house on the hill looked amateurish: a flat, even box with matching windows.
 - The designers in `.claude/designers/` are visual taste. Their work may not be good design for an app screen.
 
 ## When two good ideas clash
@@ -32,7 +35,6 @@ In this order: the teacher's feedback, then a child can read it and knows what t
 - He should be reacting to this child, now. Tapping him makes him jump.
 - The home screen is a picture of the child's points as a hill with Bolt on top. The hill never gets smaller.
 - Rich, detailed art belongs in Bolt's world: his home, a store, unit scenes, big wins. Line drawing goes in the world around him, in `--bInk` brown, never on him.
-- Idea not built yet: a place that starts as an outline and fills with color as the child reads, like a coloring book.
 - Never draw an echo as colored rings round an open mouth. Andy J. Pizza has a character like that.
 - Nothing creepy. Creatures are silly and friendly enough for a 6-year-old.
 - No guilt: no lost streaks, sad faces or shrinking progress.

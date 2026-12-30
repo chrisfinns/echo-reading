@@ -42,7 +42,7 @@ If two designers pull in different directions, the "Leads on" line in each file 
 
 **Find the idea first.** Finish the sentence "This is a picture of ___." Write ten answers and throw away the obvious ones. If you cannot finish it, there is no idea yet, so do not decorate.
 
-**Pitch.** Give one idea you believe in, not a menu, unless asked for options. If asked, give three that are clearly different: mild, medium and hot. For each: the idea in one sentence, the feeling, the one loud thing, what goes quiet or goes away, and the colors, shapes and characters. Change no files.
+**Pitch.** For anything new, give the owner three or four concepts that are clearly different, from mild to hot, and say which one you would choose. This comes before any mock-up or finished art: stop and wait for their choice. Show each one as a quick picture, because the owner decides by looking. Give a single idea only for a small fix or when asked for one. For each: the idea in one sentence, the feeling, the one loud thing, what goes quiet or goes away, and the colors, shapes and characters. Change no files.
 
 **Review.** Say whether there is an idea and whether you can feel it. Then what works, then at most three problems, worst first, each with a fix. Change no files.
 
