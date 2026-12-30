@@ -67,8 +67,8 @@ const au=new Audio();
 /* an answer only counts for the version of the recording it was given for */
 const st=k=>{const a=A[k];return a&&a[0]===R[k].v?a:null};
 const mark=(k,s,n)=>{if(s)A[k]=[R[k].v,s,n||''];else delete A[k];save()};
-const url=(k,old)=>{const [t]=k.split(':');return (old?'':'review/')+t+'/'+R[k].f+'.mp3'};
-const hasOld=k=>{const [t,n]=[k[0],k.slice(2)];return !!LIVE[t][n]};
+const url=(k,old)=>{const [t]=k.split(':');return old?(t==='h'&&!(LIVE.h||{})[k.slice(2)]?'w':t)+'/'+R[k].f+'.mp3':'review/'+t+'/'+R[k].f+'.mp3'};
+const hasOld=k=>{const [t,n]=[k[0],k.slice(2)];return !!(LIVE[t]||{})[n]||t==='h'&&!!LIVE.w[n]};
 const page=()=>G[g].ks.slice(pg*PAGE,pg*PAGE+PAGE);
 const left=ks=>ks.filter(k=>!st(k)).length;
 function row(k,i){
@@ -137,14 +137,19 @@ $('#copy').onclick=async()=>{const ok=[],no=[];Object.keys(R).forEach(k=>{const 
  const j=async f=>{const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw 0;return r.json()};
  const [rv,lv]=await Promise.all([j('review/audio.json'),j('audio.json')]);R=rv.clips;LIVE=lv;
  const ks=Object.keys(R),ord=window.PASSAGES.map(d=>d.id),pend=new Set(window.PASSAGES.filter(d=>d.pend).map(d=>d.id));
- const ps=ks.filter(k=>k[0]==='p').sort((a,b)=>ord.indexOf(a.slice(2))-ord.indexOf(b.slice(2))),ws=ks.filter(k=>k[0]==='w').sort();
+ /* words only said in a sentence that has the new voice need no check in the old one */
+ const elsewhere=new Set(window.PASSAGES.filter(d=>!(R['p:'+d.id]||{}).vo&&!(LIVE.p[d.id]||{}).vo).flatMap(d=>(d.x.match(/[A-Za-z0-9’']+(?:-[A-Za-z]+)*/g)||[]).map(w=>w.toLowerCase().replace(/’/g,"'"))));
+ const ps=ks.filter(k=>k[0]==='p').sort((a,b)=>ord.indexOf(a.slice(2))-ord.indexOf(b.slice(2))),ws=ks.filter(k=>k[0]==='w'&&!R['h:'+k.slice(2)]||k[0]==='w'&&elsewhere.has(k.slice(2))).sort(),hs=ks.filter(k=>k[0]==='h').sort((a,b)=>(R[b].chk?1:0)-(R[a].chk?1:0)||(a<b?-1:1)),hp=k=>k[0]==='p'&&!!R[k].vo;
+ ks.forEach(k=>{if(k[0]==='w'&&!ws.includes(k))delete R[k]});
  const big=k=>!!V[k.slice(2)];
  /* new takes of clips marked Redo, and words that hold back a new sentence */
- const beg=new Set(window.PASSAGES.filter(d=>d.unit).map(d=>'p:'+d.id)),needOf=f=>new Set(window.PASSAGES.filter(d=>d.pend&&f(d)).flatMap(d=>(d.x.match(/[A-Za-z0-9’']+(?:-[A-Za-z]+)*/g)||[]).map(w=>'w:'+w.toLowerCase().replace(/’/g,"'"))).filter(k=>!LIVE.w[k.slice(2)])),need=needOf(d=>!d.unit),begW=needOf(d=>d.unit);
- const top=k=>R[k].re!=null||need.has(k),isB=k=>beg.has(k)||begW.has(k),rest=ks=>ks.filter(k=>!top(k)&&!isB(k));
+ const beg=new Set(window.PASSAGES.filter(d=>d.unit).map(d=>'p:'+d.id)),needOf=f=>new Set(window.PASSAGES.filter(d=>d.pend&&f(d)).flatMap(d=>(d.x.match(/[A-Za-z0-9’']+(?:-[A-Za-z]+)*/g)||[]).map(w=>'w:'+w.toLowerCase().replace(/’/g,"'"))).filter(k=>!LIVE.w[k.slice(2)])),need=needOf(d=>!d.unit&&!(R['p:'+d.id]||{}).vo),begW=needOf(d=>d.unit);
+ const top=k=>!hp(k)&&(R[k].re!=null||need.has(k)),isB=k=>beg.has(k)||begW.has(k),rest=ks=>ks.filter(k=>!top(k)&&!isB(k)&&!hp(k));
  G=[{n:'Do these first',h:'New takes of the ones you marked Redo, then the words your new sentences are waiting for.',ks:[...ps,...ws].filter(top).sort((a,b)=>(R[a].re==null)-(R[b].re==null))},
   {n:'Beginner sentences',h:'The Beginner units. A sentence appears in the app once it and all its words are OK.',ks:ps.filter(k=>beg.has(k)&&!top(k))},
   {n:'Beginner words',h:'New words the Beginner sentences are waiting for.',ks:ws.filter(k=>begW.has(k)&&!top(k))},
+  {n:'Level 1 sentences',h:'Level 1 in the new voice, Heart. Students keep the old recording until you OK the new one.',ks:ps.filter(hp)},
+  {n:'Level 1 words',h:'The words students tap in Level 1, in the new voice. The computer was not sure about the first few.',ks:hs},
   {n:'New sentences',h:'These appear in the app once they are OK.',ks:rest(ps).filter(k=>pend.has(k.slice(2)))},
   {n:'Fixed sentences',h:'These replace ones that had a wrong word.',ks:rest(ps).filter(k=>!pend.has(k.slice(2)))},
   {n:'Listen closely',h:'The computer check was not sure about these words.',ks:rest(ws).filter(k=>R[k].chk)},

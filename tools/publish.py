@@ -7,7 +7,7 @@ results.txt is what "Copy results" on audit.html gives. Each line is
     OK <key>#<version> <key>#<version> ...
     REDO <key>#<version> <note>
     NOPIC <key>#<version> ...
-where key is w:<word>, p:<passage id> or i:<passage id> for its picture (from pictures.html). Only the exact version that was heard goes live.
+where key is w:<word>, h:<word> in the Heart voice, p:<passage id> or i:<passage id> for its picture (from pictures.html). Only the exact version that was heard goes live.
 A waiting sentence appears in the app once its recording and every word in it are approved.
 """
 import json, re, shutil, sys
@@ -45,8 +45,9 @@ def main(results):
             continue
         kind, name = key.split(':', 1)
         src = ROOT / 'review' / kind / (clip['f'] + '.mp3')
+        (ROOT / kind).mkdir(exist_ok=True)
         shutil.move(src, ROOT / kind / src.name)
-        live[kind][name] = {'d': clip['d'], 's': clip['s']} if kind == 'p' else clip['f']
+        live.setdefault(kind, {})[name] = {k: clip[k] for k in ('d', 's', 'vo') if k in clip} if kind == 'p' else clip['f']
         del clips[key]
         done += 1
 
@@ -66,7 +67,8 @@ def main(results):
             m = re.match(r"\{id:'([^']+)',pend:1,", line)
             if m and m.group(1) in live['p']:
                 text = re.search(r",x:'(.*?)'[,}]", line).group(1)
-                missing = sorted({w.lower().replace('’', "'") for w in WORD.findall(text)} - set(live['w']))
+                missing = sorted({w.lower().replace('’', "'") for w in WORD.findall(text)} - set(live['w'])
+                                 - (set(live.get('h', {})) if live['p'][m.group(1)].get('vo') else set()))
                 if missing:
                     waiting.append(f"{m.group(1)} (needs: {', '.join(missing)})")
                 else:

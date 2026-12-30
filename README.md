@@ -17,6 +17,7 @@ Listen, say it back, hear yourself. Two sections of reading practice for young E
 - `teacher.html`: the teacher's page: every student's progress, adding students, new PINs, removing a student
 - `api/`: the small server behind those two (Vercel functions + Postgres). Tables are made on first use
 - `tools/publish.py`: puts the approved ones live (`python3 tools/publish.py results.txt`, using the text from "Copy results" on either check page)
+- `h/`: single words in the Heart voice, for sentences that Heart reads (`vo` in `audio.json`)
 - `p/`: recorded passages and words (natural American voice)
 - `w/`: single-word clips for tap-to-hear
 - `audio.json`: sentence timings and the word-to-file map

@@ -525,7 +525,7 @@ function show(p,extra){
  else if(p==='msg'){steps(-1);A.innerHTML=extra}
 }
 
-/* voices: Michael's recordings first, the device's own voice as a fallback */
+/* voices: the recordings first (Michael, or Heart where a clip has vo), the device's own voice as a fallback */
 let voices=[],keep=[];
 const TTS='speechSynthesis' in window;
 let MAN=null,BASE='';
@@ -539,13 +539,13 @@ function vscore(v){const n=v.name,l=(v.lang||'').replace('_','-');let s=0;
  if(/\b(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley|deranged|hysterical)\b/i.test(n))s-=300;
  if(v.localService===false)s+=5;return s}
 function loadVoices(){if(TTS)try{voices=speechSynthesis.getVoices().filter(v=>vscore(v)>0).sort((a,b)=>vscore(b)-vscore(a))}catch(e){voices=[]}
- $('#vsel').innerHTML=(MAN?'<option value="rec">Michael (recorded, natural)</option>':'')+voices.map(v=>`<option value="${esc(v.voiceURI)}">Device: ${esc(v.name)}</option>`).join('')||'<option>No English voice found</option>';
+ $('#vsel').innerHTML=(MAN?'<option value="rec">Recorded voice (natural)</option>':'')+voices.map(v=>`<option value="${esc(v.voiceURI)}">Device: ${esc(v.name)}</option>`).join('')||'<option>No English voice found</option>';
  if(useRec())$('#vsel').value='rec';else{const v=voice();if(v)$('#vsel').value=v.voiceURI}}
 const voice=()=>voices.find(v=>v.voiceURI===S.voice)||voices[0]||null;
 if(TTS){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;let n=0;const iv=setInterval(()=>{if(voices.length||++n>20)clearInterval(iv);else loadVoices()},250)}
-(async()=>{for(const b of BASES){try{const r=await fetch(b+'audio.json',{cache:'no-cache'});if(r.ok){const j=await r.json();if(j&&j.p){if(PREVIEW)try{const v=(await(await fetch(b+'review/audio.json',{cache:'no-cache'})).json()).clips;for(const k in v){const t=k[0],n=k.slice(2);if(!j[t][n]){if(t==='p')j.p[n]={d:v[k].d,s:v[k].s,r:1};else{j.w[n]=v[k].f;(j.rw=j.rw||{})[n]=1}}}}catch(e){}MAN=j;BASE=b;break}}}catch(e){}}loadVoices()})();
+(async()=>{for(const b of BASES){try{const r=await fetch(b+'audio.json',{cache:'no-cache'});if(r.ok){const j=await r.json();if(j&&j.p){if(PREVIEW)try{const v=(await(await fetch(b+'review/audio.json',{cache:'no-cache'})).json()).clips;for(const k in v){const t=k[0],n=k.slice(2),c=v[k];if(t==='h'){(j.h=j.h||{})[n]=c.f;(j.rh=j.rh||{})[n]=1}else if(!j[t][n]||c.vo){if(t==='p')j.p[n]={d:c.d,s:c.s,vo:c.vo,r:1};else{j.w[n]=c.f;(j.rw=j.rw||{})[n]=1}}}}catch(e){}MAN=j;BASE=b;break}}}catch(e){}}loadVoices()})();
 
-/* one shared audio element plays Michael, single words and the reader's own take */
+/* one shared audio element plays the recordings, single words and the reader's own take */
 const au=new Audio();au.preload='auto';let what=null,onEnd=null,wordEl=null;
 function setRate(r){au.defaultPlaybackRate=r;au.playbackRate=r;try{au.preservesPitch=true;au.webkitPreservesPitch=true}catch(e){}}
 au.onended=()=>{const w=what;what=null;if(w==='word'){if(wordEl)wordEl.classList.remove('say');return}const f=onEnd;onEnd=null;if(f)f()};
@@ -581,7 +581,9 @@ function sayWord(w,el){
  if(phase==='listen'||phase==='count'||phase==='rec')return;
  const key=norm(w);quiet();if(phase==='play'&&take)showResult(true);
  document.querySelectorAll('.say').forEach(e=>e.classList.remove('say'));wordEl=el;if(el)el.classList.add('say');
- if(useRec()&&MAN.w[key]){what='word';au.src=BASE+(MAN.rw&&MAN.rw[key]?'review/':'')+'w/'+MAN.w[key]+'.mp3';setRate(1);const p=au.play();if(p&&p.catch)p.catch(()=>{if(el)el.classList.remove('say')});return}
+ /* a word is said in the voice that reads its sentence: h holds the words in the Heart voice, w the words in Michael's */
+ const m=useRec()&&cur&&MAN.p[cur.id],K=m&&m.vo&&MAN.h&&MAN.h[key]?'h':'w';
+ if(useRec()&&MAN[K][key]){what='word';au.src=BASE+(MAN['r'+K]&&MAN['r'+K][key]?'review/':'')+K+'/'+MAN[K][key]+'.mp3';setRate(1);const p=au.play();if(p&&p.catch)p.catch(()=>{if(el)el.classList.remove('say')});return}
  if(!TTS)return;const u=utter(w,.75);u.onend=u.onerror=()=>{if(el)el.classList.remove('say')};keep=[u];speechSynthesis.speak(u);
 }
 
@@ -819,7 +821,7 @@ function nextBtn(cls='go'){
    of the same passage in a day, moving on is the big button again, so nobody gets stuck */
 function weak(){const g=take&&take.g;if(!g)return false;const n=(P.tt.d===today()&&P.tt.m[cur.id])||0;return n<3&&(!!g.off||g.sc<70||(!!g.wd&&g.wd.acc<.85))}
 function btnsHTML(){return weak()?`<div class="btns">${nextBtn('out')}<button class="go" data-a="again">Try again</button></div>`:`<div class="btns"><button class="out" data-a="again">${S.bolt?'Practice again':'Try again'}</button>${nextBtn()}</div>`}
-const LINKS='<div class="row links"><button class="txt" data-a="hearMe">Hear me again</button><button class="txt" data-a="compare">Michael, then me</button></div>';
+const LINKS='<div class="row links"><button class="txt" data-a="hearMe">Hear me again</button><button class="txt" data-a="compare">Example, then me</button></div>';
 function roundHTML(stat){
  const R=take.round,g=take.g,a=take.a,me=R.me,bot=R.bot;
  const v=R.res==='y'?['you','You win this round!','이번 라운드는 내가 이겼어요!']:R.res==='b'?['bolt','Bolt wins this round.','볼트가 이겼어요. 다음엔 이겨 봐요!']:['','It’s a tie!','비겼어요!'];
