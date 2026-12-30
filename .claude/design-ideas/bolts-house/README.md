@@ -9,6 +9,7 @@ The store plan for the next phase. Mock-ups only; nothing here is built.
 - Rooms are the big prizes. Furniture and toys are quick wins.
 - The hill shows every point ever earned. It never shrinks when points are spent.
 - Things not bought yet are a mystery: a dotted outline or a very faded silhouette. A coloring-book version, with clear outlines, was turned down.
+- Students buy the lab with points. Nothing in the house ever earns points; only reading does.
 - The look is slightly older than the first drawings.
 - Bolt is an engineer with a lab, and he builds other robots. The collection is those robots, because the students like Pokemon. Ours are original: no known characters or look-alikes, and no random draws.
 - The teacher picks one of the art director's concepts before any more mock-ups.
