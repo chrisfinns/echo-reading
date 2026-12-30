@@ -20,6 +20,7 @@ Listen, say it back, hear yourself. Two sections of reading practice for young E
 - `.claude/app-notes.md`: what both agents must know about this app: Bolt, his world, the fixed rules and the teacher's feedback
 - `.claude/designers/`: the designers the art director learns from, one file each; copy `_template.md` to add another
 - `.claude/ui-guides/`: research the UI designer works from, such as how children use screens
+- `.claude/design-ideas/`: designs that are ideas only, not built. SongMatch's practice screen is here until it moves to its own project
 - `tools/look.js`: lets the art director see the designers' real work. It saves pictures from their websites into `.claude/designers/pictures/`, which is never committed because the art is theirs
 - `tools/publish.py`: puts the approved ones live (`python3 tools/publish.py results.txt`, using the text from "Copy results" on either check page)
 - `h/`: single words in the Heart voice, for sentences that Heart reads (`vo` in `audio.json`)
