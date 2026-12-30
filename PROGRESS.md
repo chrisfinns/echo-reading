@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 30 December 2026. Work is on the branch `claude/ecstatic-hawking-hc1mj1`. The preview has all of it except the design agent, which is only for Claude Code. The public site is still the version from 8 December.
+Last updated: 30 December 2026. Work is on the branch `claude/ecstatic-hawking-hc1mj1`. The preview has everything students and the teacher use. The public site is still the version from 8 December.
 
 ## Next step
 
@@ -14,7 +14,7 @@ Last updated: 30 December 2026. Work is on the branch `claude/ecstatic-hawking-h
 - Pictures for all 120 Beginner sentences
 - Hands-free recording page. Tested with recorded voices, not yet with a real microphone.
 - Level 1 re-recorded in the softer Heart voice: 37 sentences and 123 words
-- UI designer agent, learning from Andy J. Pizza, Chris Do and Zenvironments
+- Two design agents for Claude Code: `art-director` for the big idea and `ui-designer` for layout and building. They learn from eight designers and sources in `.claude/designers/`.
 
 ## Waiting for the teacher
 
@@ -31,10 +31,13 @@ Students see "Coming soon" in Beginner until recordings are approved. If the tea
 
 - [ ] Put approved recordings and pictures live: `python3 tools/publish.py results.txt`
 - [ ] Write the step that turns the recording zip into app audio. Not built yet.
+- [ ] Make the level button 48px high on the smallest phones (it is 44px)
 - [ ] Delete `voices.html` once the voices are settled
 
 ## Ideas, not agreed yet
 
 - "Choose a unit" screen: the current unit as one big card with a Go! button, a picture for each unit, and no "0/10" on units not started
 - Store where points buy things for Bolt's home. Spending must not shrink the hill.
-- More designers for the design agent
+- Three small home screen ideas, listed in `.claude/app-notes.md`
+
+The SongMatch practice screen in `.claude/design-ideas/` belongs to another project and is only stored here.
