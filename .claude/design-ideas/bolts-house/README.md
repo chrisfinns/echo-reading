@@ -47,3 +47,20 @@ Five is too few to be exciting. Plan for 24 at launch in four sets of 6, with ne
 All 24 cost about 8,400 points. At a guess of 300 points a day that is 28 days of reading, before the lab, rooms and furniture. Check the guess against real students first.
 
 24 robots also makes two for each of the 12 Beginner units, so a robot's line can use a sentence from that unit ("I can jump.").
+
+## Concepts, waiting for the teacher's choice
+
+1. **The Secret Lab** (`concept-1.png`): a door in the hill, with the lab underneath
+2. **The Tall Workshop** (`concept-2.png`): a garage, with every new room stacked on top
+3. **The Walking House** (`concept-3.png`): the lab gives the house legs. The art director's pick
+
+`concepts.js` draws them, and needs `bolt.js`. Also to choose: faded shapes or dotted outlines for mysteries.
+
+## The buying steps
+
+`flow/` holds a mock-up you can tap through. It was tested for the steps only and its art is the old version that was turned down.
+
+- Home, house, room, then tap a mystery: "What is it?", a clue, the price and "Open it!". The name appears only after buying.
+- Not enough points: shows how many more are needed, and a "Race Bolt!" button.
+- Suggested shelf: two robots across, about six on screen, next row half cut off, "7 of 24" at the top.
+- Still to do: a real clue for every mystery.

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bolt's house (mock-up)</title>
+<meta name="theme-color" content="#cfe0ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b2046" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Lexend:wght@400;500;600&display=swap">
+<style>
+/*APPCSS*/
+
+/* ---------- new: the house on the hill ---------- */
+.home .sky{gap:10px}
+.home .hs{--hw:100px;display:block;flex:none;width:var(--hw);margin:0 0 -16px;transition:transform .12s;transform-origin:50% 100%}
+.home .hs svg{display:block;width:100%;height:auto}
+.home .hs:active{transform:scale(.94)}
+@media(max-height:760px){.home .hs{--hw:84px}}
+@media(max-height:600px){.home .hs{--hw:68px;margin-bottom:-12px}}
+
+/* ---------- new: inside the house ---------- */
+#in{position:fixed;inset:0;overflow:hidden;background:var(--sky);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#stage{position:absolute;inset:0;overflow:hidden}
+#stage.fade{animation:enter .28s ease-out}
+@keyframes enter{from{opacity:0;transform:scale(.96)}}
+#stage>svg{position:absolute;left:0;top:0;width:390px;height:520px;overflow:visible;transform-origin:0 0}
+#stage.move>svg{transition:transform .32s cubic-bezier(.3,.9,.4,1)}
+@media(prefers-color-scheme:dark){#stage>svg{filter:brightness(.88)}}
+#stage [data-item],#stage [data-room]{cursor:pointer;outline:none}
+#stage [data-bolt]{pointer-events:none}
+#stage .in{transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
+#stage .sel>.in{transform:scale(1.08)}
+#stage [data-room].sel>.in{transform:none}
+#stage .press>.in{transform:scale(.96)}
+#stage .nudge>.in{animation:nudge 3.6s 1s ease-in-out infinite}
+@keyframes nudge{0%,16%,100%{transform:none}4%{transform:rotate(-3deg)}8%{transform:rotate(3deg)}12%{transform:rotate(-2deg)}}
+#stage .hop>.in{animation:hop .55s cubic-bezier(.3,1.4,.5,1)}
+@keyframes hop{35%{transform:translateY(-22px)}}
+#stage [data-item]:focus-visible>.in,#stage [data-room]:focus-visible>.in{filter:drop-shadow(0 0 3px var(--ink)) drop-shadow(0 0 2px var(--ink))}
+
+.top{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 0;pointer-events:none}
+.top>*{pointer-events:auto;height:60px;border-radius:20px;background:var(--bg);color:var(--ink);display:flex;align-items:center}
+.back{gap:6px;padding:0 12px 0 10px;box-shadow:0 4px 0 rgba(40,30,20,.24);transition:transform .08s,box-shadow .08s}
+.back:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(40,30,20,.24)}
+.back svg.i{width:26px;height:26px;stroke-width:2.6}
+.back .to{width:40px;height:44px;display:grid;place-items:center}.back .to svg{width:100%;height:100%;display:block}
+.top .have{gap:8px;padding:0 14px 0 10px;pointer-events:none}
+.have .hpot{width:38px;height:38px;flex:none}
+.have b{display:block;font:600 24px/1.05 var(--ui);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.have span{display:block;font-size:14px;line-height:1.25;white-space:nowrap}
+.have .ko{display:inline;color:var(--ink);font-size:14px}
+
+#panel{position:absolute;z-index:2;left:0;right:0;bottom:0;background:var(--bg);border-radius:26px 26px 0 0;padding:16px max(16px,calc(50vw - 230px)) calc(18px + env(safe-area-inset-bottom,0px))}
+#panel.rise{animation:up .24s ease-out}
+@keyframes up{from{transform:translateY(26px);opacity:.3}}
+.cap{text-align:center}
+.cap h1{font:600 24px/1.2 var(--ui);letter-spacing:-.015em;margin:0}
+.cap p{font-size:18px;line-height:1.35;margin:4px 0 0}
+#panel .ko{font-size:16px;color:var(--mute)}
+.row1{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;position:relative;min-height:124px}
+.big{position:relative;width:124px;height:124px;border-radius:20px;display:grid;place-items:center;overflow:hidden;background:var(--soft)}
+@media(prefers-color-scheme:dark){.big{background:#d9d3e4}}
+.big svg{grid-area:1/1;width:112px;height:112px;display:block}.big svg.hroom{align-self:start;width:124px;height:165px;pointer-events:none}
+.q{font:600 25px/1.15 var(--ui);letter-spacing:-.015em;margin:0;padding-right:44px}
+.q .ko{display:block;font-weight:400;letter-spacing:0;margin-top:2px}
+.say{display:flex;gap:10px;align-items:center;text-align:left;min-height:60px;width:100%;margin-top:4px}
+.say svg.i{width:28px;height:28px;color:var(--you);stroke-width:2}
+.say b{display:block;font:400 22px/1.2 var(--read)}
+.say .ko{display:block;line-height:1.35}
+.say:active{opacity:.7}
+.nm .say b{font-size:28px;font-weight:700}
+.nm .say{margin:0}
+.nm .now{font-size:18px;line-height:1.35;margin:2px 0 0;padding-left:38px}
+.x{position:absolute;right:-8px;top:-8px;width:52px;height:52px;display:grid;place-items:center;color:var(--mute)}
+.x svg.i{width:26px;height:26px;stroke-width:2.4}
+.main{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:76px;margin-top:14px;padding:6px 20px;background:var(--sun);color:var(--sunInk);border-radius:22px;box-shadow:0 6px 0 var(--sunShade);font:600 26px/1.15 var(--ui);text-align:left;transition:transform .08s,box-shadow .08s}
+.main:active{transform:translateY(4px);box-shadow:0 2px 0 var(--sunShade)}
+.main.mid{justify-content:center}
+#panel .main .ko{display:block;font-size:17px;font-weight:500;color:inherit;margin-top:2px}
+.main>svg.i{width:32px;height:32px}
+.cost{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;white-space:nowrap}.cost .hpot{width:40px;height:40px}
+.need{margin-top:12px}
+.need p{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 7px;font-size:18px;font-weight:500;line-height:1.3}
+.need p>span:first-child{flex:1}.need p .ko{font-weight:400;display:block}
+.need .cost{font:600 20px/1 var(--ui)}.need .cost .hpot{width:30px;height:30px}
+.need .bar2{height:14px;border-radius:7px;background:var(--rule);overflow:hidden}
+.need .bar2 i{display:block;height:100%;border-radius:7px;background:var(--sun);box-shadow:inset 0 0 0 1.5px var(--sunShade)}
+@media(max-height:700px),(max-width:350px){
+ #panel{padding-top:12px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+ .cap h1{font-size:21px}.cap p{font-size:16px;margin-top:2px}
+ .row1{min-height:92px;gap:12px}.big{width:92px;height:92px}.big svg{width:84px;height:84px}.big svg.hroom{width:92px;height:123px}
+ .q{font-size:21px}.say{margin-top:0;gap:8px}.say b{font-size:20px}.say svg.i{width:24px;height:24px}.nm .say b{font-size:23px}.nm .now{font-size:16px;padding-left:32px}
+ .main{min-height:72px;margin-top:10px;font-size:24px}.need{margin-top:8px}.need p{font-size:16px;margin-bottom:5px}
+}
+/* STAND-IN: turns the old line art into plain faded shapes. Delete this rule when house-art.js draws its own mysteries */
+[data-item].todo>.in>.shape,[data-art].todo,.big [data-item].todo{filter:brightness(0) opacity(.2)}
+/* notes that belong to the mock-up, not to the app: plain on purpose */
+#note{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:20px;background:rgba(20,20,30,.55)}
+#note div{width:100%;max-width:330px;background:#fff;color:#222;border:3px dashed #888;border-radius:12px;padding:20px;font:17px/1.45 system-ui,sans-serif}
+#note p{margin:0 0 14px}#note button{display:block;width:100%;min-height:56px;margin-top:10px;border:2px solid #888;border-radius:10px;font-weight:600;color:#222}
+@media(prefers-reduced-motion:reduce){#stage,#stage *,#panel,#stage>svg{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="athome">
+<header class="bar"><div class="in barin"><b class="hi">Hi, Leo!</b><button class="menu" data-a="menu" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></header>
+<main><section class="home" id="home"></section></main>
+<section id="in" hidden><div id="stage"></div><div class="top"><button class="back" data-a="back"></button><div class="have" role="status"></div></div><div id="panel" aria-live="polite"></div></section>
+<div id="note" hidden></div>
+<script>/*BOLT*/</script>
+<script>/*ART*/</script>
+<script>
+(()=>{
+const H=window.HOUSE,$=s=>document.querySelector(s),fmt=n=>n.toLocaleString('en-US'),calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const I=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const PLAY=I('<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>'),SPK=I('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>'),X=I('<path d="M6 6l12 12M18 6L6 18"/>'),ARROW=I('<path d="M15 5l-7 7 7 7"/>');
+/* Leo. Points left = earned - what he opened. In memory only. */
+const START=['sofa','lamp','plant','duck','cactus','pizza','frog'];
+const S={pts:1320,today:240,own:START.filter(id=>H.ITEMS.some(i=>i.id===id)),rooms:H.ROOMS.filter(r=>!r.price).map(r=>r.id),view:'home',room:'',sel:null,busy:false,met:false};
+const thing=k=>k&&(H.ITEMS.find(i=>i.id===k)||H.ROOMS.find(r=>r.id===k)),isRoom=k=>H.ROOMS.some(r=>r.id===k),has=k=>isRoom(k)?S.rooms.includes(k):S.own.includes(k);
+const left=()=>S.pts-[...S.own,...S.rooms].reduce((a,k)=>a+thing(k).price,0);
+const full=n=>n<=0?0:Math.min(.95,Math.max(.12,Math.sqrt(n/2000)));
+const cost=n=>`<span class="cost">${H.pot(.6)}${fmt(n)}</span>`;
+/* placeholder voice: the browser's own. The real app would use its recorded voice */
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+const svgOf=s=>{const d=document.createElement('div');d.innerHTML=s;return d.firstElementChild};
+
+/* ---------- home: the app's own screen, plus the house ---------- */
+const HILL=[100,500,1500,4000,10000],hillAt=p=>HILL.filter(x=>p>=x).length/HILL.length;
+let seen=S.pts,jt=0;
+function home(){
+ const from=seen,to=S.pts;seen=to;
+ $('#home').innerHTML=`<div class="sky"><button class="bb${to>from?' hop':''}" id="hbolt" aria-label="Bolt">${boltSVG('happy')}</button><button class="hs" data-a="house" aria-label="Bolt’s house">${H.houseSmall({owned:S.rooms})}</button></div>
+ <div class="hill" style="--s:${hillAt(from)}"><h1 class="pn" id="hpts" aria-label="${fmt(to)} points">${fmt(calm()?to:from)}</h1><p class="pl2"><span>points <span class="ko">점수</span></span><span class="td">+${fmt(S.today)} today <span class="ko">오늘</span></span></p>
+ <button class="race" data-a="race">${PLAY}<span>Race Bolt!<span class="ko">볼트와 시합하기</span></span></button>
+ <button class="pick" data-a="pick"><span>Unit 2 · <span class="ko">이게 뭐야?</span></span>${I('<path d="M6 9.5l6 6 6-6"/>')}</button></div>`;
+ if(to>from){requestAnimationFrame(()=>requestAnimationFrame(()=>{const h=$('#home .hill');if(h)h.style.setProperty('--s',hillAt(to))}));if(!calm())count(from,to,900,n=>$('#hpts').textContent=fmt(n))}
+}
+function count(a,b,ms,f,end){const t0=performance.now(),go=t=>{const k=Math.max(0,Math.min(1,(t-t0)/ms));f(Math.round(a+(b-a)*k),k);k<1?requestAnimationFrame(go):end&&end()};requestAnimationFrame(go)}
+
+/* ---------- the picture: house or room ---------- */
+const art=mood=>S.view==='house'?H.houseCut({owned:S.rooms,items:S.own,bolt:mood||'wave'}):H.room(S.room,{owned:S.own,bolt:mood||'ready'});
+const ns=(t,a)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);return e};
+const wrap=g=>{const i=ns('g',{class:'in'}),h=ns('g',{class:'shape'});h.append(...g.childNodes);i.append(h);g.append(i);return g};
+/* carry the wall, floor and hill past the edges, so the picture fills any screen shape */
+function extend(svg){
+ if(S.view==='house'){svg.prepend(svgOf('<svg><path d="M-1500 1700V640Q-300 500 195 490Q690 500 1890 640V1700z" fill="var(--hill)" stroke="var(--crest)" stroke-width="6"/></svg>').firstChild);return}
+ const kids=[...svg.children],n=kids.findIndex(e=>e.matches('[data-item]')),base=kids.slice(0,n),walls=base.filter(e=>e.tagName==='rect'&&+e.getAttribute('width')===390);
+ if(walls.length<2)return;
+ const floor=walls.filter(r=>+r.getAttribute('y')+ +r.getAttribute('height')>=520).pop(),band=walls[walls.length-1],stop=base.indexOf(band);
+ base.slice(0,stop).filter(e=>e.tagName==='path').forEach(e=>{for(const [x,y] of [[-390,0],[390,0],[-780,0],[780,0],[0,148],[-390,148],[390,148]]){const c=e.cloneNode();c.setAttribute('transform',`translate(${x} ${y})`);e.after(c)}});
+ walls.forEach(r=>{r.setAttribute('x',-1500);r.setAttribute('width',3400)});
+ floor.setAttribute('height',1500);
+ svg.prepend(ns('rect',{x:-1500,y:-1500,width:3400,height:1501,fill:band.getAttribute('fill')}));
+}
+const todo=()=>H.ITEMS.filter(i=>i.room===S.room&&!has(i.id));
+function draw(mood){
+ const svg=svgOf(art(mood));extend(svg);
+ svg.setAttribute('role','group');
+ svg.querySelectorAll('[data-item],[data-room],[data-bolt]').forEach(g=>{wrap(g);const k=g.dataset.item||g.dataset.room;if(!k)return;
+  g.setAttribute('role','button');g.setAttribute('tabindex',0);g.setAttribute('aria-label',has(k)?thing(k).en:'A mystery');if(k===S.sel)g.classList.add('sel')});
+ /* until the first mystery is opened, the easiest one to get moves a little */
+ if(!S.met&&!S.sel&&S.view==='room'){const c=todo().sort((a,b)=>a.price-b.price)[0],g=c&&svg.querySelector(`[data-item="${c.id}"]`);if(g)g.classList.add('nudge')}
+ $('#stage').replaceChildren(svg);
+}
+function fit(move){
+ const svg=$('#stage>svg');if(!svg||$('#in').hidden)return;
+ const W=innerWidth,Ht=innerHeight,ph=$('#panel').offsetHeight,house=S.view==='house',bar=$('.top').offsetHeight+6,over=house?0:22;
+ const s=Math.min(house?(W-20)/390:W/390,(Ht-ph-bar-6)/(520-over),1.5),top=bar-over*s,spare=Ht-ph-top-520*s;
+ $('#stage').classList.toggle('move',!!move);
+ svg.style.transform=`translate(${(W-390*s)/2}px,${top+spare/2}px) scale(${s})`;
+}
+function pot(n){$('.have').innerHTML=`${H.pot(full(n))}<div><b>${fmt(n)}</b><span>to spend <span class="ko">쓸 점수</span></span></div>`}
+function bolt(mood,hop){const g=$('#stage [data-bolt]'),n=svgOf(art(mood)).querySelector('[data-bolt]');if(!g||!n)return;wrap(n);g.replaceWith(n);if(hop)n.classList.add('hop')}
+
+/* ---------- the panel under the picture: a caption, or a card ---------- */
+const pic=(k,own)=>isRoom(k)?H.room(k,own?{owned:S.own,bolt:null}:{open:false}):H.item(k,{owned:own});
+const clue=t=>[t.clue||'Open it and see!',t.clue?t.clueKo||'':'열어 보면 알 수 있어.'];
+const btn=(a,en,ko,o={})=>`<button class="main${o.cost==null?' mid':''}" data-a="${a}">${o.icon||''}<span>${en}<span class="ko">${ko}</span></span>${o.cost==null?'':cost(o.cost)}</button>`;
+function panel(){
+ const k=S.sel,t=thing(k);let h;
+ if(!k){const r=thing(S.room),inHouse=S.view==='house',all=!inHouse&&!todo().length;
+  h=`<div class="cap"><h1>${inHouse?'Bolt’s house':r.en[0].toUpperCase()+r.en.slice(1)} <span class="ko">${inHouse?'볼트네 집':r.ko}</span></h1><p>${inHouse?'Tap a room. <span class="ko">방을 눌러 봐.</span>':all?'You found everything! <span class="ko">다 찾았어!</span>':'What is hiding here? <span class="ko">눌러 봐.</span>'}</p></div>`}
+ else if(has(k)){const rm=isRoom(k),more=!rm&&todo().length;
+  h=`<div class="row1 nm"><div class="big">${pic(k,true)}</div><div><button class="say" data-a="say">${SPK}<span><b>${t.en}</b><span class="ko">${t.ko}</span></span></button><p class="now">${rm?'It’s open! <span class="ko">열렸어!</span>':'Say it! <span class="ko">따라 말해 봐.</span>'}</p></div></div>
+  ${rm?btn('enter','Go in','들어가기'):more?btn('close','Keep looking','더 찾아보기'):btn('close','OK','좋아')}`}
+ else{const [c,ck]=clue(t),n=left(),more=t.price-n;
+  h=`<div class="row1"><div class="big">${pic(k,false)}</div><div><h2 class="q">What is it?<span class="ko">이게 뭐야?</span></h2><button class="say" data-a="say">${SPK}<span><b>${c}</b>${ck?`<span class="ko">${ck}</span>`:''}</span></button></div><button class="x" data-a="close" aria-label="Close">${X}</button></div>
+  ${more>0?`<div class="need"><p><span>You need ${fmt(more)} more.<span class="ko">${fmt(more)}점이 더 필요해.</span></span>${cost(t.price)}</p><div class="bar2"><i style="width:${Math.max(4,n/t.price*100)}%"></i></div></div>${btn('race','Race Bolt!','볼트와 시합하기',{icon:PLAY})}`:btn('open','Open it!','열어 보기',{cost:t.price})}`}
+ const p=$('#panel');p.innerHTML=h;p.classList.remove('rise');void p.offsetWidth;if(k)p.classList.add('rise');
+}
+function select(k,quiet){
+ S.sel=k;document.querySelectorAll('#stage .sel,#stage .nudge').forEach(e=>e.classList.remove('sel','nudge'));
+ if(k){const g=$(`#stage [data-item="${k}"],#stage [data-room="${k}"]`);if(g)g.classList.add('sel')}
+ panel();fit(true);
+ if(k){const t=thing(k),own=has(k);if(!quiet)speak(own?t.en:'What is it? '+clue(t)[0]);if(S.view==='room')bolt(own?'happy':t.price>left()?'goodsport':'ready')}
+ else if(S.view==='room')bolt('ready');
+}
+
+/* ---------- opening a mystery: the real thing rises out of the faded shape, in the room and on the card together ---------- */
+function open(now){
+ const k=S.sel,t=thing(k),a=left(),b=t?a-t.price:-1;if(!t||has(k)||b<0||S.busy)return;
+ const old=$(`#stage [data-item="${k}"],#stage [data-room="${k}"]`);
+ (isRoom(k)?S.rooms:S.own).push(k);S.met=true;
+ const finish=()=>{S.busy=false;draw('happy');panel();fit();pot(b);if(S.view==='room')bolt('happy',true);if(!now)speak(t.en)};
+ if(now||calm()||!old){finish();return}
+ S.busy=true;$('#panel .main').style.visibility='hidden';const x=$('#panel .x');if(x)x.remove();
+ const fresh=wrap(svgOf(art()).querySelector(`[data-item="${k}"],[data-room="${k}"]`)),box=old.getBBox(),clip=ns('clipPath',{id:'rise'}),path=ns('path',{}),hold=ns('g',{'clip-path':'url(#rise)'});
+ clip.append(path);hold.append(...fresh.querySelector('.shape').childNodes);old.querySelector('.in').append(clip,hold);
+ const top=svgOf(pic(k,true));$('#panel .big').append(top);
+ count(0,1000,1500,(_,q)=>{const e=q<.5?2*q*q:1-(2-2*q)**2/2,y=box.y+box.height*(1-e)-10*e,w=box.width+40,u=w/8,x0=box.x-20-(q*1.5%1)*4*u,am=Math.min(8,w/16);
+  path.setAttribute('d',`M${x0} ${y}q${u} ${-am} ${2*u} 0${`t${2*u} 0`.repeat(6)}V${box.y+box.height+30}H${x0}z`);
+  top.style.clipPath=`inset(${100-e*100}% 0 0 0)`;pot(Math.round(a-(a-b)*e))},finish);
+}
+
+/* ---------- moving about ---------- */
+function go(v,room,push){
+ S.view=v;S.room=room||'';S.sel=null;S.busy=false;const h=v==='home';
+ document.body.classList.toggle('athome',h);$('.bar').hidden=$('#home').hidden=!h;$('#in').hidden=h;
+ if(push)history.pushState(null,'','#'+(room||v));
+ if(h){home();return}
+ $('.back').innerHTML=ARROW+`<span class="to">${v==='room'?H.houseSmall({owned:S.rooms}):boltSVG('ready',{head:true})}</span>`;$('.back').setAttribute('aria-label',v==='room'?'Back to the house':'Back to the hill');
+ pot(left());draw();panel();fit();const s=$('#stage');s.classList.remove('fade');void s.offsetWidth;s.classList.add('fade');
+}
+function note(t,b){const n=$('#note');n.hidden=false;n.innerHTML=`<div role="dialog"><p>${t}</p>${b||''}<button data-a="shut">Go back</button></div>`}
+const ACT={
+ house:()=>go('house','',1),back:()=>S.view==='room'?go('house','',1):go('home','',1),enter:()=>go('room',S.sel,1),
+ close:()=>select(null),open:()=>open(),say:()=>{const t=thing(S.sel);speak(has(S.sel)?t.en:clue(t)[0])},
+ race:()=>note('<b>Mock-up note.</b> The reading race opens here. To see what happens next, pretend that Leo read:','<button data-a="r1">one race, +100 points</button><button data-a="r2">for a week, +2,000 points</button>'),
+ r1:()=>earn(100,100),r2:()=>earn(2000,0),shut:()=>$('#note').hidden=true,
+ menu:()=>note('<b>Mock-up note.</b> The menu is not part of this mock-up.'),pick:()=>note('<b>Mock-up note.</b> Choosing a unit is not part of this mock-up.')};
+function earn(n,t){S.pts+=n;S.today+=t;$('#note').hidden=true;go('home','',1)}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(b){if(!S.busy)ACT[b.dataset.a]();return}
+ if(e.target.closest('#hbolt')){const h=$('#hbolt');h.innerHTML=boltSVG('surprised');h.classList.remove('hop');void h.offsetWidth;h.classList.add('hop');clearTimeout(jt);jt=setTimeout(()=>{if(h.isConnected)h.innerHTML=boltSVG('happy')},900);return}
+ if(S.busy||!e.target.closest('#stage'))return;
+ const g=e.target.closest('[data-item],[data-room]'),k=g&&(g.dataset.item||g.dataset.room);
+ /* Bolt lets taps through to a mystery behind him; anywhere else a tap on him makes him jump */
+ const bo=$('#stage [data-bolt]');if(S.view==='room'&&bo&&(!k||has(k))){const r=bo.getBoundingClientRect(),i=r.width*.12;if(e.clientX>r.left+i&&e.clientX<r.right-i&&e.clientY>r.top&&e.clientY<r.bottom){bolt('surprised',true);clearTimeout(jt);jt=setTimeout(()=>{if(S.view==='room'&&!S.busy)bolt('ready')},800);return}}
+ if(!k){if(S.sel)select(null);return}
+ if(g.dataset.room&&has(k)){go('room',k,1);return}
+ select(k===S.sel?null:k)});
+document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('#stage [data-item],#stage [data-room]');if(g&&!S.busy){g.classList.add('press');const off=()=>g.classList.remove('press');addEventListener('pointerup',off,{once:true});addEventListener('pointercancel',off,{once:true})}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sel&&!S.busy)select(null);if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('#stage [tabindex]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+addEventListener('resize',()=>fit());
+/* addresses: #home #house #<room> #<room>/<thing> #<room>/<thing>/open #house/<room> #house/<room>/open. Start with later/ for one more week of points */
+function read(first){
+ let p=location.hash.slice(1).split('/').filter(Boolean);
+ if(p[0]==='later'){if(first){S.pts+=2000;seen=S.pts}p.shift()}
+ const [a,k,o]=p;
+ if(a==='house')go('house');else if(isRoom(a)&&has(a))go('room',a);else{go('home');return}
+ if(first&&k&&thing(k)){S.met=true;select(k,true);if(o==='open')open(true)}
+}
+addEventListener('popstate',()=>read());
+window.MOCK={S,left};
+read(true);if(document.fonts)document.fonts.ready.then(()=>fit());
+})();
+</script>
+</body>
+</html>
