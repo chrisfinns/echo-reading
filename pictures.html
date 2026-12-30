@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Picture check · Echo Reading</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Lexend:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f6f3eb;--card:#fffdf8;--ink:#211f1b;--mute:#6f6a60;--rule:#e2dccf;--you:#2d48d2;--ok:#1d7a46;--okSoft:#dcecdf;--no:#b8322b;--noSoft:#f6dfd9;--on:#fff;--read:"Andika","Segoe UI",system-ui,sans-serif;--ui:"Lexend",system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#161618;--card:#1e1e21;--ink:#ecebe6;--mute:#9e9a91;--rule:#2d2c30;--you:#97a6ff;--ok:#7fd3a0;--okSoft:#1c3a29;--no:#ff8f86;--noSoft:#47231f;--on:#11132a}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--ui)}
+main{max-width:980px;margin:0 auto;padding:20px 16px 130px}
+h1{font-size:22px;margin:0 0 4px}p{margin:0 0 14px}.m{color:var(--mute);font-size:14px}
+button,input,textarea{font:inherit;color:inherit;border:1px solid var(--rule);border-radius:8px;background:var(--card)}button{cursor:pointer;min-height:44px;padding:0 12px}
+:focus-visible{outline:2px solid var(--you);outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.tabs button{font-size:14px}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 32px}
+li{border-top:1px solid var(--rule);padding:16px 0 18px;--pic:104px;display:flex;flex-direction:column}
+.t{font:21px/1.3 var(--read);margin:12px 0 0}.k{color:var(--mute);font-size:15px;margin:0 0 12px;flex:1}
+.v{display:flex;gap:6px}.v button{flex:1 1 auto;white-space:nowrap}
+.v [data-a=ok][aria-pressed=true]{background:var(--okSoft);border-color:var(--ok);color:var(--ok);font-weight:600}
+.v [data-a=no][aria-pressed=true],.v [data-a=none][aria-pressed=true]{background:var(--noSoft);border-color:var(--no);color:var(--no);font-weight:600}
+.note{min-height:44px;padding:0 12px;width:100%;margin-top:6px}
+textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,monospace;padding:10px;margin-top:10px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--rule);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.bar>div{max-width:980px;margin:0 auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar button{flex:1 1 150px}.bar .fine{border-color:var(--ok);color:var(--ok);font-weight:600}.bar .go{background:var(--you);border-color:var(--you);color:var(--on);font-weight:600}
+@media(max-width:600px){.tabs{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px}.tabs button{flex:none}}
+#cs:empty{display:none}#cs{flex:1 1 100%}
+</style>
+</head>
+<body><main>
+<h1>Picture check</h1>
+<p class="m">Students only see a picture after you OK it. Press Redo and say what you want instead, or No picture to leave the sentence without one. Your answers are kept on this device.</p>
+<div class="tabs" id="tabs"></div>
+<p class="m" id="info"></p>
+<ol id="list"></ol>
+<textarea id="ta" hidden readonly aria-label="Results"></textarea>
+</main>
+<div class="bar"><div><span class="m" id="cs" role="status"></span><button class="fine" id="fine"></button><button class="go" id="copy">Copy results</button></div></div>
+<script src="passages.js"></script>
+<script src="starter.js"></script>
+<script src="pics.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='echo.pics.v1';let A={};try{A=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}};
+const D=window.PASSAGES.filter(d=>window.PICS[d.id]),U=[...new Set(D.map(d=>d.unit))];let g=0;
+/* an answer only counts for the version of the picture it was given for; published answers count as given */
+const st=id=>{const a=A[id];if(a&&a[0]===window.picVer(id))return a;const p=window.PICS_OK[id];return p==='none'?['','none','']:window.picOK(id)?['','ok','']:null};
+const mark=(id,s,n)=>{A[id]=[window.picVer(id),s,n||''];save()};
+const of=u=>D.filter(d=>d.unit===u),left=l=>l.filter(d=>!st(d.id)).length;
+function tabs(){
+ $('#tabs').innerHTML=U.map((u,i)=>{const l=left(of(u));return `<button data-g="${i}" aria-pressed="${i===g}">${u.label} · ${l?l+' left':'done'}</button>`}).join('');
+ $('#info').textContent=`${U[g].label}: ${U[g].name} · ${D.length-left(D)} of ${D.length} pictures checked in total.`;
+ const l=left(of(U[g])),f=$('#fine');f.hidden=!l&&g===U.length-1;f.textContent=l?`OK the other ${l}`:'Next unit'}
+function row(d){const a=st(d.id),b=(k,n)=>`<button data-a="${k}" aria-pressed="${!!a&&a[1]===k}">${n}</button>`;
+ return `<li data-id="${d.id}">${window.picHTML(d.id)}<p class="t" lang="en">${esc(d.x)}</p><p class="k" lang="ko">${esc(d.ko)}</p><div class="v">${b('ok','OK')}${b('no','Redo')}${b('none','No picture')}</div>${a&&a[1]==='no'?`<input class="note" placeholder="What should it show? (optional)" maxlength="120" value="${esc(a[2])}">`:''}</li>`}
+function draw(){tabs();$('#list').innerHTML=of(U[g]).map(row).join('')}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-g]');if(b){g=+b.dataset.g;draw()}};
+$('#list').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const li=b.closest('li'),id=li.dataset.id;mark(id,b.dataset.a);
+ li.outerHTML=row(D.find(d=>d.id===id));tabs();const n=$(`[data-id="${id}"] `+(b.dataset.a==='no'?'.note':`[data-a="${b.dataset.a}"]`));if(n)n.focus()};
+$('#list').oninput=e=>{if(e.target.classList.contains('note'))mark(e.target.closest('li').dataset.id,'no',e.target.value.replace(/\s+/g,' '))};
+$('#fine').onclick=()=>{const l=of(U[g]).filter(d=>!st(d.id));if(l.length){l.forEach(d=>mark(d.id,'ok'));draw()}else{g++;draw();scrollTo(0,0)}};
+$('#copy').onclick=async()=>{const ok=[],no=[],none=[];D.forEach(d=>{const a=A[d.id],v=window.picVer(d.id);if(!a||a[0]!==v)return;const k=`i:${d.id}#${v}`;a[1]==='ok'?ok.push(k):a[1]==='none'?none.push(k):no.push(k+(a[2]?' '+a[2]:''))});
+ if(!ok.length&&!no.length&&!none.length){$('#cs').textContent='Nothing is marked yet.';return}
+ const t=['Echo Reading picture check',...(ok.length?['OK '+ok.join(' ')]:[]),...(none.length?['NOPIC '+none.join(' ')]:[]),...no.map(x=>'REDO '+x)].join('\n');
+ const say=`${ok.length} OK, ${no.length} to redo, ${none.length} without a picture. Send the text to Claude.`;
+ try{await navigator.clipboard.writeText(t);$('#cs').textContent='Copied: '+say}catch(e){const a=$('#ta');a.hidden=false;a.value=t;a.select();$('#cs').textContent='Copy the text above. '+say}};
+draw();
+</script></body></html>

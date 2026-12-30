@@ -6,7 +6,8 @@
 results.txt is what "Copy results" on audit.html gives. Each line is
     OK <key>#<version> <key>#<version> ...
     REDO <key>#<version> <note>
-where key is w:<word> or p:<passage id>. Only the exact version that was heard goes live.
+    NOPIC <key>#<version> ...
+where key is w:<word>, p:<passage id> or i:<passage id> for its picture (from pictures.html). Only the exact version that was heard goes live.
 A waiting sentence appears in the app once its recording and every word in it are approved.
 """
 import json, re, shutil, sys
@@ -23,16 +24,21 @@ def dump(path, data):
 def main(results):
     live = json.loads((ROOT / 'audio.json').read_text('utf8'))
     rev = json.loads((ROOT / 'review/audio.json').read_text('utf8'))
-    clips, ok, redo, skipped = rev['clips'], [], [], []
+    clips, ok, redo, skipped, pics = rev['clips'], [], [], [], {}
     for line in Path(results).read_text('utf8').splitlines():
         kind, _, rest = line.strip().partition(' ')
         if kind == 'OK':
             ok += rest.split()
+        elif kind == 'NOPIC':
+            pics.update((k.partition('#')[0][2:], 'none') for k in rest.split())
         elif kind == 'REDO':
             redo.append(rest)
     done = 0
     for item in ok:
         key, _, version = item.rpartition('#')
+        if key.startswith('i:'):
+            pics[key[2:]] = version
+            continue
         clip = clips.get(key)
         if not clip or clip['v'] != version:
             skipped.append(item)
@@ -43,6 +49,15 @@ def main(results):
         live[kind][name] = {'d': clip['d'], 's': clip['s']} if kind == 'p' else clip['f']
         del clips[key]
         done += 1
+
+    if pics:
+        path = ROOT / 'pics.js'
+        text = path.read_text('utf8')
+        line = re.search(r'^window\.PICS_OK=(\{.*\});$', text, re.M)
+        seen = json.loads(line.group(1))
+        seen.update(pics)
+        path.write_text(text[:line.start(1)] + json.dumps(seen, separators=(',', ':')) + text[line.end(1):], encoding='utf8')
+        print(f"{sum(v != 'none' for v in pics.values())} pictures approved, {sum(v == 'none' for v in pics.values())} left out.")
 
     shown, waiting = [], []
     for name in ('starter.js', 'passages.js'):
@@ -65,7 +80,7 @@ def main(results):
     if shown: print('New sentences now in the app:', ' '.join(shown))
     if waiting: print('Approved, but waiting for a word:', '; '.join(waiting))
     if skipped: print('Skipped (already live, or re-recorded since):', ' '.join(skipped))
-    if redo: print('To re-record:\n  ' + '\n  '.join(redo))
+    if redo: print('To redo:\n  ' + '\n  '.join(redo))
 
 
 if __name__ == '__main__':

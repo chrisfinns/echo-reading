@@ -79,6 +79,7 @@ main{flex:1;display:flex;flex-direction:column}
 .meta{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-bottom:10px}
 .meta b{color:var(--you);font-weight:500}
 h1{font:600 clamp(22px,3vw,28px)/1.2 var(--ui);letter-spacing:-.015em;margin:0 0 6px}
+#pic{--pic:clamp(76px,15vh,150px);margin:10px 0 8px}
 .text{font-family:var(--read);font-size:clamp(28px,4.4vw,44px);line-height:1.55;margin:4px 0 0;max-width:30ch}
 .text.xl{font-size:clamp(36px,6vw,60px);line-height:1.35}
 .text.mid{font-size:clamp(24px,3.3vw,34px);max-width:34ch}
@@ -278,6 +279,8 @@ body.noko .gloss{display:none}
 .mbox .btns .out,.mbox .btns .go{width:auto}
 .mbox .who{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .mbox .who .out{min-height:44px;font-size:15px}
+@media(max-height:700px){#pic{--pic:46px;margin:2px 0 0}}
+@media(max-height:600px){#pic{display:none}}
 @media(max-width:600px){.name span,.vs .lab{display:none}.steps li{font-size:12px}.act{min-height:140px}.btns{max-width:none}.lane{grid-template-columns:24px 36px minmax(0,1fr) 40px;gap:8px}.lane b{font-size:20px}.av.lg{width:40px;height:40px}.btns{grid-template-columns:1fr 1fr}.btns .out,.btns .go{padding:0 12px}}
 </style>
 </head>
@@ -292,6 +295,7 @@ body.noko .gloss{display:none}
  <section class="in page" aria-live="off">
   <div class="meta"><span id="lvl"></span><b id="focus"></b><span id="best"></span></div>
   <h1 id="ttl" hidden></h1>
+  <div id="pic" hidden></div>
   <div class="text" id="text" lang="en"></div>
   <p class="gloss" id="mean" lang="ko" hidden></p>
   <p class="own" id="own" hidden></p>
@@ -330,6 +334,7 @@ body.noko .gloss{display:none}
 <div class="splash loader" id="loader" hidden role="dialog" aria-modal="true" aria-labelledby="ldh"></div>
 <script src="passages.js"></script>
 <script src="starter.js"></script>
+<script src="pics.js"></script>
 <script src="bolt.js"></script>
 <script src="asr.js"></script>
 <script src="sync.js"></script>
@@ -422,6 +427,7 @@ function renderPage(){
  $('#focus').textContent=cur.f;
  $('#best').textContent=b==null?'':`Best ${b}`;
  const h=$('#ttl');h.hidden=!cur.t;h.textContent=cur.t||'';
+ const pc=$('#pic'),pic=(PREVIEW||window.picOK(cur.id))&&window.PICS_OK[cur.id]!=='none'?window.picHTML(cur.id):'';pc.hidden=!pic;pc.innerHTML=pic;
  const tx=$('#text');$('#key').hidden=!!cur.isWord;
  if(cur.isWord){const sy=cur.syl.split(' ');tx.className='';tx.innerHTML=`<div class="word"><span class="s" data-s="0"><span class="w" data-s="0" data-w="0">${esc(cur.word)}</span></span></div><div class="syl">${sy.map((x,i)=>i===cur.st?`<b>${esc(x)}</b>`:esc(x)).join('<i>·</i>')}</div><div class="gloss">${esc(cur.ko)}</div>`}
  else{tx.className='text'+(cur.n>45?' long':cur.n>18?' mid':cur.beg?' xl':'');

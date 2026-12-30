@@ -8,11 +8,13 @@ Listen, say it back, hear yourself. Two sections of reading practice for young E
 - `vocab.js`: words students may not know, with Korean and how to say them
 - `words.html`: printable word lists by level or passage
 - `audit.html`: the teacher listens to new recordings here and marks each one OK or Redo
+- `pics.js`, `pic/`: a picture for each Beginner sentence
+- `pictures.html`: the teacher marks each picture OK, Redo or No picture; students only see approved ones
 - `review/`: recordings waiting for that check; the app only plays them on `index.html?preview=1`
 - `sync.js`: keeps a signed-in reader's progress the same on every device; reading still works offline
 - `teacher.html`: the teacher's page: every student's progress, adding students, new PINs, removing a student
 - `api/`: the small server behind those two (Vercel functions + Postgres). Tables are made on first use
-- `tools/publish.py`: puts the approved ones live (`python3 tools/publish.py results.txt`, using the text from "Copy results")
+- `tools/publish.py`: puts the approved ones live (`python3 tools/publish.py results.txt`, using the text from "Copy results" on either check page)
 - `p/`: recorded passages and words (natural American voice)
 - `w/`: single-word clips for tap-to-hear
 - `audio.json`: sentence timings and the word-to-file map
