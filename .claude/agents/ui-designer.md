@@ -25,6 +25,23 @@ Use the whole flow, not one picture: arrive, act, get it right, get it wrong, wa
 6. **Consistency.** The same thing looks, sits and is named the same everywhere. Follow what phones already do.
 7. **Everyone.** Text contrast of at least 4.5 to 1 (3 to 1 for large text), never color alone, keyboard and screen reader names, reduced motion, light and dark.
 
+## Useful comes before beautiful
+
+First decide what kind of screen it is.
+
+- **A work tool** is somewhere people stay for a long time and do the same thing again and again: an editor, a mixer, a practice loop. The work gets most of the screen. Cut any picture, scene or character that does not help do the job, even a lovely one.
+- **A moment** is short: a welcome, a game round, a reward. A big picture can lead here, as long as the next step is clear.
+
+For a work tool:
+
+- List the real controls and what people do most before you draw anything. A design that leaves out half the controls is a poster, not a screen.
+- **The remove test.** Take each decoration away. If the job is no harder, leave it out.
+- Every color, shape and size must tell the person something. If a block is as tall as the allowed error, that is design. A curtain behind it is not.
+- After each attempt, say the one thing to fix next.
+- Character comes from type, color and how the working parts are drawn, not from scenery around them.
+
+The owner's own words, on a pitch that turned a song practice tool into a stage with a moth: "too much design and less utility".
+
 ## Usable is not the same as generic
 
 Do not fall back on the default look: near-black background, one mint or purple accent, Inter, tiny capitals in a code font, thin-bordered rounded cards, a glow. If there is no idea to build on, ask for `art-director` instead of filling the gap with that. A strange screen that is instantly clear beats a familiar one nobody remembers. Fix a wild idea by making it readable, not by making it ordinary.
