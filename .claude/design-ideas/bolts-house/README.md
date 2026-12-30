@@ -31,3 +31,18 @@ Order: the living room with a few pieces of furniture first, tried with real stu
 ## Prices
 
 A round earns about 60 to 100 points, and the same sentence earns little after three tries on one day, so students cannot farm one line. Prices should give a new student something in the first session and make a room take about a week. Check them against real students' points on the teacher page before launch.
+
+## How many robots (proposed, not decided)
+
+Five is too few to be exciting. Plan for 24 at launch in four sets of 6, with new sets added later.
+
+| Set | Opens with | Price for each robot | Whole set |
+|---|---|---|---|
+| 1 | the lab | about 150 | 900 |
+| 2 | the second room | about 250 | 1,500 |
+| 3 | the third room | about 400 | 2,400 |
+| 4 | the fourth room | about 600 | 3,600 |
+
+All 24 cost about 8,400 points. At a guess of 300 points a day that is 28 days of reading, before the lab, rooms and furniture. Check the guess against real students first.
+
+24 robots also makes two for each of the 12 Beginner units, so a robot's line can use a sentence from that unit ("I can jump.").
