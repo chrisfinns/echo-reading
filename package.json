@@ -1,0 +1,6 @@
+{
+  "name": "echo-reading",
+  "private": true,
+  "description": "Only for the progress database in api/. The app itself has no build step.",
+  "dependencies": { "pg": "^8.13.0" }
+}

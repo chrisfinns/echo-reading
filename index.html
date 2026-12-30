@@ -270,6 +270,12 @@ body.noko .gloss{display:none}
 .mbox h2{font:600 28px/1.2 var(--ui);letter-spacing:-.02em;margin:0 0 4px}
 .mbox input{width:100%;font:20px var(--read);padding:12px 14px;border:1px solid var(--ink);border-radius:8px;margin:18px 0 12px;background:var(--bg);color:var(--ink)}
 .mbox .go{width:100%}
+.mbox .ko{margin:0}
+.mbox .pin{font:600 34px/1.2 var(--ui);letter-spacing:.35em;text-align:center;padding-left:calc(14px + .35em)}
+.mbox .pin.hide{-webkit-text-security:disc}
+.mbox .err{color:var(--rec);font-size:15px;margin:12px 0 0;min-height:1.4em}
+.mbox .alt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:6px}
+.mbox .btns .out,.mbox .btns .go{width:auto}
 .mbox .who{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .mbox .who .out{min-height:44px;font-size:15px}
 @media(max-width:600px){.name span,.vs .lab{display:none}.steps li{font-size:12px}.act{min-height:140px}.btns{max-width:none}.lane{grid-template-columns:24px 36px minmax(0,1fr) 40px;gap:8px}.lane b{font-size:20px}.av.lg{width:40px;height:40px}.btns{grid-template-columns:1fr 1fr}.btns .out,.btns .go{padding:0 12px}}
@@ -305,7 +311,7 @@ body.noko .gloss{display:none}
  <div class="units" id="lvB"></div>
  <ol class="list" id="list"></ol>
  <h2>For teachers</h2>
- <div class="set"><div class="row"><a class="out" id="wlink" href="words.html">Print word list</a><a class="out" href="audit.html">Check recordings</a></div></div>
+ <div class="set"><div class="row"><a class="out" href="teacher.html">Student progress</a><a class="out" id="wlink" href="words.html">Print word list</a><a class="out" href="audit.html">Check recordings</a></div></div>
  <h2>Settings for grown-ups</h2>
  <div class="set">
   <label for="bsel">Play against Bolt</label><select id="bsel"><option value="1">On: 5-round matches against Bolt</option><option value="0">Off: practice only</option></select>
@@ -315,20 +321,18 @@ body.noko .gloss{display:none}
   <div class="row"><button class="out" id="pswitch">Change reader</button><button class="out" id="pcopy">Copy progress</button><button class="out" id="preset">Reset progress</button></div>
   <p id="asrst"></p>
   <p>Bolt is a computer player. Bolt loses the very first round by a little and wins the second by a little; after that Bolt plays close to the reader’s recent scores, slightly below them on average, and never wins three rounds in a row. Scores come mostly from the word check: a small speech model (about 40 MB, downloaded the first time and then kept by the browser) listens to the recording on this device and counts how many words of the passage it heard. The rest comes from a quick start, few long stops and a steady pace. Reading something other than the passage never beats Bolt. The checker can miss a word now and then, especially names, so treat “Check these words” as a hint, not a verdict.</p>
-  <p>Progress stays on this device. Recordings are never uploaded or saved: the word check runs on this device, and each recording is kept in memory only until the next try, a new passage, or closing the page.</p>
+  <p id="svst"></p>
+  <p>Recordings are never uploaded or saved: the word check runs on this device, and each recording is kept in memory only until the next try, a new passage, or closing the page.</p>
  </div>
 </div></div>
-<div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mh">
- <h2 id="mh">Who is reading?</h2><p class="ko" style="margin:0">이름을 써 주세요</p>
- <form id="mform"><input id="mname" maxlength="20" autocomplete="off" placeholder="Your name"><button class="go" type="submit">Next</button></form>
- <div class="who" id="whos"></div>
-</div></div>
+<div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mh"></div></div>
 <div class="splash" id="splash" hidden role="dialog" aria-modal="true" aria-labelledby="sph"></div>
 <div class="splash loader" id="loader" hidden role="dialog" aria-modal="true" aria-labelledby="ldh"></div>
 <script src="passages.js"></script>
 <script src="starter.js"></script>
 <script src="bolt.js"></script>
 <script src="asr.js"></script>
+<script src="sync.js"></script>
 <script>
 {
 /* two sections: Beginner (the units in starter.js) and Intermediate (Levels 1 to 5, in passages.js) */
@@ -362,10 +366,12 @@ const byLv=lv=>D.filter(d=>d.lv===lv),lvOf=n=>LV.find(l=>String(l.n)===String(n)
 /* saved state: settings per device, progress and the match per reader */
 let S=Object.assign({voice:'',slow:false,ko:true,who:'',players:[],bolt:true},LS.get('echo.v2.s',{}),LS.get('echo.v3.s',{}));
 const saveS=()=>LS.set('echo.v3.s',S);
-let P;const pkey=()=>'echo.v3.p.'+(S.who||'Reader');
+/* S.id and S.tok: signed in with a PIN, so progress is also saved online (sync.js). Without them it stays on this device */
+const Sync=window.EchoSync;
+let P;const pkey=()=>'echo.v3.p.'+(S.id?'#'+S.id:S.who||'Reader');
 const fresh=()=>({pts:0,best:{},days:{},tt:{d:'',m:{}},takes:0,rounds:0,real:0,hist:[],match:{n:1,res:[],my:[],bot:[]},mw:0,ml:0,md:0});
-function loadP(){let p=LS.get(pkey(),null);if(!p){const o=LS.get('echo.v2.p.'+(S.who||'Reader'),null);p=o?{pts:o.pts||0,days:o.days||{}}:{}}P=Object.assign(fresh(),p)}
-const saveP=()=>LS.set(pkey(),P);
+function loadP(){let p=LS.get(pkey(),null);if(!p&&!S.id){const o=LS.get('echo.v2.p.'+(S.who||'Reader'),null);p=o?{pts:o.pts||0,days:o.days||{}}:{}}P=Object.assign(fresh(),p)}
+const saveP=()=>{LS.set(pkey(),P);if(S.id)Sync.changed(S.id,S.tok)};
 loadP();
 let cur=D[0],phase='ready',take=null,tok=0,menuLv=D[0].lv,roundPending=true,boltMood='ready';
 function setBolt(m){boltMood=m;const el=document.querySelector('#vs .av.bolt');if(el)el.innerHTML=BH(m)}
@@ -840,23 +846,81 @@ function renderMenu(){
  $('#lvB').innerHTML=LV.filter(l=>l.sec===sec&&byLv(l.n).length).map(l=>{const its=byLv(l.n),k=its.filter(d=>P.best[d.id]!=null).length;return `<button data-lv="${l.n}" aria-pressed="${menuLv===l.n}"><span class="k">${l.label}<span>${k}/${its.length}</span></span><b>${esc(l.name)}</b><span class="ko">${esc(l.ko)}</span></button>`}).join('');
  $('#wlink').hidden=sec==='b';$('#wlink').href='words.html?level='+menuLv;$('#list').innerHTML=!byLv(menuLv).length?'<li class="empty">Coming soon: the teacher is checking these recordings.<span class="ko" style="display:block">곧 나와요!</span></li>':byLv(menuLv).map((d,i)=>{const b=P.best[d.id];return `<li><button data-id="${d.id}" aria-current="${d===cur}"><span class="n">${i+1}</span><span><span class="t">${esc(d.isWord?d.word:d.beg?d.x:d.t||d.f)}</span><span class="x">${d.beg?`<span class="ko">${esc(d.ko)}</span>`:esc(d.isWord?d.syl.split(' ').join(' · '):d.x)}</span></span><span class="b${b>=90?' top':''}">${b==null?'':b}</span></button></li>`}).join('');
 }
-function openMenu(){const st=$('#asrst');if(st)st.textContent=asrAdult();if(['listen','count','rec','play'].includes(phase))stopAll();else quiet();menuLv=cur.lv;renderMenu();$('#sheet').hidden=false}
+function openMenu(){$('#svst').textContent=S.id?'Progress is saved online under the reader’s name and PIN: only the name, points, scores and reading days.':'Progress is saved on this device only.';const st=$('#asrst');if(st)st.textContent=asrAdult();if(['listen','count','rec','play'].includes(phase))stopAll();else quiet();menuLv=cur.lv;renderMenu();$('#sheet').hidden=false}
 function closeMenu(){$('#sheet').hidden=true}
 
 /* readers */
-function openWho(){$('#whos').innerHTML=S.players.map(p=>`<button class="out" data-p="${esc(p)}">${esc(p)}</button>`).join('');$('#mname').value='';$('#modal').hidden=false;setTimeout(()=>$('#mname').focus(),50)}
-/* log out: the progress stays saved under the reader's name, and the next reader starts at their own place */
-let loggedOut=false;
-function logOut(){dropRec();quiet();dropTake();saveP();loggedOut=true;S.who='';saveS();loadP();cur=home();roundPending=S.bolt;renderPage();show('ready');closeMenu();openWho()}
-function setWho(n){n=(n||'').trim().slice(0,20)||'Reader';S.who=n;if(!S.players.includes(n))S.players.push(n);saveS();loadP();$('#modal').hidden=true;closeMenu();go(loggedOut?home():cur);loggedOut=false;if(asrWait())openLoader()}
-$('#mform').addEventListener('submit',e=>{e.preventDefault();setWho($('#mname').value)});
+/* sign in: a name, then a 4-number PIN. Two readers with the same name have different PINs.
+   Without the database (or the internet) a name is enough, and progress stays on this device */
+const box=$('#modal .mbox'),cleanName=n=>(n||'').normalize('NFKC').replace(/\s+/g,' ').trim().slice(0,20);
+const linked=D.some(d=>'#'+d.id===location.hash);   /* opened from a link to one passage */
+let onlineP=Sync.check(),loggedOut=false,mTok=0;
+function modal(html,focus){mTok++;box.innerHTML=html;$('#modal').hidden=false;setTimeout(()=>{const e=focus&&$(focus);if(e)e.focus()},50);return mTok}
+const mErr=(en,ko)=>{const e=$('#merr');if(e)e.innerHTML=`${esc(en)} <span class="ko">${esc(ko||'')}</span>`};
+function openWho(name){
+ modal(`<h2 id="mh">Who is reading?</h2><p class="ko">이름을 써 주세요</p>
+ <form data-f="name"><input id="mname" maxlength="20" autocomplete="off" aria-label="Your name" placeholder="Your name" value="${esc(typeof name==='string'?name:'')}"><button class="go" type="submit">Next</button></form>
+ <p class="err" id="merr" role="alert"></p><div class="who">${S.players.map(p=>`<button class="out" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>`,'#mname');
+}
+async function pickName(n){
+ n=cleanName(n);if(!n){mErr('Type your name first.','이름을 먼저 써 주세요.');return}
+ const t=mTok;if(!Sync.ready){if(!await onlineP)onlineP=Sync.check();await onlineP}
+ if(t!==mTok)return;
+ if(!Sync.ready){enter(n);return}
+ const r=await Sync.api({a:'exists',name:n});if(t!==mTok)return;
+ if(r.status!==200){mErr(r.status===429?'Too many tries. Wait a few minutes.':'The internet is not working right now.',r.status===429?'잠시 후 다시 해 보세요.':'인터넷이 안 돼요.');offline(n);return}
+ openPin(n,r.exists?'signin':'signup');
+}
+function offline(n){const e=$('#merr');if(e&&!$('#mloc'))e.insertAdjacentHTML('afterend',`<button class="txt" id="mloc" data-local="${esc(n)}">Read without saving online</button>`)}
+function openPin(n,mode){
+ const up=mode==='signup';
+ modal(`<h2 id="mh">${up?`Hi, ${esc(n)}! Make a PIN`:`Welcome back, ${esc(n)}!`}</h2><p class="ko">${up?'비밀번호로 쓸 숫자 4개를 정하고 꼭 기억하세요':'비밀번호 숫자 4개를 눌러 주세요'}</p>
+ <form data-f="${mode}" data-n="${esc(n)}"><input id="mpin" class="pin${up?'':' hide'}" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN, 4 numbers" placeholder="0000"><button class="go" type="submit">${up?'Save my PIN':'Start'}</button></form>
+ <p class="err" id="merr" role="alert"></p>
+ <div class="alt">${up?'<p class="ko">You need your name and PIN to see your points on another device.</p>':`<button class="txt" data-newpin="${esc(n)}">I am a different ${esc(n)}</button><p class="ko">Forgot your PIN? Ask your teacher. 비밀번호를 잊었으면 선생님께 물어보세요.</p>`}<button class="txt" data-m="back">Back</button>${up?`<button class="txt" data-local="${esc(n)}">Keep my points on this device only</button>`:''}</div>`,'#mpin');
+}
+async function sendPin(mode,n){
+ const pin=$('#mpin').value.replace(/\D/g,'');if(pin.length!==4){mErr('A PIN has 4 numbers.','숫자 4개가 필요해요.');return}
+ const b=box.querySelector('.go');if(b.disabled)return;b.disabled=true;const t=mTok,r=await Sync.api({a:mode,name:n,pin});
+ if(t!==mTok){if(r.t)Sync.api({a:'signout',t:r.t});return}
+ b.disabled=false;
+ if(r.status===200){signedIn(n,r);return}
+ const m={pin:['That PIN is not right. Try again.','비밀번호가 달라요. 다시 해 보세요.'],taken:['Choose a different PIN.','다른 숫자를 골라 주세요.'],wait:['Too many tries. Wait 15 minutes, or ask your teacher.','15분 후에 다시 해 보세요.'],full:['No more readers can be added with this name. Tell your teacher.','선생님께 말해 주세요.']}[r.error]||['The internet is not working right now. Try again.','인터넷이 안 돼요. 다시 해 보세요.'];
+ mErr(...m);$('#mpin').value='';$('#mpin').focus();
+}
+/* points from before this reader had a PIN are kept under the name alone; ask before adding them */
+function signedIn(n,r){
+ const k='echo.v3.p.'+n,o=LS.get(k,null);
+ if(!o||!(o.takes>0||o.pts>0)){Sync.start(r);enter(r.name,r.id,r.t);return}
+ modal(`<h2 id="mh">Are these points yours?</h2><p>This device has <b>${fmt(Number(o.pts)||0)} points</b> for ${esc(n)}.</p><p class="ko">이 기기에 있는 점수가 내 점수인가요?</p><div class="btns" style="margin-top:18px"><button class="out" data-own="0">No</button><button class="go" data-own="1">Yes, mine</button></div>`);
+ box.querySelectorAll('[data-own]').forEach(b=>b.onclick=()=>{const mine=b.dataset.own==='1';Sync.start(r,mine?o:null);if(mine){try{localStorage.removeItem(k)}catch(e){}}enter(r.name,r.id,r.t)});
+}
+function enter(n,id,tok){
+ const was=pkey();mTok++;S.who=n;S.id=id||'';S.tok=tok||'';if(!S.players.includes(n))S.players.push(n);
+ S.local=(S.local||[]).filter(x=>x!==n);if(!id&&Sync.ready)S.local.push(n);
+ saveS();loadP();if(id&&LS.get('echo.v3.d.#'+id,null))Sync.push(id,tok);
+ $('#modal').hidden=true;closeMenu();go(loggedOut||(was!==pkey()&&P.at&&!linked)?home():cur);loggedOut=false;if(asrWait())openLoader();
+}
+/* log out: the last points are saved first, and the next reader starts at their own place */
+function logOut(){
+ dropRec();quiet();dropTake();saveP();const id=S.id,tok=S.tok;if(id)Sync.push(id,tok).then(()=>Sync.api({a:'signout',t:tok}));
+ loggedOut=true;S.who='';S.id='';S.tok='';saveS();loadP();cur=home();roundPending=S.bolt;renderPage();show('ready');closeMenu();openWho();
+}
+Sync.onData=(id,d)=>{if(S.id!==id)return;P=Object.assign(fresh(),d);renderVS();const b=P.best[cur.id];$('#best').textContent=b==null?'':`Best ${b}`;if(!$('#sheet').hidden)renderMenu()};
+/* the PIN was changed by the teacher, or this device was not used for half a year */
+Sync.onSignin=id=>{if(S.id!==id||!S.tok)return;const n=S.who;logOutQuiet();openWho(n);mErr('Please sign in again.','다시 로그인해 주세요.')};
+function logOutQuiet(){dropRec();quiet();dropTake();LS.set(pkey(),P);loggedOut=true;S.who='';S.id='';S.tok='';saveS();loadP();cur=home();roundPending=S.bolt;renderPage();show('ready');closeMenu()}
+let seenAt=Date.now();
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!S.id||Date.now()-seenAt<60000||!['ready','done'].includes(phase))return;seenAt=Date.now();Sync.pull(S.id,S.tok)});
+box.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset;if(f.f==='name')pickName($('#mname').value);else sendPin(f.f,f.n)});
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.p!=null)pickName(d.p);else if(d.newpin!=null)openPin(d.newpin,'signup');else if(d.local!=null)enter(d.local);else if(d.m==='back')openWho()});
 
 /* events */
 document.addEventListener('click',e=>{
  const t=e.target;
  if(t.closest('#splash')&&!t.closest('[data-a]')){closeSplash();return}
  if(t.closest('button#chk')){openLoader();return}
- const p=t.closest('[data-p]');if(p){setWho(p.dataset.p);return}
+ if(t.closest('#modal'))return;
  const w=t.closest('.w');if(w){sayWord(w.textContent,w);return}
  const sw=t.closest('[data-say]');if(sw){sayWord(sw.dataset.say,sw);return}
  const sc=t.closest('#secB [data-sec]');if(sc){if(lvOf(menuLv).sec!==sc.dataset.sec)menuLv=cur.lv&&lvOf(cur.lv).sec===sc.dataset.sec?cur.lv:(LV.find(l=>l.sec===sc.dataset.sec&&byLv(l.n).length)||LV.find(l=>l.sec===sc.dataset.sec)).n;renderMenu();return}
@@ -881,13 +945,13 @@ $('#bsel').onchange=e=>{S.bolt=e.target.value==='1';saveS();roundPending=S.bolt;
 $('#vsel').onchange=e=>{S.voice=e.target.value;saveS()};
 $('#ssel').onchange=e=>{S.slow=e.target.value==='1';saveS()};
 $('#kosel').onchange=e=>{S.ko=e.target.value==='1';saveS();document.body.classList.toggle('noko',!S.ko)};
-$('#pswitch').onclick=openWho;
+$('#pswitch').onclick=logOut;
 $('#pcopy').onclick=async e=>{const b=e.target,lines=[`Echo Reading: ${S.who||'Reader'} (${today()})`,`Points: ${P.pts} · Streak: ${streak()} day(s) · Tries: ${P.takes}`,`Today: ${P.days[today()]||0} · Best day: ${bestDay()}`,`Matches against Bolt: won ${P.mw}, lost ${P.ml}, tied ${P.md}`,`Words and passages read: ${Object.keys(P.best).length}/${D.length}`];
  LV.forEach(l=>{const d=byLv(l.n).filter(x=>P.best[x.id]!=null);if(d.length)lines.push(`${lvName(l.n)}: `+d.map(x=>`${x.isWord?x.word:l.sec==='b'?x.x:x.t||x.f} ${P.best[x.id]}`).join(', '))});
  try{await navigator.clipboard.writeText(lines.join('\n'));b.textContent='Copied'}catch(err){b.textContent='Copy failed'}setTimeout(()=>b.textContent='Copy progress',2000)};
 $('#preset').onclick=e=>{const b=e.target;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to reset';setTimeout(()=>{delete b.dataset.arm;b.textContent='Reset progress'},3000);return}
- delete b.dataset.arm;b.textContent='Reset progress';P=fresh();saveP();roundPending=S.bolt;renderMenu();renderPage();show('ready')};
-addEventListener('pagehide',()=>{dropRec();dropTake()});
+ delete b.dataset.arm;b.textContent='Reset progress';P=fresh();P.rs=Date.now();saveP();roundPending=S.bolt;renderMenu();renderPage();show('ready')};
+addEventListener('pagehide',()=>{if(S.id)Sync.push(S.id,S.tok,{keep:true});dropRec();dropTake()});
 addEventListener('hashchange',()=>{const it=D.find(d=>'#'+d.id===location.hash);if(it&&it!==cur)go(it)});
 
 /* start */
@@ -895,6 +959,9 @@ document.body.classList.toggle('noko',!S.ko);$('#kosel').value=S.ko?'1':'0';$('#
 cur=D.find(d=>'#'+d.id===location.hash)||home();roundPending=S.bolt;
 renderPage();show('ready');
 if(!S.who)openWho();
+else if(S.id){const at=cur;Sync.pull(S.id,S.tok).then(ok=>{if(ok&&!linked&&S.id&&cur===at&&phase==='ready'&&home()!==cur)go(home())})}
+/* a reader from before there were PINs is asked once to make one */
+else onlineP.then(ok=>{if(ok&&!S.id&&S.who&&phase==='ready'&&$('#modal').hidden&&!(S.local||[]).includes(S.who))openWho(S.who)});
 if(ASR){ASR.init();setTimeout(()=>{if(loaderWanted())openLoader()},700)}
 }
 </script>

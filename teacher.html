@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student progress · Echo Reading</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f6f3eb;--card:#fffdf8;--ink:#211f1b;--mute:#6f6a60;--rule:#e2dccf;--you:#2d48d2;--no:#b8322b;--on:#fff;--ui:"Lexend",system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#161618;--card:#1e1e21;--ink:#ecebe6;--mute:#9e9a91;--rule:#2d2c30;--you:#97a6ff;--no:#ff8f86;--on:#11132a}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--ui)}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}p{margin:0 0 14px}.m{color:var(--mute);font-size:14px}
+button,input{font:inherit;color:inherit;min-height:44px;border:1px solid var(--rule);border-radius:8px;background:var(--card);padding:0 14px}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--you);outline-offset:2px}
+form{display:flex;gap:8px;max-width:420px}form input{flex:1}.go{background:var(--you);border-color:var(--you);color:var(--on);font-weight:600}
+details{border-top:1px solid var(--rule)}details:last-child{border-bottom:1px solid var(--rule)}
+summary{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(4,minmax(0,1fr));gap:10px;padding:12px 0;cursor:pointer;list-style:none;align-items:baseline;font-variant-numeric:tabular-nums}
+summary::-webkit-details-marker{display:none}
+summary b{font-weight:600;overflow-wrap:anywhere}summary small{display:block;font-size:12px;color:var(--mute)}
+.in{padding:0 0 16px}.u{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 20px;margin:0 0 14px;font-size:14px}
+.u div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--rule);padding:4px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.no{color:var(--no)}.pin{font-size:22px;font-weight:600;letter-spacing:.15em}
+@media(max-width:560px){summary{grid-template-columns:1.3fr 1fr 1fr}summary .w{display:none}}
+</style>
+</head>
+<body><main>
+<h1>Student progress</h1>
+<p class="m" id="msg">Sign in with the teacher password.</p>
+<form id="f"><input id="k" type="password" autocomplete="current-password" aria-label="Teacher password" placeholder="Teacher password"><button class="go">Open</button></form>
+<div id="list"></div>
+</main>
+<script src="passages.js"></script>
+<script src="starter.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=window.LV.map(l=>({b:l.sec==='b',name:(l.label||'Level '+l.n)+' · '+l.name,ids:window.PASSAGES.filter(d=>d.lv===l.n&&!d.pend).map(d=>d.id),all:window.PASSAGES.filter(d=>d.lv===l.n).map(d=>d.id)}));
+let key='';try{key=sessionStorage.getItem('echo.teacher')||''}catch(e){}
+const MSG={key:'That password is not right.',wait:'Too many tries. Wait 15 minutes.',nodb:'The database is not set up yet.',nopass:'Set TEACHER_PASSWORD (8 characters or more) in the Vercel project settings, then redeploy.'};
+async function api(b){try{const r=await fetch('api/teacher',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key,...b})});return{...await r.json().catch(()=>({})),status:r.status}}catch(e){return{status:0}}}
+const day=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+function row(s){
+ const d=s.data||{},best=d.best||{},cnt=b=>L.filter(l=>l.b===b).flatMap(l=>l.all).filter(id=>best[id]!=null).length,days=Object.keys(d.days||{}).filter(k=>d.days[k]>0).sort(),last=days[days.length-1];
+ const units=L.map(l=>{const v=l.all.filter(id=>best[id]!=null);return v.length?`<div><span>${esc(l.name)}</span><span>${v.length}/${Math.max(l.ids.length,v.length)} · avg ${Math.round(v.reduce((a,id)=>a+Number(best[id]),0)/v.length)}</span></div>`:''}).join('');
+ return `<details data-id="${esc(s.id)}" data-n="${esc(s.name)}"><summary><b>${esc(s.name)}<small>since ${esc(day(s.created))}</small></b><span>${Number(d.pts||0).toLocaleString()}<small>points</small></span><span class="w">${cnt(true)}<small>beginner read</small></span><span class="w">${cnt(false)}<small>intermediate read</small></span><span>${last?esc(day(last+'T12:00')):'–'}<small>last read</small></span></summary>
+ <div class="in"><p class="m">${days.length} reading day${days.length===1?'':'s'} · ${Number(d.takes||0)} tries · ${Number(d.mw||0)} matches won, ${Number(d.ml||0)} lost</p>${units?`<div class="u">${units}</div>`:'<p class="m">Nothing read yet.</p>'}
+ <div class="row"><button data-a="pin">New PIN</button><button class="no" data-a="remove">Remove student</button><span class="out" role="status"></span></div></div></details>`}
+async function load(){
+ const r=await api({a:'list'});if(r.status!==200){$('#msg').textContent=MSG[r.error]||'Could not connect. Try again.';$('#f').hidden=false;return}
+ try{sessionStorage.setItem('echo.teacher',key)}catch(e){}
+ $('#f').hidden=true;$('#msg').textContent=r.students.length?`${r.students.length} student${r.students.length===1?'':'s'}. Tap a name for scores by unit, or to give a new PIN.`:'No students have made a PIN yet.';
+ $('#list').innerHTML=r.students.map(row).join('')}
+$('#f').onsubmit=e=>{e.preventDefault();key=$('#k').value;load()};
+$('#list').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const d=b.closest('details'),o=d.querySelector('.out'),n=d.dataset.n;
+ if(!b.dataset.arm){b.dataset.arm=1;const t=b.textContent;b.textContent=b.dataset.a==='pin'?'Tap again: the old PIN stops working':'Tap again: deletes all progress';setTimeout(()=>{delete b.dataset.arm;b.textContent=t},4000);return}
+ b.disabled=true;const r=await api({a:b.dataset.a,id:d.dataset.id});b.disabled=false;
+ if(r.status!==200){o.textContent=MSG[r.error]||'That did not work. Try again.';return}
+ if(b.dataset.a==='remove')d.remove();else o.innerHTML=`New PIN for ${esc(n)}: <span class="pin">${esc(r.pin)}</span> Write it down now.`};
+if(key)load();
+</script></body></html>

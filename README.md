@@ -9,9 +9,21 @@ Listen, say it back, hear yourself. Two sections of reading practice for young E
 - `words.html`: printable word lists by level or passage
 - `audit.html`: the teacher listens to new recordings here and marks each one OK or Redo
 - `review/`: recordings waiting for that check; the app only plays them on `index.html?preview=1`
+- `sync.js`: keeps a signed-in reader's progress the same on every device; reading still works offline
+- `teacher.html`: the teacher's page: every student's progress, new PINs, removing a student
+- `api/`: the small server behind those two (Vercel functions + Postgres). Tables are made on first use
 - `tools/publish.py`: puts the approved ones live (`python3 tools/publish.py results.txt`, using the text from "Copy results")
 - `p/`: recorded passages and words (natural American voice)
 - `w/`: single-word clips for tap-to-hear
 - `audio.json`: sentence timings and the word-to-file map
 
 The reader's own recordings stay in the browser's memory only and are never uploaded or saved.
+
+## Progress database
+
+Set on the Vercel project, then redeploy:
+
+- `DATABASE_URL`: added by itself when a Neon Postgres database is connected to the project
+- `TEACHER_PASSWORD`: 8 characters or more, opens `teacher.html`
+
+Saved online: the name, a scrambled PIN, points, scores and reading days. Without `DATABASE_URL` the app works as before and keeps progress on the device only.
