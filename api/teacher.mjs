@@ -1,7 +1,6 @@
-// The teacher's page: everyone's progress, a new PIN for a student who forgot theirs, and removing a student.
+// The teacher's page: everyone's progress, adding students, a new PIN for a student who forgot theirs, and removing a student.
 // The password is the TEACHER_PASSWORD environment variable on Vercel.
-import { randomInt } from 'node:crypto';
-import { hasDb, q, rand, hashPin, same, ipOf, reply, readBody, over, forgive } from './_db.mjs';
+import { hasDb, q, rand, hashPin, same, ipOf, reply, readBody, over, forgive, tidy, room, addStudent, freePin } from './_db.mjs';
 
 export async function POST(req) {
   const pw = process.env.TEACHER_PASSWORD || '';
@@ -15,12 +14,21 @@ export async function POST(req) {
     if (!same(String(b.key || ''), pw)) return reply(403, { error: 'key' });
     await forgive(keys);
     if (b.a === 'list') return reply(200, { students: await q('select id,name,data,created,seen from students order by nkey,created') });
+    if (b.a === 'add') {
+      const names = (Array.isArray(b.names) ? b.names : []).slice(0, 40).map(tidy).filter(Boolean), added = [];
+      if (!names.length) return reply(400, { error: 'name' });
+      for (const name of names) {
+        const nkey = name.toLowerCase();
+        if (!await room(nkey)) return reply(200, { added, full: name });
+        const pin = await freePin(nkey);
+        added.push({ id: await addStudent(name, pin), name, pin });
+      }
+      return reply(200, { added });
+    }
     if (b.a === 'pin') {
       const [s] = await q('select nkey from students where id=$1', [String(b.id)]);
       if (!s) return reply(404, { error: 'gone' });
-      const others = await q('select salt,pin from students where nkey=$1 and id<>$2', [s.nkey, String(b.id)]);
-      let pin; do pin = String(randomInt(10000)).padStart(4, '0'); while (others.some(o => same(hashPin(pin, o.salt), o.pin)));
-      const salt = rand(12);
+      const pin = await freePin(s.nkey, String(b.id)), salt = rand(12);
       await q('update students set salt=$2,pin=$3 where id=$1', [String(b.id), salt, hashPin(pin, salt)]);
       await q('delete from sessions where student=$1', [String(b.id)]);
       return reply(200, { pin });

@@ -14,9 +14,9 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--ui)}
 main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
 h1{font-size:22px;margin:0 0 4px}p{margin:0 0 14px}.m{color:var(--mute);font-size:14px}
-button,input{font:inherit;color:inherit;min-height:44px;border:1px solid var(--rule);border-radius:8px;background:var(--card);padding:0 14px}button{cursor:pointer}
+button,input,textarea{font:inherit;color:inherit;min-height:44px;border:1px solid var(--rule);border-radius:8px;background:var(--card);padding:0 14px}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--you);outline-offset:2px}
-form{display:flex;gap:8px;max-width:420px}form input{flex:1}.go{background:var(--you);border-color:var(--you);color:var(--on);font-weight:600}
+form{display:flex;gap:8px;max-width:420px;margin:0 0 10px}#new:not(:empty){border:1px solid var(--rule);border-radius:8px;background:var(--card);padding:14px;margin:0 0 18px;max-width:420px}#new div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:4px 0}#new b{overflow-wrap:anywhere}#new p{margin:0 0 6px}form input,textarea{flex:1}textarea{padding:10px 14px;resize:vertical}.go{background:var(--you);border-color:var(--you);color:var(--on);font-weight:600}
 details{border-top:1px solid var(--rule)}details:last-child{border-bottom:1px solid var(--rule)}
 summary{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(4,minmax(0,1fr));gap:10px;padding:12px 0;cursor:pointer;list-style:none;align-items:baseline;font-variant-numeric:tabular-nums}
 summary::-webkit-details-marker{display:none}
@@ -31,6 +31,9 @@ summary b{font-weight:600;overflow-wrap:anywhere}summary small{display:block;fon
 <h1>Student progress</h1>
 <p class="m" id="msg">Sign in with the teacher password.</p>
 <form id="f"><input id="k" type="password" autocomplete="current-password" aria-label="Teacher password" placeholder="Teacher password"><button class="go">Open</button></form>
+<form id="add" hidden><textarea id="names" rows="2" autocomplete="off" maxlength="900" aria-label="New student names, separated by commas or new lines" placeholder="Leo, Kai, Mina"></textarea><button class="go">Add students</button></form>
+<p class="m" id="amsg" role="status"></p>
+<div id="new"></div>
 <div id="list"></div>
 </main>
 <script src="passages.js"></script>
@@ -39,7 +42,8 @@ summary b{font-weight:600;overflow-wrap:anywhere}summary small{display:block;fon
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const L=window.LV.map(l=>({b:l.sec==='b',name:(l.label||'Level '+l.n)+' · '+l.name,ids:window.PASSAGES.filter(d=>d.lv===l.n&&!d.pend).map(d=>d.id),all:window.PASSAGES.filter(d=>d.lv===l.n).map(d=>d.id)}));
 let key='';try{key=sessionStorage.getItem('echo.teacher')||''}catch(e){}
-const MSG={key:'That password is not right.',wait:'Too many tries. Wait 15 minutes.',nodb:'The database is not set up yet.',nopass:'Set TEACHER_PASSWORD (8 characters or more) in the Vercel project settings, then redeploy.'};
+let names=[];
+const MSG={name:'Type a name first.',key:'That password is not right.',wait:'Too many tries. Wait 15 minutes.',nodb:'The database is not set up yet.',nopass:'Set TEACHER_PASSWORD (8 characters or more) in the Vercel project settings, then redeploy.'};
 async function api(b){try{const r=await fetch('api/teacher',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key,...b})});return{...await r.json().catch(()=>({})),status:r.status}}catch(e){return{status:0}}}
 const day=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
 function row(s){
@@ -51,9 +55,20 @@ function row(s){
 async function load(){
  const r=await api({a:'list'});if(r.status!==200){$('#msg').textContent=MSG[r.error]||'Could not connect. Try again.';$('#f').hidden=false;return}
  try{sessionStorage.setItem('echo.teacher',key)}catch(e){}
- $('#f').hidden=true;$('#msg').textContent=r.students.length?`${r.students.length} student${r.students.length===1?'':'s'}. Tap a name for scores by unit, or to give a new PIN.`:'No students have made a PIN yet.';
+ $('#f').hidden=true;$('#add').hidden=false;names=r.students.map(s=>s.name.toLowerCase());$('#msg').textContent=r.students.length?`${r.students.length} student${r.students.length===1?'':'s'}. Tap a name for scores by unit, or to give a new PIN.`:'No students yet. Add them here, or they can make their own PIN in the app.';
  $('#list').innerHTML=r.students.map(row).join('')}
 $('#f').onsubmit=e=>{e.preventDefault();key=$('#k').value;load()};
+/* the PINs are shown once: the server only keeps them scrambled */
+$('#add').onsubmit=async e=>{e.preventDefault();const i=$('#names'),b=$('#add button'),m=$('#amsg'),l=i.value.split(/[,\n，、]/).map(x=>x.replace(/\s+/g,' ').trim().slice(0,20)).filter(Boolean);
+ if(b.disabled)return;if(!l.length){m.textContent=MSG.name;return}
+ if(l.length>40){m.textContent='Add up to 40 students at a time.';return}
+ const dup=l.find((x,k)=>names.includes(x.toLowerCase())||l.findIndex(y=>y.toLowerCase()===x.toLowerCase())<k);
+ if(dup&&i.dataset.ok!==i.value){i.dataset.ok=i.value;m.textContent=`There is already a student called ${dup}. Press Add students again to add another one with a different PIN.`;return}
+ b.disabled=true;m.textContent='Adding…';const r=await api({a:'add',names:l});b.disabled=false;
+ if(r.status!==200){m.textContent=MSG[r.error]||'That did not work. Try again.';return}
+ delete i.dataset.ok;i.value='';m.textContent=r.full?`Stopped at ${r.full}: no more students can be added with this name.`:'';
+ if(r.added.length)$('#new').innerHTML='<p>Write these PINs down now. They are not shown again.</p>'+r.added.map(s=>`<div><b>${esc(s.name)}</b><span class="pin">${esc(s.pin)}</span></div>`).join('');
+ load()};
 $('#list').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const d=b.closest('details'),o=d.querySelector('.out'),n=d.dataset.n;
  if(!b.dataset.arm){b.dataset.arm=1;const t=b.textContent;b.textContent=b.dataset.a==='pin'?'Tap again: the old PIN stops working':'Tap again: deletes all progress';setTimeout(()=>{delete b.dataset.arm;b.textContent=t},4000);return}
  b.disabled=true;const r=await api({a:b.dataset.a,id:d.dataset.id});b.disabled=false;

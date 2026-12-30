@@ -1,6 +1,6 @@
 // Shared by api/progress.mjs and api/teacher.mjs: the database, PINs, and limits on guessing.
 import pg from 'pg';
-import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, randomInt, scryptSync, timingSafeEqual } from 'node:crypto';
 
 const URL_ = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
 export const hasDb = !!URL_;
@@ -55,6 +55,24 @@ export async function over(limits) {
   return hit;
 }
 export const forgive = keys => q('update tries set n=greatest(n-1,0) where k=any($1)', [keys]);
+
+/* students: the same name can be used more than once, each with a different PIN */
+export const tidy = n => String(n || '').normalize('NFKC').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+export async function room(nkey) {
+  const [c] = await q('select count(*)::int n, count(*) filter(where nkey=$1)::int m from students', [nkey]);
+  return c.n < 2000 && c.m < 20;
+}
+export async function addStudent(name, pin) {
+  const id = rand(9), salt = rand(12);
+  await q('insert into students(id,name,nkey,salt,pin) values($1,$2,$3,$4,$5)', [id, name, name.toLowerCase(), salt, hashPin(pin, salt)]);
+  return id;
+}
+/* a PIN nobody else with this name has */
+export async function freePin(nkey, notId) {
+  const others = await q('select salt,pin from students where nkey=$1 and id<>$2', [nkey, notId || '']);
+  let pin; do pin = String(randomInt(10000)).padStart(4, '0'); while (others.some(o => same(hashPin(pin, o.salt), o.pin)));
+  return pin;
+}
 
 /* keep only what the app saves, as plain numbers and known-looking ids: the teacher page shows it to someone else */
 const num = (x, max = 1e7) => { x = Math.round(Number(x)); return Number.isFinite(x) ? Math.max(0, Math.min(max, x)) : 0; };

@@ -1,8 +1,6 @@
 // Students' saved progress. GET says whether the database is set up; POST {a: action, ...} does the rest.
-import { hasDb, q, sha, rand, hashPin, same, ipOf, reply, readBody, over, forgive, clean } from './_db.mjs';
+import { hasDb, q, sha, rand, hashPin, same, ipOf, reply, readBody, over, forgive, clean, tidy, room, addStudent } from './_db.mjs';
 
-const MAX_STUDENTS = 2000, SAME_NAME = 20;
-const tidy = n => String(n || '').normalize('NFKC').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
 const PIN = /^\d{4}$/;
 
 export async function GET() {
@@ -62,11 +60,9 @@ export async function POST(req) {
     }
     if (b.a === 'signup') {
       if (await over([[ip + ':up', 60, 1440]])) return reply(429, { error: 'wait' });
-      const [c] = await q('select count(*)::int n, count(*) filter(where nkey=$1)::int m from students', [nkey]);
-      if (c.n >= MAX_STUDENTS || c.m >= SAME_NAME) return reply(409, { error: 'full' });
+      if (!await room(nkey)) return reply(409, { error: 'full' });
       if (await find()) return reply(409, { error: 'taken' });
-      const id = rand(9), salt = rand(12);
-      await q('insert into students(id,name,nkey,salt,pin) values($1,$2,$3,$4,$5)', [id, name, nkey, salt, hashPin(pin, salt)]);
+      const id = await addStudent(name, pin);
       return reply(200, { id, name, t: await session(id), v: 0, data: {}, sids: [] });
     }
     return reply(400, { error: 'bad' });
