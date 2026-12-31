@@ -15,13 +15,17 @@ await Promise.all([[390,844],[360,640],[320,568],[1280,800],[390,844,1],[320,568
   if(home){const pn=q(document.querySelector('#hpts')),fs=parseFloat(getComputedStyle(document.querySelector('#hpts')).fontSize),ink=pn.top+fs*.14,all=q(document.querySelector('.hillhouse'));
    for(const a of document.querySelectorAll('[data-part]')){const r=q(a);if(r.bottom>ink)o.push('house touches the number '+a.dataset.part+' '+(r.bottom-ink).toFixed(1));if(r.right>W)o.push('house off screen')}
    for(const a of document.querySelectorAll('.hit')){const r=q(a);if(r.width<48||r.height<48)o.push('small house target '+r.width.toFixed()+'x'+r.height.toFixed())}
+   const tp=document.querySelector('.tip');if(tp){const r=q(tp);if(r.right>W-4||r.left<4)o.push('tip off the side');if(r.top<60)o.push('tip in the top bar '+r.top.toFixed());if(hit(r,q(document.querySelector('#hbolt svg'))))o.push('tip on Bolt');if(r.height<44)o.push('tip small');for(const a of document.querySelectorAll('.hh:not(.halo) [data-part]:not([data-part=tower])'))if(hit(r,q(a)))o.push('tip on '+a.dataset.part);const tw=document.querySelector('[data-part=tower]');if(tw){const z=q(tw),kk=z.width/90;if(hit(r,{left:z.left+18*kk,right:z.right,top:z.top,bottom:z.bottom}))o.push('tip on tower')}}
+   if(!document.querySelector('[data-halo=house]')||(document.querySelector('[data-part=lab]')&&!document.querySelector('[data-halo=lab]')))o.push('no glow');
    if(q(document.querySelector('[data-part=tower]')||document.body).top<0)o.push('tower off top');
    const hi=q(document.querySelector('.hi')),t=document.querySelector('[data-part=tower]'),mb=q(document.querySelector('.menu'));if(t&&(hit(q(t),mb)||hit(q(t),hi)))o.push('tower touches the top bar')}
   return o});
  const rep=async where=>{n++;for(const x of await audit())say(name,'|',where,'|',x)},wait=ms=>p.waitForTimeout(ms),shot=k=>p.screenshot({path:`${L}${k}-${name}.png`});
  await p.goto('file://'+D+'lab.html'+(h===664?'':'?clean'));await p.evaluate(()=>document.fonts.ready);
  const info=await p.evaluate(()=>({i:LAB.ITEMS,r:LAB.ROBOTS,m:LAB.ROOMS.filter(r=>r.price)}));
- for(const s of ['day1','lab','robots','all']){await p.evaluate(s=>{MOCK.load(s);MOCK.go('home')},s);await wait(1200);await rep('home '+s);if(s==='day1'||s==='all')await shot('h'+s)}
+ const words={day1:'tip',lab:0,saved:0,robots:'tip news',all:'tip news'};for(const s of ['day1','lab','saved','robots','all']){await p.evaluate(s=>{MOCK.load(s);MOCK.go('home')},s);await wait(1200);await rep('home '+s);{const g=await p.evaluate(()=>(document.querySelector('.tip')||{className:0}).className);if(!String(g||0).startsWith(words[s]||0)||(s==='day1'&&g.includes('news')))say(name,'| words at the house',s,g)}if(s==='day1'||s==='all')await shot('h'+s)}
+ for(const pts of [100,1750,99999]){await p.evaluate(pts=>{MOCK.load('day1');MOCK.S.pts=pts;MOCK.S.own=[];MOCK.go('home')},pts);await wait(1300);await rep('home, first time, points '+pts);if(pts!==1750)await shot(pts===100?'f1':'f9');
+  await p.evaluate(()=>{MOCK.S.inside=true;MOCK.go('home')});await wait(1100);await rep('home, news, points '+pts)}
  for(const pts of [40,1750,99999]){await p.evaluate(pts=>{MOCK.load('all');MOCK.S.pts=pts;MOCK.go('home')},pts);await wait(1500);await rep('home, all rooms, points '+pts);if(pts===40)await shot('hlow')}
  const set=(v,rich,own)=>p.evaluate(([v,rich,own])=>{MOCK.load('day1');MOCK.S.own=own;MOCK.S.pts=0;MOCK.S.pts=rich-MOCK.left();MOCK.go(v)},[v,rich,own]);
  const sel=async k=>{await p.evaluate(k=>MOCK.select(k),k);await wait(rm?40:420)};
@@ -30,6 +34,7 @@ await Promise.all([[390,844],[360,640],[320,568],[1280,800],[390,844,1],[320,568
  for(const rich of [9000,30]){await set('room',rich,[]);await wait(350);await rep('room '+rich);if(rich===9000){await free('#world [data-item]',47,'room');await shot('room')}
   for(const t of info.i){await sel(t.id);await rep((rich>99?'clue ':'too dear ')+t.id)}
   for(const m of info.m){await p.evaluate(()=>MOCK.select(null));await sel(m.id);await rep((rich>99?'clue ':'too dear ')+m.id);if(m.id==='tower')await shot('t'+rich)}}
+ {await p.evaluate(()=>{MOCK.load('day1');MOCK.go('home')});await wait(1100);const r=await p.evaluate(()=>{const q=document.querySelector('.tip').getBoundingClientRect();return[q.x+q.width/2,q.y+q.height/2]});await p.touchscreen.tap(...r);await wait(500);const v=await p.evaluate(()=>MOCK.S.view);await p.evaluate(()=>MOCK.go('home'));if(v!=='room'||!(await p.$('.tip.news')))say(name,'| hello does not go away',v)}
  await set('room',9000,info.i.slice(1).map(i=>i.id));await sel(info.i[0].id);await p.click('[data-a=buy]');await wait(rm?80:2100);await rep('opened '+info.i[0].id);
  for(const t of info.i){await p.evaluate(()=>MOCK.select(null));await sel(t.id);await rep('owned '+t.id)}
  /* rooms row with 1 to 4 rooms, rich and poor */

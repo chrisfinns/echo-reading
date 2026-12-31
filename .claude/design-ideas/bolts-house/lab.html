@@ -72,13 +72,31 @@ html{height:calc(100% - var(--strip))}
 
 /* ---------- home: Bolt moves left, the house hangs from the top of the hill and moves with it ---------- */
 .home{--k:1}
-@media(max-height:760px){.home{--k:.8}}
-@media(max-height:600px){.home{--k:.62}}
+@media(max-height:760px){.home{--k:.8;--room:586px}} /* the hill stops 26px lower than in the app, to leave sky for the words at the house */
+@media(max-height:600px){.home{--k:.62;--room:480px}}
 .home .left{transform:translate(calc(var(--k)*-108px),12px) scale(.82);transform-origin:50% 100%}
 .home .hh{position:absolute;z-index:2;left:50%;bottom:0;width:0;height:0}
 .home .hh svg{position:absolute;overflow:visible;left:calc(var(--k)*-100px);top:calc(var(--k)*-215px);width:calc(var(--k)*300px);height:calc(var(--k)*265px);pointer-events:none}
 .home .hh [data-a]{pointer-events:all;cursor:pointer;outline:none}
-.home .hh [data-a]:active{opacity:.75}
+/* "you can tap me": a light edge and warm light, drawn behind Bolt. Soft and still when there is nothing to buy; brighter and breathing when there is */
+.home .halo{z-index:0}.home .halo>svg>g,.home .lit{opacity:.6}
+.home .can .halo>svg>g{animation:breathe 3.4s ease-in-out infinite;opacity:1}.home .can .lit{opacity:1}
+@keyframes breathe{0%,100%{opacity:1}50%{opacity:.5}}
+.home .late .halo>svg>g{animation:late .8s 1s both,breathe 3.4s 1.8s ease-in-out infinite}
+@keyframes late{from{opacity:0}}
+/* under a finger: the house sinks and its light comes up */
+.home .hh .body{transform-box:fill-box;transform-origin:50% 100%;transition:transform .12s cubic-bezier(.3,1.4,.5,1)}
+.home .hh .press .body{transform:scale(.92)}
+.home .halo g.press{animation:none!important;opacity:1!important;filter:brightness(1.15) drop-shadow(0 0 5px #fff3cf)}
+/* words at the house, one at a time: Bolt's hello the first time, later "New!" when there is something to buy */
+.home .tip{position:absolute;width:max-content;padding:8px 14px 9px;border:3px solid var(--bInk);border-radius:18px;background:#fffdf6;color:#2b2018;text-align:left;font:600 18px/1.25 var(--ui);transition:transform .12s;animation:tip .4s .5s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes tip{from{opacity:0;transform:translateY(10px) scale(.8)}}
+.home .hh .tip svg{pointer-events:none}
+.home .hh .tip .tail{top:100%;left:var(--t);width:30px;height:18px;margin-top:-1px}
+.home .tip .ko{display:block;font-size:16px;font-weight:500;line-height:1.35}
+.home .tip.wide{font-size:16px;padding:5px 13px 6px}.home .tip.wide br{display:none}
+.home .tip.news{display:flex;align-items:center;gap:7px;min-height:50px;padding:4px 10px 5px 7px}.home .hh .tip.news .coin{position:static;width:30px;height:30px}
+.home .hh .tip.press{transform:scale(.94)}
 .home .hh [data-a]:focus-visible .hit{stroke:var(--ink);stroke-width:3}
 .home .new{transform-box:fill-box;transform-origin:50% 100%;animation:grow .7s .25s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes grow{from{transform:scale(0)}}
@@ -201,15 +219,15 @@ html{height:calc(100% - var(--strip))}
 #strip button{height:100%;padding:0 18px;color:#444;text-decoration:underline}
 #note{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:rgba(20,20,30,.6);overflow:auto}
 #note div{width:100%;max-width:330px;background:#fff;color:#222;border:3px dashed #888;border-radius:12px;padding:18px;font:17px/1.4 system-ui,sans-serif}
-#note p{margin:0 0 8px}#note button{display:block;width:100%;min-height:48px;margin-top:8px;border:2px solid #888;border-radius:10px;font-weight:600;color:#222}
-@media(prefers-reduced-motion:reduce){#stage,#world,#world *,#panel,.home .new,.home .call{animation:none!important;transition:none!important}}
+#note p{margin:0 0 8px}#note button{display:block;width:100%;min-height:44px;margin-top:7px;border:2px solid #888;border-radius:10px;font-weight:600;color:#222}
+@media(prefers-reduced-motion:reduce){#stage,#world,#world *,#panel,.home *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body class="athome">
 <header class="bar"><div class="in barin"><b class="hi">Hi, Leo!</b><button class="menu" data-a="menu" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></header>
 <main><section class="home" id="home"></section></main>
 <section id="in" hidden><div id="stage"><div id="world"></div></div><div class="top"><button class="back" data-a="back"></button><div class="have" role="status"></div></div><div id="panel" aria-live="polite"></div></section>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="flat" x="-20%" y="-20%" width="140%" height="140%"><feFlood flood-color="#cfdfe3"/><feComposite in2="SourceAlpha" operator="in"/></filter></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feMorphology in="SourceAlpha" operator="dilate" radius="4" result="a"/><feGaussianBlur in="a" stdDeviation=".7" result="edge"/><feMorphology in="SourceAlpha" operator="dilate" radius="7" result="b"/><feGaussianBlur in="b" stdDeviation="7" result="far"/><feFlood flood-color="#ffc44f"/><feComposite in2="far" operator="in" result="warm"/><feFlood flood-color="#fffaea"/><feComposite in2="edge" operator="in" result="line"/><feMerge><feMergeNode in="warm"/><feMergeNode in="line"/></feMerge></filter><radialGradient id="lamp"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".45" stop-color="#ffc44f" stop-opacity=".5"/><stop offset="1" stop-color="#ffb52e" stop-opacity="0"/></radialGradient><linearGradient id="spill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe1a3" stop-opacity=".9"/><stop offset="1" stop-color="#ffe1a3" stop-opacity="0"/></linearGradient><filter id="flat" x="-20%" y="-20%" width="140%" height="140%"><feFlood flood-color="#cfdfe3"/><feComposite in2="SourceAlpha" operator="in"/></filter></svg>
 <div id="strip" hidden><button data-m="open">Mock-up controls (not part of the app)</button></div>
 <div id="note" hidden></div>
 <script>/* Bolt, the robot reader. Flat shapes with two-tone shading (a darker band on the shadow side,
@@ -531,9 +549,9 @@ const COIN='<svg class="coin" viewBox="0 0 36 36" aria-hidden="true"><circle cx=
 const PLAN=24; /* robots planned for launch; the ones not drawn yet are empty places at the end of the shelf */
 /* ways to start. Points to spend are always worked out: earned - everything owned */
 const ALLI=L.ITEMS.map(i=>i.id),ALLR=L.ROBOTS.map(r=>r.id),BIG=L.ROOMS.filter(r=>r.price).map(r=>r.id);
-const START={day1:{pts:1320,own:ALLI.slice(0,2)},lab:{pts:1320,own:ALLI.slice(0,3).concat('lab')},robots:{pts:2600,own:ALLI.slice(0,3).concat('lab',['digby','pogo','rusty','boom','finn'].filter(r=>ALLR.includes(r)))},all:{pts:8400,own:ALLI.concat(BIG,ALLR.slice(0,8))}};
-const S={pts:0,today:240,own:[],view:'home',sel:null,busy:false,met:false,made:null,fresh:null,visited:false,start:'day1',rows:2,idle:120};
-const load=k=>{Object.assign(S,{start:k,pts:START[k].pts,today:240,own:[...START[k].own],sel:null,busy:false,met:k!=='day1',made:null,fresh:null,visited:k!=='day1'&&k!=='lab'});seen=S.pts};
+const START={day1:{pts:1320,own:ALLI.slice(0,2)},lab:{pts:1320,own:ALLI.slice(0,3).concat('lab')},saved:{pts:1320,own:ALLI.slice(0,3).concat('lab',ALLR[0])},robots:{pts:2600,own:ALLI.slice(0,3).concat('lab',['digby','pogo','rusty','boom','finn'].filter(r=>ALLR.includes(r)))},all:{pts:8400,own:ALLI.concat(BIG,ALLR.slice(0,8))}};
+const S={pts:0,today:240,own:[],view:'home',sel:null,busy:false,met:false,made:null,fresh:null,visited:false,inside:false,races:0,start:'day1',rows:2,idle:120};
+const load=k=>{Object.assign(S,{start:k,pts:START[k].pts,today:240,own:[...START[k].own],sel:null,busy:false,met:k!=='day1',made:null,fresh:null,visited:k!=='day1'&&k!=='lab',inside:k!=='day1',races:0});seen=S.pts};
 const kind=k=>L.ROOMS.some(r=>r.id===k)?'room':L.ROBOTS.some(r=>r.id===k)?'robot':'item';
 const thing=k=>k&&(L.ITEMS.find(i=>i.id===k)||L.ROBOTS.find(r=>r.id===k)||L.ROOMS.find(r=>r.id===k)),has=k=>k==='home'||S.own.includes(k);
 const left=()=>S.pts-S.own.reduce((a,k)=>a+thing(k).price,0),owned=t=>S.own.filter(k=>kind(k)===t);
@@ -543,6 +561,16 @@ function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUttera
 const says=k=>{const t=thing(k);return has(k)?kind(k)==='robot'?`${t.name}. ${t.line}`:t.name:t.clue};
 const ns=(t,a)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);return e};
 const svgOf=s=>{const d=document.createElement('div');d.innerHTML=s;return d.firstElementChild};
+/* the words stand in the sky over the little roof: clear of Bolt, the tower and the top bar on every phone */
+function tip(hello,rise){
+ const host=$('.hh:not(.halo)'),W=innerWidth,mid=W/2,k=parseFloat(getComputedStyle($('#home')).getPropertyValue('--k')),e=document.createElement('button');e.className='tip'+(hello?'':' news');e.dataset.a='house';
+ e.innerHTML=(hello?'<span>This is my house!<br> Come in!<span class="ko">우리 집이야! 들어와!</span></span>':`${COIN}<span>New!<span class="ko">새 물건</span></span>`)+`<svg class="tail" viewBox="0 0 30 18" aria-hidden="true"><path d="${hello?'M7 0L1 15L25 0z':'M5 0L15 13L25 0z'}" fill="#fffdf6"/><path d="${hello?'M7 0L1 15L25 0':'M5 0L15 13L25 0'}" fill="none" stroke="#4a2a17" stroke-width="3" stroke-linejoin="round"/><path d="M8 0H23" stroke="#fffdf6" stroke-width="4"/></svg>`;
+ host.append(e);const base=$('.home .hill').getBoundingClientRect().top,bo=$('.bb').getBoundingClientRect(),boltTop=base-bo.top,up=Math.max(138*k,hello||k<1?boltTop-4:0)+16;
+ const room=base-up-64-rise*Math.max(0,$('.home').offsetHeight+62-parseFloat(getComputedStyle($('#home')).getPropertyValue('--room')));
+ if(hello&&e.offsetHeight>room)e.classList.add('wide');
+ const w=e.offsetWidth;let x=hello?52*k-w/2:up<boltTop?Math.max(78*k-w,bo.right-mid+4):74*k-w;x=Math.max(10-mid,Math.min(x,mid-10-w));
+ e.style.left=x+'px';e.style.bottom=up+'px';e.style.setProperty('--t',Math.max(14,Math.min(w-50,hello?bo.right-mid-x-14:42*k-x-18))+'px');
+}
 function count(a,b,ms,f,end){const t0=performance.now(),go=t=>{const k=Math.max(0,Math.min(1,(t-t0)/ms));f(Math.round(a+(b-a)*k),k);k<1?requestAnimationFrame(go):end&&end()};requestAnimationFrame(go)}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -558,17 +586,26 @@ function roomPic(id,shade){
 /* ---------- home: the app's own screen, plus the house ---------- */
 const HILL=[100,500,1500,4000,10000],hillAt=p=>HILL.filter(x=>p>=x).length/HILL.length;
 let seen=0,jt=0;
+/* is there anything new the student can pay for? */
+const canGet=()=>{const n=left(),next=L.ROOMS.find(r=>!has(r.id));return [...L.ITEMS,...(has('lab')?L.ROBOTS:[]),...(next?[next]:[])].some(t=>!has(t.id)&&t.price<=n)};
 function home(){
  const to=S.pts,from=Math.min(seen,to);seen=to;
- $('#home').innerHTML=`<div class="sky"><div class="left"><button class="bb${to>from||S.fresh?' hop':''}" id="hbolt" aria-label="Bolt">${boltSVG('happy')}</button></div><div class="hh"><svg viewBox="-100 -215 300 265">${L.hillHouse({owned:owned('room')})}</svg></div></div>
+ /* one signal at a time. hello: never been inside, has something to spend, fewer than three races since. news: can buy something. Otherwise only the soft glow */
+ const can=canGet(),hello=can&&!S.inside&&S.races<3,news=can&&!hello&&!(has('lab')&&!S.visited);
+ $('#home').innerHTML=`<div class="sky${can?' can':''}${S.fresh?' late':''}"><div class="hh halo"><svg viewBox="-100 -215 300 265"></svg></div><div class="left"><button class="bb${to>from||S.fresh?' hop':''}" id="hbolt" aria-label="Bolt">${boltSVG(hello?'wave':'happy')}</button></div><div class="hh"><svg viewBox="-100 -215 300 265">${L.hillHouse({owned:owned('room')})}</svg></div></div>
  <div class="hill" style="--s:${hillAt(from)}"><h1 class="pn" id="hpts" aria-label="${fmt(to)} points">${fmt(calm()?to:from)}</h1><p class="pl2"><span>points <span class="ko">점수</span></span><span class="td">+${fmt(S.today)} today <span class="ko">오늘</span></span></p>
  <button class="race" data-a="race">${PLAY}<span>Race Bolt!<span class="ko">볼트와 시합하기</span></span></button>
  <button class="pick" data-a="pick"><span class="pt"><span>Unit 2 · What is it?</span><span class="ko">이게 뭐야?</span></span>${I('<path d="M6 9.5l6 6 6-6"/>')}</button></div>`;
  /* two things to tap on the hill: the house, and the lab's door once it is there */
  const hh=$('.hillhouse'),door=hh.querySelector('[data-part="lab"]'),rest=ns('g',{'data-a':'house',role:'button',tabindex:0,'aria-label':'Bolt’s house'});
- rest.append(...[...hh.childNodes].filter(e=>e!==door));hh.prepend(rest);const b=[...rest.querySelectorAll('[data-part]')].map(e=>e.getBBox()).reduce((a,q)=>[Math.min(a[0],q.x),Math.min(a[1],q.y),Math.max(a[2],q.x+q.width)],[0,0,0]);
+ const body=ns('g',{class:'body'});body.append(...[...hh.childNodes].filter(e=>e!==door));rest.append(body);hh.prepend(rest);const b=[...rest.querySelectorAll('[data-part]')].map(e=>e.getBBox()).reduce((a,q)=>[Math.min(a[0],q.x),Math.min(a[1],q.y),Math.max(a[2],q.x+q.width)],[0,0,0]);
  const x0=Math.max(b[0]+78,-26);rest.append(ns('rect',{class:'hit',x:x0,y:b[1]+26,width:b[2]+78-x0,height:8-b[1],fill:'none'}));
- if(door){const w=ns('g',{'data-a':'lab',role:'button',tabindex:0,'aria-label':'The lab'});door.replaceWith(w);w.append(door,ns('rect',{class:'hit',x:-98,y:-34,width:84,height:80,fill:'none'}))}
+ let way=null;if(door){way=ns('g',{'data-a':'lab',role:'button',tabindex:0,'aria-label':'The lab'});const w=ns('g',{class:'body'});door.replaceWith(way);w.append(door);way.append(w,ns('rect',{class:'hit',x:-98,y:-34,width:84,height:80,fill:'none'}))}
+ /* the light: an edge around each thing that can be tapped, and lamps in its own windows */
+ const halo=$('.halo>svg');for(const [g,k] of [[rest,'house'],[way,'lab']])if(g){const c=g.querySelector('.body').cloneNode(true);c.querySelectorAll('ellipse,clipPath').forEach(e=>e.remove());c.querySelectorAll('g[clip-path]').forEach(e=>[...e.children].slice(1).forEach(x=>x.remove()));c.querySelectorAll('[data-part]').forEach(e=>e.removeAttribute('data-part'));c.setAttribute('filter','url(#glow)');const w=ns('g',{'data-halo':k});w.append(c);halo.append(w)}
+ rest.querySelectorAll('[data-part]').forEach(p=>{const m=ns('g',{class:'lit'});p.querySelectorAll('path[fill="#ffe1a3"]').forEach(e=>{const q=e.getBBox(),z=Math.max(q.width,q.height);if(q.width)m.append(ns('ellipse',{cx:q.x+q.width/2,cy:q.y+q.height/2,rx:q.width/2+z*.55,ry:q.height/2+z*.55,fill:'url(#lamp)'}))});
+  if(p.dataset.part==='home')m.append(ns('path',{d:'M-21 2H4L20 17H-36z',fill:'url(#spill)'}));p.append(m)});
+ if(hello||news)tip(hello,(hillAt(to)-hillAt(from)));
  if(S.fresh){const f=S.fresh;hh.querySelector(`[data-part="${f}"]`).classList.add('new');S.fresh=null;if(f==='lab')setTimeout(()=>{if(door.isConnected&&!S.visited){door.classList.replace('new','call')}},1100)}
  else if(door&&!S.visited)door.classList.add('call');
  if(to>from){requestAnimationFrame(()=>requestAnimationFrame(()=>{const h=$('#home .hill');if(h)h.style.setProperty('--s',hillAt(to))}));if(!calm()){const e=$('#hpts');count(from,to,900,n=>e.textContent=fmt(n))}}
@@ -686,7 +723,7 @@ async function buy(now){
 /* ---------- moving about ---------- */
 function go(v,push){
  if(v==='lab'&&!has('lab'))v='room';
- S.view=v;S.sel=null;S.busy=false;S.made=null;const h=v==='home';
+ S.view=v;S.sel=null;S.busy=false;S.made=null;const h=v==='home';if(!h)S.inside=true;
  document.body.classList.toggle('athome',h);$('.bar').hidden=$('#home').hidden=!h;$('#in').hidden=h;
  if(push)history.pushState(null,'',`#${S.start}/${v}`);
  if(h){home();return}
@@ -701,13 +738,14 @@ const ACT={
  house:()=>go('room',1),lab:()=>go('lab',1),back:()=>go('home',1),look:()=>go('home',1),close:()=>select(null),buy:()=>buy(),say:()=>speak(says(S.sel)),
  race:()=>note('<b>Mock-up note.</b> The reading race opens here. Pretend that Leo has read:',EARN),
  menu:()=>note('<b>Mock-up note.</b> The menu is not part of this mock-up.'),pick:()=>note('<b>Mock-up note.</b> Choosing a unit is not part of this mock-up.')};
-const start=k=>()=>{load(k);go('home',1)},earn=(n,t)=>()=>{S.pts+=n;S.today+=t;go('home',1)};
-const MOCKUP={shut:()=>{},open:()=>{note(`<b>Mock-up controls.</b> Jump to:`,'<button data-m="day1">Day one, small house</button><button data-m="lab">With the lab</button><button data-m="robots">With five robots</button><button data-m="all">With all the rooms</button>'+EARN);return 1},
- day1:start('day1'),lab:start('lab'),robots:start('robots'),all:start('all'),p100:earn(100,100),p2000:earn(2000,0)};
+const start=k=>()=>{load(k);go('home',1)},earn=(n,t)=>()=>{S.pts+=n;S.races+=t?1:9;S.today+=t;go('home',1)};
+const MOCKUP={shut:()=>{},open:()=>{note(`<b>Mock-up controls.</b> Jump to:`,'<button data-m="day1">First time, small house</button><button data-m="lab">With the lab</button><button data-m="saved">Nothing to buy yet</button><button data-m="robots">With five robots</button><button data-m="all">With all the rooms</button>'+EARN);return 1},
+ day1:start('day1'),lab:start('lab'),saved:start('saved'),robots:start('robots'),all:start('all'),p100:earn(100,100),p2000:earn(2000,0)};
 document.addEventListener('click',e=>{
  const m=e.target.closest('[data-m]');if(m){$('#note').hidden=true;MOCKUP[m.dataset.m]();return}
  if(S.busy)return;
- const b=e.target.closest('[data-a]');if(b){ACT[b.dataset.a]();return}
+ const b=e.target.closest('[data-a]');if(b&&b.closest('.hh')){S.busy=true;press(b.dataset.a,true);setTimeout(()=>{S.busy=false;ACT[b.dataset.a]()},calm()?60:150);return}
+ if(b){ACT[b.dataset.a]();return}
  const pl=e.target.closest('[data-place]');if(pl){const r=pl.dataset.place;if(r==='home')S.view!=='room'&&go('room',1);else if(r==='lab')S.view!=='lab'&&go('lab',1);else note(`<b>Mock-up note.</b> The inside of ${thing(r).name} is not drawn yet.`);return}
  const nx=e.target.closest('[data-next]');if(nx){select(nx.dataset.next);return}
  if(e.target.closest('#hbolt')){const h=$('#hbolt');h.innerHTML=boltSVG('surprised');h.classList.remove('hop');void h.offsetWidth;h.classList.add('hop');clearTimeout(jt);jt=setTimeout(()=>{if(h.isConnected)h.innerHTML=boltSVG('happy')},900);return}
@@ -718,10 +756,12 @@ document.addEventListener('click',e=>{
  if(bo&&(!k||has(k))){const r=bo.getBoundingClientRect(),i=r.width*.12;if(e.clientX>r.left+i&&e.clientX<r.right-i&&e.clientY>r.top&&e.clientY<r.bottom){bolt('surprised',true);clearTimeout(jt);jt=setTimeout(()=>{if(S.view!=='home'&&!S.busy)bolt('ready')},800);return}}
  if(!k){if(S.sel)select(null);return}
  select(k===S.sel?null:k)});
-document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('#world [data-item]');if(g&&!S.busy){g.classList.add('press');const off=()=>g.classList.remove('press');addEventListener('pointerup',off,{once:true});addEventListener('pointercancel',off,{once:true})}});
+const press=(a,on)=>$$(`.hh [data-a=${a}],[data-halo=${a}]`).forEach(e=>e.classList.toggle('press',on));
+document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('.hh [data-a]');if(t&&!S.busy){const a=t.dataset.a,off=()=>setTimeout(()=>{if(!S.busy)press(a,false)},60);press(a,true);addEventListener('pointerup',off,{once:true});addEventListener('pointercancel',off,{once:true})}
+ const g=e.target.closest&&e.target.closest('#world [data-item]');if(g&&!S.busy){g.classList.add('press');const off=()=>g.classList.remove('press');addEventListener('pointerup',off,{once:true});addEventListener('pointercancel',off,{once:true})}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sel&&!S.busy)select(null);const g=e.target.closest&&e.target.closest('svg [tabindex]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
-let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>fit(),60)});
-/* addresses: #day1 #lab #robots #all, then /home /room /lab, then /<thing>, then /buy. Add ?clean to hide the mock-up controls */
+let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>S.view==='home'?home():fit(),60)});
+/* addresses: #day1 #lab #saved #robots #all, then /home /room /lab, then /<thing>, then /buy. Add ?clean to hide the mock-up controls */
 function read(first){
  const [a,v,k,o]=location.hash.slice(1).split('/');
  if(first)load(START[a]?a:'day1');
@@ -731,7 +771,7 @@ function read(first){
 addEventListener('popstate',()=>read());
 if(!/clean/.test(location.search)){document.documentElement.style.setProperty('--strip','36px');$('#strip').hidden=false}
 window.MOCK={S,left,load,go,select};
-read(true);if(document.fonts)document.fonts.ready.then(()=>fit());
+read(true);if(document.fonts)document.fonts.ready.then(()=>S.view==='home'?home():fit());
 })();
 </script>
 </body>

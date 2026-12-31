@@ -9,7 +9,7 @@ Last updated: 31 December 2026. Work is on the branch `claude/ecstatic-hawking-h
 ## Done
 
 - Beginner section: 12 units, 120 sentences, all with Korean. Levels 1 to 5 are now Intermediate.
-- Name and PIN sign-in, with progress saved online, and a teacher page for adding students and new PINs
+- Name and PIN sign-in, with progress saved online, and a teacher page for adding students and new PINs. It links to recording, the audio check and the picture check, and they link back.
 - Home screen: points as a hill with Bolt on top. The covered text on small phones is fixed.
 - Pictures for all 120 Beginner sentences
 - Recording page: a whole unit in one take, or line by line. Tested with recorded voices, not yet with a real microphone.
@@ -32,7 +32,7 @@ Students see "Coming soon" in Beginner until recordings are approved. If the tea
 
 - [ ] Put approved recordings and pictures live: `python3 tools/publish.py results.txt`
 - [ ] Cut the teacher's take: `node tools/cut-take.mjs <file> u1 --save`
-- [ ] Finish the store mock-up (glow and first-time tooltip on the house), then build it once the teacher agrees
+- [ ] Build the store once the teacher agrees to the mock-up (it has the glow, the first-time tooltip and "New!" on the house)
 - [ ] Delete `voices.html` once the voices are settled
 
 ## Being designed: Bolt's house (the points store)

@@ -40,11 +40,13 @@ kbd{display:inline-block;min-width:26px;text-align:center;font:600 13px/1.7 var(
 @media(hover:none){.keys{display:none}}
 textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,monospace;background:var(--card);color:inherit;border:1px solid var(--rule);border-radius:8px;padding:10px}
 @media(max-width:480px){li{grid-template-columns:44px 1fr}.v{grid-column:2}.note{grid-column:2}}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}.nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:inherit;text-decoration:none;font-size:15px}.nav a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 </head>
 <body><main>
+<nav class="nav" aria-label="Teacher pages"><a href="teacher.html">Students</a><a href="record.html">Record</a><a href="audit.html" aria-current="page">Check recordings</a><a href="pictures.html">Check pictures</a><a href="index.html?preview=1">Open the app</a></nav>
 <h1>Audio check</h1>
-<p class="m">New recordings stay out of the app until you OK them. Press Play all, listen, and press Redo when one is wrong. Your answers are kept on this device. <a href="pictures.html" style="color:var(--you)">Check the pictures</a> · <a href="record.html" style="color:var(--you)">Record your own voice</a></p>
+<p class="m">New recordings stay out of the app until you OK them. Press Play all, listen, and press Redo when one is wrong. Your answers are kept on this device.</p>
 <p class="m keys"><span><kbd>Space</kbd> play or pause</span><span><kbd>↓</kbd> next</span><span><kbd>↑</kbd> back</span><span><kbd>→</kbd> OK, then next</span><span><kbd>←</kbd> Redo, then next</span></p>
 <div class="tabs" id="tabs"></div>
 <p class="m" id="info"></p>

@@ -47,9 +47,11 @@ li.on{background:color-mix(in srgb,var(--you) 12%,transparent)}
 #next{margin:0;min-height:24px}
 #live .act{display:flex;gap:8px;max-width:560px;width:100%;margin:0 auto}#live .act button{flex:1;min-height:60px}
 @media(max-height:480px){#live .mid{gap:6px}#say{font-size:34px}#stat{min-height:30px}#live .act button{min-height:46px}}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}.nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:inherit;text-decoration:none;font-size:15px}.nav a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 </head>
 <body><main>
+<nav class="nav" aria-label="Teacher pages"><a href="teacher.html">Students</a><a href="record.html" aria-current="page">Record</a><a href="audit.html">Check recordings</a><a href="pictures.html">Check pictures</a><a href="index.html?preview=1">Open the app</a></nav>
 <h1>Record your voice</h1>
 <p class="m">Read a whole unit in one take, download it and send it to Claude, who cuts and cleans it. Recordings stay on this device until you download them.</p>
 <div class="tabs" id="tabs"></div>

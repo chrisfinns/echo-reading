@@ -25,9 +25,11 @@ summary b{font-weight:600;overflow-wrap:anywhere}summary small{display:block;fon
 .u div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--rule);padding:4px 0}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.no{color:var(--no)}.pin{font-size:22px;font-weight:600;letter-spacing:.15em}
 @media(max-width:560px){summary{grid-template-columns:1.3fr 1fr 1fr}summary .w{display:none}}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}.nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:inherit;text-decoration:none;font-size:15px}.nav a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 </head>
 <body><main>
+<nav class="nav" aria-label="Teacher pages"><a href="teacher.html" aria-current="page">Students</a><a href="record.html">Record</a><a href="audit.html">Check recordings</a><a href="pictures.html">Check pictures</a><a href="index.html?preview=1">Open the app</a></nav>
 <h1>Student progress</h1>
 <p class="m" id="msg">Sign in with the teacher password.</p>
 <form id="f"><input id="k" type="password" autocomplete="current-password" aria-label="Teacher password" placeholder="Teacher password"><button class="go">Open</button></form>
