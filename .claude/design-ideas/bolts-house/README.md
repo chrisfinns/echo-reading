@@ -58,6 +58,10 @@ All 24 cost about 8,400 points. At a guess of 300 points a day that is 28 days o
 
 `concepts.js` draws all three, and needs `bolt.js`.
 
+## The art
+
+`secret-lab.js` draws everything (the functions are listed at its top); `lab-sheet.png` shows it all and `lab-home.png` shows it on the real home screen. There are 12 robots of the planned 24, six things for Bolt's room, and the house growing with the lab (800 points), the tower (1,500) and the kitchen (2,500). Still to draw: the insides of the tower and kitchen, and 12 more robots. A Korean speaker should check the Korean.
+
 ## The buying steps
 
 `flow/` holds a mock-up you can tap through. It was tested for the steps only and its art is the old version that was turned down.
