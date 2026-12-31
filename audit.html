@@ -150,8 +150,6 @@ $('#copy').onclick=async()=>{const ok=[],no=[];Object.keys(R).forEach(k=>{const 
  G=[{n:'Do these first',h:'New takes of the ones you marked Redo, then the words your new sentences are waiting for.',ks:[...ps,...ws].filter(top).sort((a,b)=>(R[a].re==null)-(R[b].re==null))},
   {n:'Beginner sentences',h:'The Beginner units. A sentence appears in the app once it and all its words are OK.',ks:ps.filter(k=>beg.has(k)&&!top(k))},
   {n:'Beginner words',h:'New words the Beginner sentences are waiting for.',ks:[...hs.filter(k=>voW.has(k)),...ws.filter(k=>begW.has(k)&&!top(k))]},
-  {n:'Level 1 sentences',h:'Level 1 in the new voice, Heart. Students keep the old recording until you OK the new one.',ks:ps.filter(k=>hp(k)&&!beg.has(k))},
-  {n:'Level 1 words',h:'The words students tap in Level 1, in the new voice. The computer was not sure about the first few.',ks:hs.filter(k=>!voW.has(k))},
   {n:'New sentences',h:'These appear in the app once they are OK.',ks:rest(ps).filter(k=>pend.has(k.slice(2)))},
   {n:'Fixed sentences',h:'These replace ones that had a wrong word.',ks:rest(ps).filter(k=>!pend.has(k.slice(2)))},
   {n:'Listen closely',h:'The computer check was not sure about these words.',ks:rest(ws).filter(k=>R[k].chk)},

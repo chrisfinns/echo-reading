@@ -14,8 +14,7 @@ Last updated: 31 December 2026. Work is on the branch `claude/ecstatic-hawking-h
 - Pictures for all 120 Beginner sentences
 - Recording page: a whole unit in one take, or line by line. Tested with recorded voices, not yet with a real microphone.
 - `tools/cut-take.mjs` turns one take into finished clips. Tested on two pretend takes with repeats, a cough, a skipped word and background noise.
-- All 120 Beginner sentences and their 167 words in the Heart voice, until the teacher's own recordings replace them
-- Level 1 re-recorded in the softer Heart voice: 37 sentences and 123 words
+- All 120 Beginner sentences and their 167 words in the Heart voice, until the teacher's own recordings replace them. Intermediate stays in Michael's voice (the teacher's decision).
 - Two design agents for Claude Code: `art-director` for the big idea and `ui-designer` for layout and building. They learn from eight designers and sources in `.claude/designers/`.
 
 ## Waiting for the teacher
@@ -23,7 +22,6 @@ Last updated: 31 December 2026. Work is on the branch `claude/ecstatic-hawking-h
 - [ ] Record Unit 1 in one take
 - [ ] Check Beginner in the Heart voice on `audit.html`. Listen closely to no, know, he and who.
 - [ ] Check the Unit 1 pictures on `pictures.html` and paste the results
-- [ ] Check Level 1 in the Heart voice on `audit.html` and paste the results. 12 clips need close listening.
 - [ ] Remove the test student "ZZ Test" on `teacher.html`
 - [ ] Try one unit with a real student. The word check has only been tested with computer voices.
 - [ ] Decide when to update the public site
