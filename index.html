@@ -343,6 +343,7 @@ body.athome .menu,body.atunits .menu{margin-left:auto}
 @media(max-height:480px){.steps{display:none}.page{padding-block:8px}.text{line-height:1.3}.gloss{margin-top:2px}.key{display:none}}
 @media(max-width:600px){.name span,.vs .lab{display:none}.steps li{font-size:12px}.btns{max-width:none}.lane{grid-template-columns:24px 36px minmax(0,1fr) 40px;gap:8px}.lane b{font-size:20px}.av.lg{width:40px;height:40px}.btns{grid-template-columns:1fr 1fr}.btns .out,.btns .go{padding:0 12px}}
 </style>
+<link rel="stylesheet" href="house.css">
 </head>
 <body>
 <header class="bar"><div class="in barin">
@@ -398,6 +399,8 @@ body.athome .menu,body.atunits .menu{margin-left:auto}
 <script src="starter.js"></script>
 <script src="pics.js"></script>
 <script src="bolt.js"></script>
+<script src="house-art.js"></script>
+<script src="house.js"></script>
 <script src="asr.js"></script>
 <script src="sync.js"></script>
 <script>
@@ -434,9 +437,9 @@ const byLv=lv=>D.filter(d=>d.lv===lv),lvOf=n=>LV.find(l=>String(l.n)===String(n)
 let S=Object.assign({voice:'',slow:false,ko:true,who:'',players:[],bolt:true},LS.get('echo.v2.s',{}),LS.get('echo.v3.s',{}));
 const saveS=()=>LS.set('echo.v3.s',S);
 /* S.id and S.tok: signed in with a PIN, so progress is also saved online (sync.js). Without them it stays on this device */
-const Sync=window.EchoSync;
+const Sync=window.EchoSync,House=window.EchoHouse;
 let P;const pkey=()=>'echo.v3.p.'+(S.id?'#'+S.id:S.who||'Reader');
-const fresh=()=>({pts:0,best:{},days:{},tt:{d:'',m:{}},takes:0,rounds:0,real:0,hist:[],match:{n:1,res:[],my:[],bot:[]},mw:0,ml:0,md:0});
+const fresh=()=>({pts:0,best:{},days:{},tt:{d:'',m:{}},takes:0,rounds:0,real:0,hist:[],match:{n:1,res:[],my:[],bot:[]},mw:0,ml:0,md:0,own:{}});
 function loadP(){let p=LS.get(pkey(),null);if(!p&&!S.id){const o=LS.get('echo.v2.p.'+(S.who||'Reader'),null);p=o?{pts:o.pts||0,days:o.days||{}}:{}}P=Object.assign(fresh(),p)}
 const saveP=()=>{LS.set(pkey(),P);if(S.id)Sync.changed(S.id,S.tok)};
 loadP();
@@ -544,13 +547,18 @@ function loadVoices(){if(TTS)try{voices=speechSynthesis.getVoices().filter(v=>vs
  if(useRec())$('#vsel').value='rec';else{const v=voice();if(v)$('#vsel').value=v.voiceURI}}
 const voice=()=>voices.find(v=>v.voiceURI===S.voice)||voices[0]||null;
 if(TTS){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;let n=0;const iv=setInterval(()=>{if(voices.length||++n>20)clearInterval(iv);else loadVoices()},250)}
-(async()=>{for(const b of BASES){try{const r=await fetch(b+'audio.json',{cache:'no-cache'});if(r.ok){const j=await r.json();if(j&&j.p){if(PREVIEW)try{const v=(await(await fetch(b+'review/audio.json',{cache:'no-cache'})).json()).clips;for(const k in v){const t=k[0],n=k.slice(2),c=v[k];if(t==='h'||t==='t'){(j[t]=j[t]||{})[n]=c.f;(j['r'+t]=j['r'+t]||{})[n]=1}else if(!j[t][n]||c.vo){if(t==='p')j.p[n]={d:c.d,s:c.s,vo:c.vo,r:1};else{j.w[n]=c.f;(j.rw=j.rw||{})[n]=1}}}}catch(e){}MAN=j;BASE=b;break}}}catch(e){}}loadVoices()})();
+(async()=>{for(const b of BASES){try{const r=await fetch(b+'audio.json',{cache:'no-cache'});if(r.ok){const j=await r.json();if(j&&j.p){if(PREVIEW)try{const v=(await(await fetch(b+'review/audio.json',{cache:'no-cache'})).json()).clips;for(const k in v){const t=k[0],n=k.slice(2),c=v[k];if(t==='h'||t==='t'||t==='b'){(j[t]=j[t]||{})[n]=c.f;(j['r'+t]=j['r'+t]||{})[n]=1}else if(!j[t][n]||c.vo){if(t==='p')j.p[n]={d:c.d,s:c.s,vo:c.vo,r:1};else{j.w[n]=c.f;(j.rw=j.rw||{})[n]=1}}}}catch(e){}MAN=j;BASE=b;break}}}catch(e){}}loadVoices()})();
 
 /* one shared audio element plays the recordings, single words and the reader's own take */
 const au=new Audio();au.preload='auto';let what=null,onEnd=null,wordEl=null;
 function setRate(r){au.defaultPlaybackRate=r;au.playbackRate=r;try{au.preservesPitch=true;au.webkitPreservesPitch=true}catch(e){}}
 au.onended=()=>{const w=what;what=null;if(w==='word'){if(wordEl)wordEl.classList.remove('say');return}const f=onEnd;onEnd=null;if(f)f()};
 au.onerror=()=>{if(what==='model'){what=null;const f=onEnd;onEnd=null;ttsItem(f)}else if(what==='word'){what=null;if(wordEl)wordEl.classList.remove('say')}};
+/* Bolt's house: short clips in b/, one after the other */
+const hasB=n=>!!(MAN.b&&MAN.b[n]),houseCan=n=>useRec()?hasB(n):TTS;
+function houseSay(ns){quiet();const my=tok,q=ns.filter(houseCan),next=()=>{if(my!==tok||!q.length)return;const n=q.shift();
+  if(!useRec()){const u=utter(House.text(n),.8);u.onend=()=>next();keep=[u];speechSynthesis.speak(u);return}
+  what='house';onEnd=()=>setTimeout(next,250);au.src=BASE+(MAN.rb&&MAN.rb[n]?'review/':'')+'b/'+MAN.b[n]+'.mp3';setRate(1);const p=au.play();if(p&&p.catch)p.catch(()=>{})};next()}
 function clearHL(){document.querySelectorAll('.s.on,.w.on').forEach(e=>e.classList.remove('on'))}
 function hlS(si){clearHL();const e=$(`.s[data-s="${si}"]`);if(e)e.classList.add('on')}
 function hlW(si,k){document.querySelectorAll('.w.on').forEach(e=>e.classList.remove('on'));if(k<0)return;const e=$(`.w[data-s="${si}"][data-w="${k}"]`);if(e)e.classList.add('on')}
@@ -932,6 +940,7 @@ function renderHome(){if(bodyHas('atunits')){renderUnits();return}
  :`<h1 class="pn${P.pts>99999?' long':''}" id="hpts" aria-label="${fmt(P.pts)} points">${fmt(from)}</h1><p class="pl2"><span>points <span class="ko">점수</span></span>${td?`<span class="td">+${fmt(td)} today <span class="ko">오늘</span></span>`:''}</p>`}
  <button class="race" data-a="resume">${PLAY}<span>${fresh0?'Start!<span class="ko">시작</span>':S.bolt?'Race Bolt!<span class="ko">볼트와 시합하기</span>':'Read!<span class="ko">읽기</span>'}</span></button>
  <button class="pick" id="pickB" aria-label="Choose a unit. Now: ${l.label}, ${esc(l.name)}"><span class="pt"><span>${l.label} · ${esc(l.name)}</span>${l.ko?`<span class="ko">${esc(l.ko)}</span>`:''}</span><svg class="i" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></button></div>`;
+ House.hill(up?hillAt(P.pts)-hillAt(from):0);
  if(up){const e=$('#hpts'),t0=performance.now(),to=P.pts;requestAnimationFrame(()=>requestAnimationFrame(()=>{const m=$('#home .hill');if(m)m.style.setProperty('--s',hillAt(to))}));
   const f=t=>{const k=Math.min(1,(t-t0)/900);e.textContent=fmt(Math.round(from+(to-from)*(1-(1-k)**3)));if(k<1&&e.isConnected)cntRaf=requestAnimationFrame(f)};cntRaf=requestAnimationFrame(f)}
 }
@@ -940,11 +949,11 @@ function renderUnits(){
  $('#units').innerHTML=`<h1>Choose <span class="ko">골라 읽기</span></h1><div class="lv">${SEC.map(s=>`<button data-hsec="${s.k}" aria-pressed="${s.k===sec}">${s.name}<span class="ko">${s.ko}</span></button>`).join('')}</div>
  ${live.length?`<div class="units">${live.map(l=>{const a=byLv(l.n),k=a.filter(d=>P.best[d.id]!=null).length;return `<button data-unit="${l.n}" aria-current="${l.n===it.lv}"><span class="k"><em>${l.label}</em><span>${k===a.length?'Done!':`${k}/${a.length}`}</span></span><b>${esc(l.name)}</b><span class="ko">${esc(l.ko)}</span><span class="pb"><i style="width:${k/a.length*100}%"></i></span></button>`}).join('')}</div>`:'<p class="hk">Coming soon: the teacher is checking these recordings. <span class="ko">곧 나와요!</span></p>'}`;
 }
-function homeView(v){document.body.classList.toggle('athome',v==='home');document.body.classList.toggle('atunits',v==='units');$('#home').hidden=v!=='home';$('#units').hidden=v!=='units';if(v){renderHome();scrollTo(0,0)}}
+function homeView(v){House.close();document.body.classList.toggle('athome',v==='home');document.body.classList.toggle('atunits',v==='units');$('#home').hidden=v!=='home';$('#units').hidden=v!=='units';if(v){renderHome();scrollTo(0,0)}}
 function openHome(){dropRec();quiet();dropTake();closeMenu();show('ready');homeSec='';homeView('home');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 /* tapping Bolt makes him jump */
 let jokeT=0;function boltJoke(){const b=$('#hbolt');b.innerHTML=boltSVG('surprised');b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');clearTimeout(jokeT);jokeT=setTimeout(()=>{if(b.isConnected)b.innerHTML=boltSVG(P.days[today()]?'happy':'wave')},900)}
-function openMenu(){$('#svst').textContent=S.id?'Progress is saved online under the reader’s name and PIN: only the name, points, scores and reading days.':'Progress is saved on this device only.';const st=$('#asrst');if(st)st.textContent=asrAdult();if(['listen','count','rec','play'].includes(phase))stopAll();else quiet();menuLv=cur.lv;renderMenu();$('#sheet').hidden=false}
+function openMenu(){$('#svst').textContent=S.id?'Progress is saved online under the reader’s name and PIN: only the name, points, scores, reading days and Bolt’s things.':'Progress is saved on this device only.';const st=$('#asrst');if(st)st.textContent=asrAdult();if(['listen','count','rec','play'].includes(phase))stopAll();else quiet();menuLv=cur.lv;renderMenu();$('#sheet').hidden=false}
 function closeMenu(){$('#sheet').hidden=true}
 
 /* readers */
@@ -955,7 +964,7 @@ const linked=D.some(d=>'#'+d.id===location.hash);   /* opened from a link to one
 let onlineP=Sync.check(),loggedOut=false,mTok=0;
 function modal(html,focus){mTok++;box.innerHTML=html;$('#modal').hidden=false;setTimeout(()=>{const e=focus&&$(focus);if(e)e.focus()},50);return mTok}
 const mErr=(en,ko)=>{const e=$('#merr');if(e)e.innerHTML=`${esc(en)} <span class="ko">${esc(ko||'')}</span>`};
-function openWho(name){
+function openWho(name){House.close();
  modal(`<h2 id="mh">Who is reading?</h2><p class="ko">이름을 써 주세요</p>
  <form data-f="name"><input id="mname" maxlength="20" autocomplete="off" aria-label="Your name" placeholder="Your name" value="${esc(typeof name==='string'?name:'')}"><button class="go" type="submit">Next</button></form>
  <p class="err" id="merr" role="alert"></p><div class="who">${S.players.map(p=>`<button class="out" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>`,'#mname');
@@ -1004,7 +1013,7 @@ function logOut(){
  dropRec();quiet();dropTake();saveP();const id=S.id,tok=S.tok;if(id)Sync.push(id,tok).then(()=>Sync.api({a:'signout',t:tok}));
  loggedOut=true;S.who='';S.id='';S.tok='';saveS();loadP();cur=home();roundPending=S.bolt;renderPage();show('ready');closeMenu();openWho();
 }
-Sync.onData=(id,d)=>{if(S.id!==id)return;P=Object.assign(fresh(),d);renderVS();const b=P.best[cur.id];$('#best').textContent=b==null?'':`Best ${b}`;if(!$('#sheet').hidden)renderMenu();if(isHome())renderHome()};
+Sync.onData=(id,d)=>{if(S.id!==id)return;P=Object.assign(fresh(),d);renderVS();const b=P.best[cur.id];$('#best').textContent=b==null?'':`Best ${b}`;if(!$('#sheet').hidden)renderMenu();if(isHome())renderHome();House.changed()};
 /* the PIN was changed by the teacher, or this device was not used for half a year */
 Sync.onSignin=id=>{if(S.id!==id||!S.tok)return;const n=S.who;logOutQuiet();openWho(n);mErr('Please sign in again.','다시 로그인해 주세요.')};
 function logOutQuiet(){dropRec();quiet();dropTake();LS.set(pkey(),P);loggedOut=true;S.who='';S.id='';S.tok='';saveS();loadP();cur=home();roundPending=S.bolt;renderPage();show('ready');closeMenu()}
@@ -1052,12 +1061,14 @@ $('#pswitch').onclick=logOut;
 $('#pcopy').onclick=async e=>{const b=e.target,lines=[`Echo Reading: ${S.who||'Reader'} (${today()})`,`Points: ${P.pts} · Streak: ${streak()} day(s) · Tries: ${P.takes}`,`Today: ${P.days[today()]||0} · Best day: ${bestDay()}`,`Matches against Bolt: won ${P.mw}, lost ${P.ml}, tied ${P.md}`,`Words and passages read: ${Object.keys(P.best).length}/${D.length}`];
  LV.forEach(l=>{const d=byLv(l.n).filter(x=>P.best[x.id]!=null);if(d.length)lines.push(`${lvName(l.n)}: `+d.map(x=>`${x.isWord?x.word:l.sec==='b'?x.x:x.t||x.f} ${P.best[x.id]}`).join(', '))});
  try{await navigator.clipboard.writeText(lines.join('\n'));b.textContent='Copied'}catch(err){b.textContent='Copy failed'}setTimeout(()=>b.textContent='Copy progress',2000)};
-$('#preset').onclick=e=>{const b=e.target;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to reset';setTimeout(()=>{delete b.dataset.arm;b.textContent='Reset progress'},3000);return}
+$('#preset').onclick=e=>{const b=e.target;if(!b.dataset.arm){b.dataset.arm=1;b.textContent=Object.keys(P.own).length?'Tap again: points and Bolt’s things':'Tap again to reset';setTimeout(()=>{delete b.dataset.arm;b.textContent='Reset progress'},3000);return}
  delete b.dataset.arm;b.textContent='Reset progress';P=fresh();P.rs=Date.now();saveP();roundPending=S.bolt;renderMenu();renderPage();show('ready');if(isHome())renderHome()};
 addEventListener('pagehide',()=>{if(S.id)Sync.push(S.id,S.tok,{keep:true});dropRec();dropTake()});
 addEventListener('hashchange',()=>{const it=D.find(d=>'#'+d.id===location.hash);if(it&&(it!==cur||isHome()))go(it)});
 
 /* start */
+House.start({preview:PREVIEW,P:()=>P,save:saveP,get:()=>LS.get('echo.v3.house.'+pkey(),null),set:n=>LS.set('echo.v3.house.'+pkey(),n),say:houseSay,canSay:houseCan,hush:quiet,bolt:()=>S.bolt,race:()=>go(resume(),P.takes>0),home:renderHome,
+ back:()=>{if(!location.hash&&S.who&&!isHome()&&$('#modal').hidden)openHome()}});
 document.body.classList.toggle('noko',!S.ko);$('#kosel').value=S.ko?'1':'0';$('#ssel').value=S.slow?'1':'0';$('#bsel').value=S.bolt?'1':'0';
 cur=D.find(d=>'#'+d.id===location.hash)||home();roundPending=S.bolt;
 renderPage();show('ready');

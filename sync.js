@@ -10,7 +10,7 @@
   var copy = function (x) { return JSON.parse(JSON.stringify(x)); }, uid = function () { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); };
 
   /* base: what both sides had, local: this device, server: saved by another device since.
-     Points and counts add up, best scores keep the higher one, and where the reader is now follows this device. */
+     Points and counts add up, things that were bought are kept, best scores keep the higher one, and where the reader is now follows this device. */
   S.merge = function (base, local, server) {
     base = base || {}; local = local || {}; server = server || {};
     if ((local.rs || 0) !== (base.rs || 0) && (local.rs || 0) >= (server.rs || 0)) return copy(local);   /* reset on this device */
@@ -23,6 +23,8 @@
     out.days = each(function (k) { return add(bd[k], ld[k], sd[k]); }, bd, ld, sd);
     var lb = local.best || {}, sb = server.best || {};
     out.best = each(function (k) { return Math.max(n(lb[k]), n(sb[k])); }, lb, sb);
+    /* things bought for Bolt's house on either device are all kept */
+    out.own = Object.assign({}, server.own, local.own);
     var bt = base.tt || {}, lt = local.tt || {}, st = server.tt || {};
     if (lt.d && lt.d === st.d) { var bm = bt.d === lt.d ? bt.m || {} : {}; out.tt = { d: lt.d, m: each(function (k) { return add(bm[k], (lt.m || {})[k], (st.m || {})[k]); }, lt.m, st.m) }; }
     else out.tt = copy((lt.d || '') >= (st.d || '') ? lt : st);

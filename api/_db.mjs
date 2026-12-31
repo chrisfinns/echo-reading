@@ -87,6 +87,8 @@ export function clean(d) {
     takes: num(d.takes), rounds: num(d.rounds), real: num(d.real), hist: arr(d.hist, x => num(x, 100), 10), last: arr(d.last, res, 5),
     match: { n: Math.max(1, num(m.n)), res: arr(m.res, res, 5), my: arr(m.my, x => num(x, 100), 5), bot: arr(m.bot, x => num(x, 100), 5) },
     mw: num(d.mw), ml: num(d.ml), md: num(d.md) };
+  const own = map(d.own, /^[a-z]{2,16}$/, 1e5, 200);   /* Bolt's house: thing -> points paid */
+  if (Object.keys(own).length) o.own = own;
   if (ID.test(d.at)) o.at = d.at;
   if (d.rs) o.rs = num(d.rs, 1e14);
   return o;

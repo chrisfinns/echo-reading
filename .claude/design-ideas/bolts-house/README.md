@@ -17,6 +17,8 @@ The store plan for the next phase. Mock-ups only; nothing here is built.
 
 ## How it would be built
 
+**Built so far:** steps 1 to 4 and Bolt's room with its six things (`house.js`, `house-art.js`, `house.css` in the main folder). "New!" shows only when something can be bought that could not be at the last visit. The house appears after a reader's first sentence. Not built: the lab, the robots, the tower and the kitchen.
+
 **Points to spend are worked out, never stored.** Points to spend = all points earned, minus the price of everything owned. The hill keeps using all points earned, so spending cannot touch it, and points students already have count from day one.
 
 1. **Save what is owned.** Add one list to each student's progress: item and price paid. Keeping the price means changing prices later cannot take anything away.

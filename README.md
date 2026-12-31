@@ -13,6 +13,7 @@ Listen, say it back, hear yourself. Two sections of reading practice for young E
 - `voices.html`: samples of other computer voices, to delete once a voice is chosen
 - `pictures.html`: the teacher marks each picture OK, Redo or No picture; students only see approved ones
 - `review/`: recordings waiting for that check; the app only plays them on `index.html?preview=1`
+- `house.js`, `house-art.js`, `house.css`: Bolt's house, where points buy things for his room. Bought things are saved as `own` (thing and price paid); points to spend are worked out from that, so `pts` and the hill never go down. Only on the preview until `OPEN` in `house.js` is `true`. Its voice clips are in `b/`
 - `sync.js`: keeps a signed-in reader's progress the same on every device; reading still works offline
 - `teacher.html`: the teacher's page: every student's progress, adding students, new PINs, removing a student
 - `api/`: the small server behind those two (Vercel functions + Postgres). Tables are made on first use

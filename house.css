@@ -1,0 +1,116 @@
+/* Bolt's house (house.js): the little house on the hill of the home screen, and his room */
+
+/* ---------- on the hill: Bolt moves left; the house hangs from the top edge of the hill and moves with it ---------- */
+.home.hs{--k:1}
+.hs .hleft{transform:translate(calc(var(--k)*-108px),12px) scale(.82);transform-origin:50% 100%}
+.hh{position:absolute;z-index:2;left:50%;bottom:0;width:0;height:0}
+.hh>svg{position:absolute;overflow:visible;left:calc(var(--k)*-100px);top:calc(var(--k)*-215px);width:calc(var(--k)*300px);height:calc(var(--k)*265px);pointer-events:none}
+.hh [data-h]{pointer-events:all;cursor:pointer;outline:none}
+/* "you can tap me": a light edge and warm light behind the house. Soft and still when there is nothing to buy; brighter and breathing when there is */
+.hhalo{z-index:0}.hhalo>svg>g,.hh .lit{opacity:.6}
+.hcan .hhalo>svg>g{animation:hbreathe 3.4s ease-in-out infinite;opacity:1}.hcan .lit{opacity:1}
+@keyframes hbreathe{0%,100%{opacity:1}50%{opacity:.5}}
+/* under a finger: the house sinks and its light comes up */
+.hh .hbody{transform-box:fill-box;transform-origin:50% 100%;transition:transform .12s cubic-bezier(.3,1.4,.5,1)}
+.hh .press .hbody{transform:scale(.92)}
+.hhalo g.press{animation:none!important;opacity:1!important;filter:brightness(1.15) drop-shadow(0 0 5px #fff3cf)}
+/* it appears after the reader's first sentence */
+.hborn .hh .hbody{animation:hgrow .7s .9s cubic-bezier(.3,1.5,.5,1) both}.hborn .hhalo{animation:hlate .8s 1.5s both}
+@keyframes hgrow{from{transform:scale(0)}}@keyframes hlate{from{opacity:0}}
+/* words at the house, one at a time: Bolt's hello until the reader has been in, later "New!" */
+.htip{position:absolute;width:max-content;padding:8px 14px 9px;border:3px solid var(--bInk);border-radius:18px;background:#fffdf6;color:#2b2018;text-align:left;font:600 18px/1.25 var(--ui);transition:transform .12s;animation:htip .4s .5s cubic-bezier(.3,1.5,.5,1) both}
+.hborn .htip{animation-delay:1.7s}
+@keyframes htip{from{opacity:0;transform:translateY(10px) scale(.8)}}
+.htip svg{pointer-events:none}
+.htip .tail{position:absolute;top:100%;left:var(--t);width:30px;height:18px;margin-top:-1px;overflow:visible}
+.home .htip .ko{display:block;font-size:16px;font-weight:500;line-height:1.35}
+.htip.wide{font-size:16px;padding:5px 13px 6px}.htip.wide br{display:none}
+.htip.news{display:flex;align-items:center;gap:7px;min-height:50px;padding:4px 10px 5px 7px}.htip.news .hcoin{width:30px;height:30px}
+.htip.press{transform:scale(.94)}
+.hh [data-h]:focus-visible .hit{stroke:var(--ink);stroke-width:3}
+@media(max-height:760px){.home.hs{--k:.8;--room:586px}} /* the hill stops a little lower, to leave sky for the words at the house */
+@media(max-height:600px){.home.hs{--k:.62;--room:480px}}
+@media(max-height:480px){.home.hs{--k:.45;--room:400px}}
+
+/* ---------- inside ---------- */
+#hroom{position:fixed;inset:0;z-index:30;overflow:hidden;background:#648a99;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+body.inhouse{overflow:hidden}
+#hstage{position:absolute;inset:0;overflow:hidden}
+#hstage.fade{animation:henter .28s ease-out}
+@keyframes henter{from{opacity:0;transform:scale(.96)}}
+#hworld{position:absolute;left:0;top:0;width:390px;transform-origin:0 0}
+#hworld.move{transition:transform .32s cubic-bezier(.3,.9,.4,1)}
+#hworld>svg{display:block;width:390px;height:auto;overflow:visible}
+@media(prefers-color-scheme:dark){#hworld{filter:brightness(.88)}}
+#hworld [data-item]{cursor:pointer;outline:none}
+#hworld [data-bolt]{pointer-events:none}
+#hworld .hin{transform-box:fill-box;transform-origin:50% 100%;transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
+#hworld .sel>.hin{transform:scale(1.07)}
+#hworld .press>.hin{transform:scale(.96)}
+#hworld .nudge>.hin{animation:hnudge 3.6s 1s ease-in-out infinite}
+@keyframes hnudge{0%,16%,100%{transform:none}4%{transform:rotate(-3deg)}8%{transform:rotate(3deg)}12%{transform:rotate(-2deg)}}
+#hworld .hop>.hin{animation:hhop .55s cubic-bezier(.3,1.4,.5,1)}
+@keyframes hhop{35%{transform:translateY(-22px)}}
+#hworld [data-item]:focus-visible>.hin{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 2px #fff)}
+
+.htop{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 0;pointer-events:none}
+.htop>*{pointer-events:auto;height:60px;border-radius:20px;background:var(--bg);color:var(--ink);display:flex;align-items:center}
+.hback{gap:6px;padding:0 12px 0 10px;box-shadow:0 4px 0 rgba(10,20,25,.4);transition:transform .08s,box-shadow .08s}
+.hback:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(10,20,25,.4)}
+.hback svg.i{width:26px;height:26px;stroke-width:2.6}
+.hback .to{width:40px;height:44px;display:grid;place-items:center}.hback .to svg{width:100%;height:100%;display:block}
+.htop .hpot{gap:9px;padding:0 14px 0 11px;pointer-events:none}
+.hcoin{width:34px;height:34px;flex:none;display:block}
+.hpot b{display:block;font:600 24px/1.05 var(--ui);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.hpot div>span{display:block;font-size:14px;line-height:1.25;white-space:nowrap}
+.hpot .ko{color:var(--ink);font-size:14px}
+
+/* ---------- the panel: what is still hiding, or a card ---------- */
+#hpanel{position:absolute;z-index:2;left:0;right:0;bottom:0;background:var(--bg);border-radius:26px 26px 0 0;padding:16px max(16px,calc(50vw - 230px)) calc(18px + env(safe-area-inset-bottom,0px))}
+#hpanel.rise{animation:hup .24s ease-out}
+@keyframes hup{from{transform:translateY(26px);opacity:.3}}
+#hpanel .ko{font-size:16px;color:var(--mute)}
+.hline{margin:0;text-align:center;font:600 22px/1.3 var(--ui)}
+.hline .ko{font-weight:400}
+.hline small{display:block;margin-top:4px;font-size:18px;font-weight:400}
+.hbar{height:14px;border-radius:7px;background:var(--rule);overflow:hidden}
+.hbar i{display:block;height:100%;border-radius:7px;background:var(--sun);box-shadow:inset 0 0 0 1.5px var(--sunShade)}
+.hrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;position:relative;min-height:124px}
+.hbig{position:relative;width:124px;height:124px;border-radius:20px;display:grid;place-items:center;overflow:hidden;background:#456977}
+.hbig svg{grid-area:1/1;width:104px;height:104px;display:block}
+.hq{font:600 25px/1.15 var(--ui);letter-spacing:-.015em;margin:0;padding-right:44px}
+.hq .ko{display:block;font-weight:400;letter-spacing:0;margin-top:2px}
+.hsay{display:flex;gap:10px;align-items:center;text-align:left;min-height:60px;width:100%;margin-top:4px}
+.hsay svg.i{width:30px;height:30px;color:var(--you);stroke-width:2}
+.hsay b{display:block;font:400 22px/1.2 var(--read)}
+.hsay .ko{display:block;line-height:1.35}
+.hsay:active{opacity:.7}
+.hmine .hsay{margin:0}.hmine .hsay b{font-size:28px;font-weight:700;line-height:1.1}
+.hnow{font-size:18px;line-height:1.35;margin:2px 0 0;padding-left:40px}
+div.hsay+.hnow{padding-left:0!important}
+.hx{position:absolute;right:-8px;top:-8px;width:52px;height:52px;display:grid;place-items:center;color:var(--mute)}
+.hx svg.i{width:26px;height:26px;stroke-width:2.4}
+.hmain{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:76px;margin-top:14px;padding:6px 20px;background:var(--sun);color:var(--sunInk);border-radius:22px;box-shadow:0 6px 0 var(--sunShade);font:600 26px/1.15 var(--ui);text-align:left;transition:transform .08s,box-shadow .08s}
+.hmain:active{transform:translateY(4px);box-shadow:0 2px 0 var(--sunShade)}
+.hmain.mid{justify-content:center}
+#hpanel .hmain .ko{display:block;font-size:17px;font-weight:500;color:inherit;margin-top:2px}
+.hmain>svg.i{width:32px;height:32px}
+.hcost{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hneed{margin-top:12px}
+.hneed p{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 7px;font-size:18px;font-weight:500;line-height:1.3}
+.hneed p>span:first-child{flex:1}.hneed p .ko{font-weight:400;display:block}
+.hneed .hcost{font:600 20px/1 var(--ui)}.hneed .hcost .hcoin{width:26px;height:26px}
+#hroom :focus-visible{outline-color:var(--you)}
+@media(max-height:700px),(max-width:350px){
+ #hpanel{padding-top:10px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+ .hline{font-size:19px}.hline small{font-size:16px;margin-top:2px}
+ .hrow{min-height:92px;gap:12px}.hbig{width:92px;height:92px}.hbig svg{width:78px;height:78px}
+ .hq{font-size:21px}.hsay{margin-top:0;gap:8px}.hsay b{font-size:20px}.hsay svg.i{width:26px;height:26px}.hmine .hsay b{font-size:23px}.hnow{font-size:16px;padding-left:34px}
+ .hmain{min-height:72px;margin-top:10px;font-size:24px}.hneed{margin-top:8px}.hneed p{font-size:16px;margin-bottom:5px}
+}
+/* a phone on its side: the card stands beside the room */
+@media(max-height:480px) and (min-width:560px){
+ #hpanel{left:auto;top:0;width:46%;padding-left:20px;padding-right:calc(20px + env(safe-area-inset-right,0px));border-radius:26px 0 0 26px;display:grid;align-content:center;overflow-y:auto}
+ .htop{right:46%;padding-left:calc(14px + env(safe-area-inset-left,0px))}.hx{right:-4px}
+}
+@media(prefers-reduced-motion:reduce){#hstage,#hworld,#hworld *,#hpanel,.hs *{animation:none!important;transition:none!important}}
