@@ -11,7 +11,7 @@ Last updated: 31 December 2026. Work is on the branch `claude/ecstatic-hawking-h
 - Beginner section: 12 units, 120 sentences, all with Korean. Levels 1 to 5 are now Intermediate.
 - Name and PIN sign-in, with progress saved online, and a teacher page for adding students and new PINs. It links to recording, the audio check and the picture check, and they link back.
 - Home screen: points as a hill with Bolt on top. The covered text on small phones is fixed.
-- Pictures for all 120 Beginner sentences
+- Pictures for all 120 Beginner sentences: 116 approved by the teacher, 4 redrawn. Pikachu himself cannot be used (copyright).
 - Recording page: a whole unit in one take, or line by line. Tested with recorded voices, not yet with a real microphone.
 - `tools/cut-take.mjs` turns one take into finished clips. Tested on two pretend takes with repeats, a cough, a skipped word and background noise.
 - All 120 Beginner sentences and their 167 words in the Heart voice, until the teacher's own recordings replace them. Intermediate stays in Michael's voice (the teacher's decision).
@@ -21,7 +21,7 @@ Last updated: 31 December 2026. Work is on the branch `claude/ecstatic-hawking-h
 
 - [ ] Record Unit 1 in one take
 - [ ] Check Beginner in the Heart voice on `audit.html`. Listen closely to no, know, he and who.
-- [ ] Check the Unit 1 pictures on `pictures.html` and paste the results
+- [ ] Check the four new pictures on `pictures.html`: What's your name?, I like Pikachu., Can you help me? and I'm not scared.
 - [ ] Remove the test student "ZZ Test" on `teacher.html`
 - [ ] Try one unit with a real student. The word check has only been tested with computer voices.
 - [ ] Decide when to update the public site
