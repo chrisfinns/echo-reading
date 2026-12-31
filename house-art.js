@@ -180,7 +180,7 @@
   function aura(id, x, y, s) {
     const t = tierNo(id); if (t < 2) return '';
     ghost = t === 3 ? '#ffc83d' : '#b678ff'; const a = DRAW[id][3](); ghost = null;
-    return `<g class="haura t${t}"><g filter="url(#hAura)" opacity="${t === 3 ? .92 : .8}"><g transform="translate(${x} ${y}) scale(${s})">${a}</g></g>${t === 3 ? flat(spark(x - 50 * s, y - 124 * s, 10) + spark(x + 58 * s, y - 100 * s, 8) + spark(x + 38 * s, y - 146 * s, 7) + spark(x - 64 * s, y - 62 * s, 7), '#fff') : ''}</g>`;
+    return `<g class="haura t${t}"><g filter="url(#hAura)" opacity="${t === 3 ? .46 : .42}"><g transform="translate(${x} ${y}) scale(${s})">${a}</g></g>${t === 3 ? flat(spark(x - 50 * s, y - 124 * s, 10) + spark(x + 58 * s, y - 100 * s, 8) + spark(x + 38 * s, y - 146 * s, 7) + spark(x - 64 * s, y - 62 * s, 7), '#fff') : ''}</g>`;
   }
 
   /* one place on the shelf, 150 x 196: an arch, the board, and under it a strip in the tier's color where the price or the name goes.
