@@ -52,6 +52,8 @@ The teacher wants 30, with the more epic ones costing more, and a helper should 
 
 The teacher asked for a pulsing aura on the epics, to sell their status. One color for each rarity: epics purple, legends gold with sparkles. Soft and see-through: about 45% at its strongest, and it fades to nothing before the edge of the arch, with no hard line. Each epic in its own color was tried first; the teacher prefers one color per rarity. What is behind it stays dark (midnight for epics, dark amber for legends): on a similar shade the glow cannot be seen, and on white the teacher found it cheap. The glow follows the robot's own shape, also around its shadow, and stands still for people who turn motion off (`aura` in `house-art.js`).
 
+**The house and the lab's door on the hill** use the same idea to say "tap me": a warm light that pulses behind them and fades to nothing. The teacher turned down the earlier version, a thin pale outline: "The house should have a clicking aura not just outline."
+
 All 30 cost 54,500 points: about 136 matches, or 10 to 20 weeks at one or two matches a day. The lab is 1,200. Check against real students' points.
 
 ## Chosen: concept 1, the Secret Lab

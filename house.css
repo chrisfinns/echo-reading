@@ -6,10 +6,11 @@
 .hh{position:absolute;z-index:2;left:50%;bottom:0;width:0;height:0}
 .hh>svg{position:absolute;overflow:visible;left:calc(var(--k)*-100px);top:calc(var(--k)*-215px);width:calc(var(--k)*300px);height:calc(var(--k)*265px);pointer-events:none}
 .hh [data-h]{pointer-events:all;cursor:pointer;outline:none}
-/* "you can tap me": a light edge and warm light behind the house. Soft and still when there is nothing to buy; brighter and breathing when there is */
-.hhalo{z-index:0}.hhalo>svg>g,.hh .lit{opacity:.6}
-.hcan .hhalo>svg>g{animation:hbreathe 3.4s ease-in-out infinite;opacity:1}.hcan .lit{opacity:1}
-@keyframes hbreathe{0%,100%{opacity:1}50%{opacity:.5}}
+/* "you can tap me": a soft light that pulses behind the house and fades to nothing, never a line around it. Calmer when there is nothing to buy */
+.hhalo{z-index:0}.hh .lit{opacity:.6}.hcan .lit{opacity:1}
+.hhalo>svg{--lo:.1;--hi:.6;opacity:var(--hi);transform-origin:53% 72%;animation:hpulse 2.4s ease-in-out infinite}.hhalo>[data-halo=lab]{transform-origin:18% 85%}
+.hcan .hhalo>svg{--lo:.12;--hi:.9}
+@keyframes hpulse{0%,100%{opacity:var(--lo);transform:scale(.96)}50%{opacity:var(--hi);transform:scale(1.07)}}
 /* the lab's door: it grows out of the hill, then bounces until it has been opened */
 .hh .hnew,.hh .hcall{transform-box:fill-box;transform-origin:50% 100%}
 .hh .hnew{animation:hgrow .7s .3s cubic-bezier(.3,1.5,.5,1) both,hcall 2.8s 1.6s ease-in-out infinite}.hh .hcall{animation:hcall 2.8s 1.4s ease-in-out infinite}
@@ -17,7 +18,7 @@
 /* under a finger: the house sinks and its light comes up */
 .hh .hbody{transform-box:fill-box;transform-origin:50% 100%;transition:transform .12s cubic-bezier(.3,1.4,.5,1)}
 .hh .press .hbody{transform:scale(.92)}
-.hhalo g.press{animation:none!important;opacity:1!important;filter:brightness(1.15) drop-shadow(0 0 5px #fff3cf)}
+.hhalo svg.press{animation:none!important;opacity:1!important;transform:scale(1.1)}
 /* it appears after the reader's first sentence */
 .hborn .hh .hbody{animation:hgrow .7s .9s cubic-bezier(.3,1.5,.5,1) both}.hborn .hhalo{animation:hlate .8s 1.5s both}
 @keyframes hgrow{from{transform:scale(0)}}@keyframes hlate{from{opacity:0}}
