@@ -17,7 +17,7 @@ The store plan for the next phase. Mock-ups only; nothing here is built.
 
 ## How it would be built
 
-**Built so far:** steps 1 to 4 and Bolt's room with its six things (`house.js`, `house-art.js`, `house.css` in the main folder). "New!" shows only when something can be bought that could not be at the last visit. The house appears after a reader's first sentence. Not built: the lab, the robots, the tower and the kitchen.
+**Built so far:** the house on the hill, Bolt's room with its six things, the lab with its door on the hill, and all 30 robots (`house.js`, `house-art.js`, `house.css` in the main folder). "New!" shows only when something can be bought that could not be at the last visit. The house appears after a reader's first sentence. The robots are drawn in `robots.js`, with sheets in `robots30.png` and `robots30-shadows.png`; the app's copy is in `house-art.js`. Not built: the tower and the kitchen.
 
 **Points to spend are worked out, never stored.** Points to spend = all points earned, minus the price of everything owned. The hill keeps using all points earned, so spending cannot touch it, and points students already have count from day one.
 
@@ -39,20 +39,18 @@ A round earns about 60 to 100 points, and the same sentence earns little after t
 
 The teacher expects one or two matches a day, so 400 to 800 points. At the proposed prices the rooms (13,200), all 24 robots (8,400) and the furniture (1,050) come to 22,650 points: about 57 matches, or four to eight weeks.
 
-## How many robots (proposed, not decided)
+## The 30 robots (decided)
 
-Five is too few to be exciting. Plan for 24 at launch in four sets of 6, with new sets added later.
+The teacher wants 30, with the more epic ones costing more, and a helper should take one or two matches, and a legend about two weeks.
 
-| Set | Opens with | Price for each robot | Whole set |
+| Tier | Robots | Points each | Matches at 400 |
 |---|---|---|---|
-| 1 | the lab | about 150 | 900 |
-| 2 | the second room | about 250 | 1,500 |
-| 3 | the third room | about 400 | 2,400 |
-| 4 | the fourth room | about 600 | 3,600 |
+| Helper | 10 | 500 | 1 or 2 |
+| Super | 10 | 800 | 2 |
+| Epic | 7 | 2,500 | about 6 |
+| Legend | 3 | 8,000 | 20 (about two weeks) |
 
-All 24 cost about 8,400 points. At a guess of 300 points a day that is 28 days of reading, before the lab, rooms and furniture. Check the guess against real students first.
-
-24 robots also makes two for each of the 12 Beginner units, so a robot's line can use a sentence from that unit ("I can jump.").
+All 30 cost 54,500 points: about 136 matches, or 10 to 20 weeks at one or two matches a day. The lab is 1,200. Check against real students' points.
 
 ## Chosen: concept 1, the Secret Lab
 

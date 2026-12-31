@@ -19,7 +19,7 @@ Last updated: 31 December 2026. Work is on the branch `claude/ecstatic-hawking-h
 
 ## Waiting for the teacher
 
-- [ ] Try Bolt's room on the preview, and check its 13 clips on the audit page (Bolt's house)
+- [ ] Try Bolt's room, the lab and the robots on the preview, and check their 75 clips on the audit page (Bolt's house)
 - [ ] Record Unit 1 in one take
 - [ ] Check Beginner in the Heart voice on `audit.html`. Listen closely to no, know, he and who.
 - [ ] Remove the test student "ZZ Test" on `teacher.html`
@@ -32,12 +32,13 @@ Students see "Coming soon" in Beginner until recordings are approved. If the tea
 
 - [ ] Put approved recordings and pictures live: `python3 tools/publish.py results.txt`
 - [ ] Cut the teacher's take: `node tools/cut-take.mjs <file> u1 --save`
-- [ ] Bolt's house, next part: the lab and the robots (1,200 points), after real students have tried the first room
+- [x] The lab (1,200 points) and 30 robots: Helper 500, Super 800, Epic 2,500, Legend 8,000. On the preview
+- [ ] Bolt's house, later: the tower and the kitchen, after real students have tried the lab
 - [ ] Delete `voices.html` once the voices are settled
 
 ## Bolt's house (the points store)
 
-The plan, the teacher's decisions and the tappable mock-up (`lab.html`) are in `.claude/design-ideas/bolts-house/`. The first part is built: the house on the hill and Bolt's room with six things to buy (`house.js`, `house-art.js`, `house.css`). It only shows with `?preview=1`. To show it to everyone, set `OPEN` to `true` in `house.js`, after its 13 voice clips are approved on the audit page.
+The plan, the teacher's decisions and the tappable mock-up (`lab.html`) are in `.claude/design-ideas/bolts-house/`. Built: the house on the hill, Bolt's room with six things to buy, and the lab under the hill with a shelf of 30 robots (`house.js`, `house-art.js`, `house.css`). It only shows with `?preview=1`. To show it to everyone, set `OPEN` to `true` in `house.js`, after its 75 voice clips are approved on the audit page.
 
 ## Ideas, not agreed yet
 
