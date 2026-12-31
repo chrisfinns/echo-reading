@@ -35,6 +35,8 @@ A round earns about 60 to 100 points, and the same sentence earns little after t
 
 **Measured, 31 December.** The teacher got about 400 points for one good match of 5 rounds. By the scoring rules a perfect match on five different sentences gives about 600, and about 420 if the same sentence is read every round, because only the first three tries a day count in full. A reader who scores around 70 gets 300 to 450. So the lab (800) is only two matches, and everything drawn so far (8,250) is about 20. Proposed, not decided: lab 1,200, tower 4,000, kitchen 8,000, with furniture and first robots unchanged so the first match still buys something.
 
+The teacher expects one or two matches a day, so 400 to 800 points. At the proposed prices the rooms (13,200), all 24 robots (8,400) and the furniture (1,050) come to 22,650 points: about 57 matches, or four to eight weeks.
+
 ## How many robots (proposed, not decided)
 
 Five is too few to be exciting. Plan for 24 at launch in four sets of 6, with new sets added later.
