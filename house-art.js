@@ -177,11 +177,14 @@
   const tierNo = id => TIERS.findIndex(t => t.id === ROBOTS.find(q => q.id === id).tier);
   const spark = (x, y, r) => `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}z`;
   /* one glow color for each rarity: epic purple, legend gold. What is behind is dark: on a pale color the glow looks cheap, on a similar shade it cannot be seen */
-  function aura(id, x, y, s) {
+  function aura(id, x, y, s, edge = g => g) {
     const t = tierNo(id); if (t < 2) return '';
     ghost = t === 3 ? '#ffc83d' : '#b678ff'; const a = DRAW[id][3](); ghost = null;
-    return `<g class="haura t${t}"><g filter="url(#hAura)" opacity="${t === 3 ? .46 : .42}"><g transform="translate(${x} ${y}) scale(${s})">${a}</g></g>${t === 3 ? flat(spark(x - 50 * s, y - 124 * s, 10) + spark(x + 58 * s, y - 100 * s, 8) + spark(x + 38 * s, y - 146 * s, 7) + spark(x - 64 * s, y - 62 * s, 7), '#fff') : ''}</g>`;
+    return `<g class="haura t${t}">${edge(`<g filter="url(#hAura)" opacity="${t === 3 ? .46 : .42}"><g transform="translate(${x} ${y}) scale(${s})">${a}</g></g>`)}${t === 3 ? flat(spark(x - 50 * s, y - 124 * s, 10) + spark(x + 58 * s, y - 100 * s, 8) + spark(x + 38 * s, y - 146 * s, 7) + spark(x - 64 * s, y - 62 * s, 7), '#fff') : ''}</g>`;
   }
+
+  /* lets the glow fade out before the edge of the arch, so there is no hard line */
+  const soft = s => { const id = 'sl' + (++n); return `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="150" height="196"><path d="M17 230V70Q17 19 75 19T133 70V230z" fill="#fff" filter="url(#hSoft)"/></mask><g mask="url(#${id})">${s}</g>`; };
 
   /* one place on the shelf, 150 x 196: an arch, the board, and under it a strip in the tier's color where the price or the name goes.
      Side by side they make one long shelf. card = only the arch and the board, for a small picture.
@@ -191,7 +194,7 @@
     const d = 'M9 160V62Q9 8 75 8T141 62V160z';
     const open = `<svg viewBox="0 0 150 ${card ? 171 : BAY}" aria-hidden="true">`, cut = split && tier > 1 ? '</svg>' + open : '', f = id && ROBOTS.find(q => q.id === id).fit;
     return open + flat('M0 0H150V160H0z', '#1f4a55') + flat('M3 160V62Q3 2 75 2T147 62V160z', '#183d47') + flat(d, lit ? (tier === 2 ? '#17123a' : '#f4cd92') : '#112c33')
-      + (tier === 3 ? legendLight(d, lit) : lit ? clip(d, flat('M9 160V84L120 160z', tier === 2 ? '#110d2d' : '#e6b06c')) : '') + cut + (id && tier > 1 ? clip('M5 160V64Q5 9 75 9T145 64V160z', aura(id, 75 + f[1], 160, f[0])) : '') + cut + (id ? inBox(id, state || (lit ? 'built' : 'shadow')) : '')
+      + (tier === 3 ? legendLight(d, lit) : lit ? clip(d, flat('M9 160V84L120 160z', tier === 2 ? '#110d2d' : '#e6b06c')) : '') + cut + (id && tier > 1 ? aura(id, 75 + f[1], 160, f[0], soft) : '') + cut + (id ? inBox(id, state || (lit ? 'built' : 'shadow')) : '')
       + flat('M0 160H150V167H0z', W[2]) + flat(`M0 167H150V${BAY}H0z`, STRIP[tier]) + '</svg>';
   }
 
