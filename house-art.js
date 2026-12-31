@@ -176,10 +176,12 @@
   /* the glow around an epic or a legend: its own shape in one color, made soft by the filter #hAura (in house.js). It pulses in house.css */
   const tierNo = id => TIERS.findIndex(t => t.id === ROBOTS.find(q => q.id === id).tier);
   const spark = (x, y, r) => `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}z`;
+  /* an epic glows in its own main color (the yellow digger in orange). Legends all glow gold, so gold always means legend */
+  const AURA = { mo: '#a77bff', dozer: '#ff9638', spike: '#45d39a', storm: '#5c9dff', hutch: '#ff7583', gigi: '#d583ff', willa: '#7fd0ff' };
   function aura(id, x, y, s, lit) {
     const t = tierNo(id); if (t < 2) return '';
-    ghost = t === 3 ? (lit ? '#fff3b8' : '#ffb81f') : lit ? '#e3c4ff' : '#a566ff'; const a = DRAW[id][3](); ghost = null;
-    return `<g class="haura t${t}"><g filter="url(#hAura${t})"><g transform="translate(${x} ${y}) scale(${s})">${a}</g></g>${t === 3 ? flat(spark(x - 50 * s, y - 124 * s, 10) + spark(x + 58 * s, y - 100 * s, 8) + spark(x + 38 * s, y - 146 * s, 7) + spark(x - 64 * s, y - 62 * s, 7), '#fff') : ''}</g>`;
+    ghost = AURA[id] || (lit ? '#fff3b8' : '#ffc33d'); const a = DRAW[id][3](); ghost = null;
+    return `<g class="haura t${t}"><g filter="url(#hAura)" opacity=".75"><g transform="translate(${x} ${y}) scale(${s})">${a}</g></g>${t === 3 ? flat(spark(x - 50 * s, y - 124 * s, 10) + spark(x + 58 * s, y - 100 * s, 8) + spark(x + 38 * s, y - 146 * s, 7) + spark(x - 64 * s, y - 62 * s, 7), '#fff') : ''}</g>`;
   }
 
   /* one place on the shelf, 150 x 196: an arch, the board, and under it a strip in the tier's color where the price or the name goes.
@@ -189,8 +191,8 @@
   function bay({ lit = false, tier = 0, id, state, card, split } = {}) {
     const d = 'M9 160V62Q9 8 75 8T141 62V160z';
     const open = `<svg viewBox="0 0 150 ${card ? 171 : BAY}" aria-hidden="true">`, cut = split && tier > 1 ? '</svg>' + open : '', f = id && ROBOTS.find(q => q.id === id).fit;
-    return open + flat('M0 0H150V160H0z', '#1f4a55') + flat('M3 160V62Q3 2 75 2T147 62V160z', '#183d47') + flat(d, lit ? (tier === 2 ? '#5a37a8' : '#f4cd92') : '#112c33')
-      + (tier === 3 ? legendLight(d, lit) : lit ? clip(d, flat('M9 160V84L120 160z', tier === 2 ? '#492a8f' : '#e6b06c')) : '') + cut + (id && tier > 1 ? clip('M5 160V64Q5 9 75 9T145 64V160z', aura(id, 75 + f[1], 160, f[0], lit)) : '') + cut + (id ? inBox(id, state || (lit ? 'built' : 'shadow')) : '')
+    return open + flat('M0 0H150V160H0z', '#1f4a55') + flat('M3 160V62Q3 2 75 2T147 62V160z', '#183d47') + flat(d, lit ? (tier === 2 ? '#2f2a63' : '#f4cd92') : '#112c33')
+      + (tier === 3 ? legendLight(d, lit) : lit ? clip(d, flat('M9 160V84L120 160z', tier === 2 ? '#272253' : '#e6b06c')) : '') + cut + (id && tier > 1 ? clip('M5 160V64Q5 9 75 9T145 64V160z', aura(id, 75 + f[1], 160, f[0], lit)) : '') + cut + (id ? inBox(id, state || (lit ? 'built' : 'shadow')) : '')
       + flat('M0 160H150V167H0z', W[2]) + flat(`M0 167H150V${BAY}H0z`, STRIP[tier]) + '</svg>';
   }
 

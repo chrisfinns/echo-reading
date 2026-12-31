@@ -50,7 +50,7 @@ The teacher wants 30, with the more epic ones costing more, and a helper should 
 | Epic | 7 | 2,500 | about 6 |
 | Legend | 3 | 8,000 | 20 (about two weeks) |
 
-The teacher asked for a pulsing aura on the epics, to sell their status. Epics glow purple; legends glow gold, a little stronger, with sparkles, so they still rank on top. The glow follows the robot's own shape, also around its shadow, and stands still for people who turn motion off (`aura` in `house-art.js`).
+The teacher asked for a pulsing aura on the epics, to sell their status. Each epic glows in its own main color, soft and see-through (the teacher asked for softer, fainter, and matching the robot; all purple was compared and looked flat). Legends all glow gold with sparkles, which the teacher likes, so gold always means legend. The glow follows the robot's own shape, also around its shadow, and stands still for people who turn motion off (`aura` in `house-art.js`).
 
 All 30 cost 54,500 points: about 136 matches, or 10 to 20 weeks at one or two matches a day. The lab is 1,200. Check against real students' points.
 
