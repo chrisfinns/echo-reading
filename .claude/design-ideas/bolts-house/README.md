@@ -33,6 +33,8 @@ Order: the living room with a few pieces of furniture first, tried with real stu
 
 A round earns about 60 to 100 points, and the same sentence earns little after three tries on one day, so students cannot farm one line. Prices should give a new student something in the first session and make a room take about a week. Check them against real students' points on the teacher page before launch.
 
+**Measured, 31 December.** The teacher got about 400 points for one good match of 5 rounds. By the scoring rules a perfect match on five different sentences gives about 600, and about 420 if the same sentence is read every round, because only the first three tries a day count in full. A reader who scores around 70 gets 300 to 450. So the lab (800) is only two matches, and everything drawn so far (8,250) is about 20. Proposed, not decided: lab 1,200, tower 4,000, kitchen 8,000, with furniture and first robots unchanged so the first match still buys something.
+
 ## How many robots (proposed, not decided)
 
 Five is too few to be exciting. Plan for 24 at launch in four sets of 6, with new sets added later.
