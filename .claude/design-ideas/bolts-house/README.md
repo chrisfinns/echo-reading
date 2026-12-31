@@ -8,7 +8,7 @@ The store plan for the next phase. Mock-ups only; nothing here is built.
 - Three things to save up for: new rooms, furniture and a toy collection.
 - Rooms are the big prizes. Furniture and toys are quick wins.
 - The hill shows every point ever earned. It never shrinks when points are spent.
-- Things not bought yet are a mystery: a dotted outline or a very faded silhouette. A coloring-book version, with clear outlines, was turned down.
+- Things not bought yet are a clear shadow: the exact shape, flat and pale, with no inner detail. A coloring-book version, with drawn outlines, was turned down.
 - Students buy the lab with points. Nothing in the house ever earns points; only reading does.
 - The robots live on a robot shelf that scrolls. The next part shows at the edge, because young children may not scroll unless they can see more.
 - The look is slightly older than the first drawings.
@@ -54,7 +54,7 @@ All 24 cost about 8,400 points. At a guess of 300 points a day that is 28 days o
 
 **The door and the changing hill.** Tested on the real home screen at 85, 1,320 and 24,000 points and on four screen sizes (`hill-door.png`, `door.js`). Only the height of the hill changes, not its curve, so the house and door are one drawing hung from the top edge of the hill and move with it. The one tight spot is a low hill, where the door almost touches the points number: start the low hill about 20px higher, and use a smaller door on the smallest phones.
 
-**Mysteries:** three strengths in `fade.png` (`fade.js`), waiting for the teacher's choice. Each is made from the real robot by a filter, so new robots need no extra drawing.
+**Mysteries: clear shadow.** The teacher chose A in `fade.png` (`fade.js`): the exact shape in one flat, pale color. Building a robot turns the shadow into color. It is made from the real robot by a filter, so new robots need no extra drawing.
 
 `concepts.js` draws all three, and needs `bolt.js`.
 

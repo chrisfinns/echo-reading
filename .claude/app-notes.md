@@ -22,7 +22,7 @@ Designers that suit it: `andy-j-pizza` (ideas and characters), `zenvironments` (
 - Voices and art should feel gentle enough for children.
 - Show three or four concepts first, then make mock-ups of the one the teacher picks.
 - Art should feel slightly older: right for 8 and 9, still fine for 6. Go easy on smiley furniture, pink and baby pastels.
-- Bolt's house: things not bought yet are a mystery, a dotted outline or a very faded silhouette, so nobody can tell what they are. The first house on the hill looked amateurish: a flat, even box with matching windows.
+- Bolt's house: the teacher chose the Secret Lab (see `.claude/design-ideas/bolts-house/`). Things not bought yet are a clear shadow: the exact shape, flat and pale, with no inner detail. The first house on the hill looked amateurish: a flat, even box with matching windows.
 - The designers in `.claude/designers/` are visual taste. Their work may not be good design for an app screen.
 
 ## When two good ideas clash
