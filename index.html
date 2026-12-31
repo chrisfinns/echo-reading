@@ -311,12 +311,13 @@ body.athome .menu,body.atunits .menu{margin-left:auto}
 .home .race:active{transform:translateY(5px);box-shadow:0 2px 0 var(--sunShade)}
 .home .race svg{width:34px;height:34px;flex:none}
 .home .race .ko{display:block;font-size:17px;font-weight:500;margin-top:2px}
-.home .pick{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:48px;margin:22px auto 0;padding:0 18px;border:2px solid var(--crest);border-radius:99px;font-size:17px;font-weight:500}
-.home .pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home .pick{display:inline-flex;align-items:center;gap:10px;max-width:100%;min-height:48px;margin:18px auto 0;padding:6px 22px;line-height:1.25;text-align:center;border:2px solid var(--crest);border-radius:99px;font-size:17px;font-weight:500}
+.home .pick .pt{min-width:0}.home .pick .pt>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.home .pick .ko{font-size:16px;font-weight:400}
 .home .pick svg{width:20px;height:20px;flex:none}
 .home :focus-visible,body.athome .menu:focus-visible{outline-color:var(--ink)}.home .hill :focus-visible{outline-color:#fff}
 @media(max-height:760px){.home{--bw:124px;--num:70px;--room:560px}.home .hill{padding-bottom:12px}.home .pn.long{--num:56px}.home .hill .race{margin-top:calc(14px + var(--up)*.38)}.home .race{min-height:72px;font-size:25px}.home .pick{margin-top:17px}.home .hello{font-size:32px}.home .hello .ko{font-size:21px}}
-@media(max-height:600px){.home{--bw:88px;--num:56px;--room:480px}.home .hill{padding-top:28px}.home .pl2{margin-top:2px}.home .hill .race{margin-top:8px}.home .race{min-height:64px}.home .pick{margin-top:14px;min-height:44px}}
+@media(max-height:600px){.home{--bw:88px;--num:56px;--room:480px}.home .hill{padding-top:28px}.home .pl2{margin-top:2px}.home .hill .race{margin-top:8px}.home .race{min-height:64px}.home .pick{margin-top:14px;min-height:48px;padding-block:3px}.home .pick .ko{font-size:15px}}
+@media(max-width:350px){.home .pick{font-size:15.5px;padding-inline:12px;gap:6px}}
 @media(max-height:480px){.home{--bw:62px;--num:44px;--room:400px}.home .hill{padding-top:18px}.home .pl2{min-height:30px;font-size:17px}.home .td{font-size:15px}.home .race{min-height:56px;font-size:22px}.home .race .ko{font-size:14px}.home .hello{font-size:26px}.home .hello .ko{font-size:18px;margin-top:2px}}
 @media(prefers-reduced-motion:reduce){.home .hill{transition:none}.home .bb.hop{animation:none}}
 /* choosing a unit */
@@ -930,7 +931,7 @@ function renderHome(){if(bodyHas('atunits')){renderUnits();return}
  <div class="hill" style="--s:${hillAt(from)}">${fresh0?'<h1 class="hello">I’m Bolt!<span class="ko">안녕! 나는 볼트야.</span></h1>'
  :`<h1 class="pn${P.pts>99999?' long':''}" id="hpts" aria-label="${fmt(P.pts)} points">${fmt(from)}</h1><p class="pl2"><span>points <span class="ko">점수</span></span>${td?`<span class="td">+${fmt(td)} today <span class="ko">오늘</span></span>`:''}</p>`}
  <button class="race" data-a="resume">${PLAY}<span>${fresh0?'Start!<span class="ko">시작</span>':S.bolt?'Race Bolt!<span class="ko">볼트와 시합하기</span>':'Read!<span class="ko">읽기</span>'}</span></button>
- <button class="pick" id="pickB" aria-label="Choose a unit. Now: ${l.label}, ${esc(l.name)}"><span>${l.label} · ${S.ko?`<span class="ko">${esc(l.ko)}</span>`:esc(l.name)}</span><svg class="i" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></button></div>`;
+ <button class="pick" id="pickB" aria-label="Choose a unit. Now: ${l.label}, ${esc(l.name)}"><span class="pt"><span>${l.label} · ${esc(l.name)}</span>${l.ko?`<span class="ko">${esc(l.ko)}</span>`:''}</span><svg class="i" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></button></div>`;
  if(up){const e=$('#hpts'),t0=performance.now(),to=P.pts;requestAnimationFrame(()=>requestAnimationFrame(()=>{const m=$('#home .hill');if(m)m.style.setProperty('--s',hillAt(to))}));
   const f=t=>{const k=Math.min(1,(t-t0)/900);e.textContent=fmt(Math.round(from+(to-from)*(1-(1-k)**3)));if(k<1&&e.isConnected)cntRaf=requestAnimationFrame(f)};cntRaf=requestAnimationFrame(f)}
 }
