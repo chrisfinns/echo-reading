@@ -48,13 +48,15 @@ All 24 cost about 8,400 points. At a guess of 300 points a day that is 28 days o
 
 24 robots also makes two for each of the 12 Beginner units, so a robot's line can use a sentence from that unit ("I can jump.").
 
-## Concepts, waiting for the teacher's choice
+## Chosen: concept 1, the Secret Lab
 
-1. **The Secret Lab** (`concept-1.png`): a door in the hill, with the lab underneath
-2. **The Tall Workshop** (`concept-2.png`): a garage, with every new room stacked on top
-3. **The Walking House** (`concept-3.png`): the lab gives the house legs. The art director's pick
+`concept-1.png`: a door in the hill, with the lab underneath. Turned down: the Tall Workshop (`concept-2.png`) and the Walking House (`concept-3.png`). Their robots can still be used.
 
-`concepts.js` draws them, and needs `bolt.js`. Also to choose: faded shapes or dotted outlines for mysteries.
+**The door and the changing hill.** Tested on the real home screen at 85, 1,320 and 24,000 points and on four screen sizes (`hill-door.png`, `door.js`). Only the height of the hill changes, not its curve, so the house and door are one drawing hung from the top edge of the hill and move with it. The one tight spot is a low hill, where the door almost touches the points number: start the low hill about 20px higher, and use a smaller door on the smallest phones.
+
+**Mysteries:** three strengths in `fade.png` (`fade.js`), waiting for the teacher's choice. Each is made from the real robot by a filter, so new robots need no extra drawing.
+
+`concepts.js` draws all three, and needs `bolt.js`.
 
 ## The buying steps
 
