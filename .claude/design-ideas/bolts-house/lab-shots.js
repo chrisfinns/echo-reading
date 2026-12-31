@@ -1,0 +1,20 @@
+/* node lab-shots.js : taps through lab.html at 390x844 like a child, saves s1 ... s10 and lab-overview.png */
+const {chromium}=require('playwright'),fs=require('fs'),D=__dirname+'/';
+(async()=>{const b=await chromium.launch(),errs=[],c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+D+'lab.html?clean');await p.evaluate(()=>document.fonts.ready);
+const w=ms=>p.waitForTimeout(ms),shot=async(n,ms=700)=>{await w(ms);await p.screenshot({path:D+n+'.png'})},log=async t=>console.log(t,await p.evaluate(()=>JSON.stringify({earned:MOCK.S.pts,toSpend:MOCK.left(),view:MOCK.S.view,sel:MOCK.S.sel})));
+const tap=async s=>{const xy=await p.evaluate(s=>{const e=[...document.querySelectorAll(s)].find(e=>e.getClientRects().length);if(!e)return;const r=e.getBoundingClientRect();for(const [x,y] of [[.5,.5],[.5,.3],[.3,.5],[.7,.5],[.5,.7],[.2,.3],[.8,.3]]){const X=r.left+r.width*x,Y=r.top+r.height*y,h=document.elementFromPoint(X,Y);if(h&&h.closest(s)===e)return [X,Y]}},s);if(!xy)throw Error('cannot tap '+s);await p.touchscreen.tap(...xy);await w(450)};
+await shot('s1-home-day1');await log('day one');
+await tap('[data-a=house]');await shot('s2-room');
+await tap('[data-item=guitar]');await shot('s3-clue');await tap('[data-a=buy]');await w(1700);await shot('s3b-opened',500);await log('guitar');await tap('[data-a=close]');
+await tap('[data-next]');await shot('s4-buy-lab');await tap('[data-a=buy]');await w(1500);await shot('s4b-lab-open');await tap('[data-a=look]');await shot('s5-home-lab',1300);await log('lab');
+await tap('[data-a=lab]');await shot('s6-lab-shelf',1500);
+await tap('[data-k=pogo]');await shot('s7-robot-clue');await tap('[data-a=buy]');await shot('s8-building',100);await w(1000);await p.screenshot({path:D+'s8b-lighting-up.png'});await w(1300);await shot('s9-built');await log('pogo');
+await tap('[data-a=close]');await tap('[data-k=rusty]');await shot('s9b-not-enough');await tap('[data-a=race]');await tap('[data-m=p100]');await w(1100);await log('one race later');console.log('hill says',await p.textContent('#hpts'));
+await p.goto('file://'+D+'lab.html?clean#all');await p.reload();await shot('s10-home-all',900);await log('all');
+await tap('[data-a=lab]');await shot('s10b-lab-all');await tap('[data-place=home]');await shot('s10c-room-all');
+const caps=[['s1-home-day1','Home. Bolt has a small house on the hill.'],['s2-room','Inside. Shadows are things to find. The yellow button is a new room.'],['s3-clue','Tap a shadow: a clue and a price, no name yet.'],['s4-buy-lab','The big prize: a room under the hill.'],['s5-home-lab','The lab door opens in the hill. The points number stays.'],['s6-lab-shelf','The lab. The robot shelf slides sideways.'],['s7-robot-clue','Tap a robot’s shadow: a clue and a price.'],['s8-building','Bolt builds it. It starts as a shadow.'],['s9-built','It lights up. Now we learn its name.'],['s10-home-all','Later: every room is on the hill.']];
+const o=await b.newPage({viewport:{width:2300,height:1000},deviceScaleFactor:1.4});
+await o.setContent(`<style>body{margin:0;padding:44px;background:#e9e6df;font:500 25px/1.3 Lexend,system-ui,sans-serif;color:#211f1b}main{display:grid;grid-template-columns:repeat(5,1fr);gap:46px 36px}figure{margin:0}img{width:100%;display:block;border-radius:30px;box-shadow:0 0 0 3px #211f1b}figcaption{margin:0 4px 16px;min-height:100px;display:flex;gap:12px}b{font-weight:600}</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600&display=swap"><main>${caps.map(([f,t],i)=>`<figure><figcaption><b>${i+1}</b><span>${t}</span></figcaption><img src="data:image/png;base64,${fs.readFileSync(D+f+'.png').toString('base64')}"></figure>`).join('')}</main>`,{waitUntil:'networkidle'});
+await o.screenshot({path:D+'lab-overview.png',fullPage:true});
+console.log(errs.length?'PAGE ERRORS '+errs.join(' | '):'no page errors');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

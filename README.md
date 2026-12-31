@@ -9,7 +9,7 @@ Listen, say it back, hear yourself. Two sections of reading practice for young E
 - `words.html`: printable word lists by level or passage
 - `audit.html`: the teacher listens to new recordings here and marks each one OK or Redo
 - `pics.js`, `pic/`: a picture for each Beginner sentence
-- `record.html`: the teacher records their own voice for the Beginner units, hands-free, and downloads one zip per unit
+- `record.html`: the teacher records their own voice for the Beginner units, a whole unit in one take or line by line, and downloads it
 - `voices.html`: samples of other computer voices, to delete once a voice is chosen
 - `pictures.html`: the teacher marks each picture OK, Redo or No picture; students only see approved ones
 - `review/`: recordings waiting for that check; the app only plays them on `index.html?preview=1`
@@ -23,7 +23,8 @@ Listen, say it back, hear yourself. Two sections of reading practice for young E
 - `.claude/design-ideas/`: designs that are ideas only, not built. SongMatch's practice screen is here until it moves to its own project
 - `tools/look.js`: lets the art director see the designers' real work. It saves pictures from their websites into `.claude/designers/pictures/`, which is never committed because the art is theirs
 - `tools/publish.py`: puts the approved ones live (`python3 tools/publish.py results.txt`, using the text from "Copy results" on either check page)
-- `h/`: single words in the Heart voice, for sentences that Heart reads (`vo` in `audio.json`)
+- `tools/cut-take.mjs`: cuts one long recording from `record.html` into finished clips in the teacher's voice
+- `h/` and `t/`: single words in the Heart voice and the teacher's voice, for sentences they read (`vo` in `audio.json`)
 - `p/`: recorded passages and words (natural American voice)
 - `w/`: single-word clips for tap-to-hear
 - `audio.json`: sentence timings and the word-to-file map

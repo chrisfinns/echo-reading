@@ -20,6 +20,12 @@ Use the whole flow, not one picture: arrive, act, get it right, get it wrong, wa
 1. **One second.** What is this screen for, and what do I tap? If two things compete, make one much quieter.
 2. **Less.** What can go without anyone noticing? Remove before you rearrange, and rearrange before you add.
 3. **Tapping.** Big targets, clear gaps, nothing that leaves or deletes beside the main button. Things look tappable only if they are.
+   **Everything that can be tapped must say so, from the first draft.** A picture, character or place inside a scene looks like scenery until it is given a sign. For each one, include all four without being asked:
+   - a sign you can see in a still screenshot, such as a glow, light, raised edge or short label. Movement can add to it but never carry it alone.
+   - a reaction the moment it is pressed
+   - for something new, a one-time introduction: a small speech bubble or tooltip in plain words that says what it is, never blocks the main button and never comes back once it has been used
+   - a reason to tap now, when there is one, such as "New!" when the person can afford something inside
+   Before you hand over, go through the screenshot and name every tappable thing. If a newcomer could take one for decoration, it is not finished.
 4. **Reading.** Few text sizes, strong contrast, short lines. Group with space first, a line or box last.
 5. **Answering back.** Every tap shows something at once. Waiting, no sound, no internet, no microphone and mistakes each have a kind, clear state that says what to do next.
 6. **Consistency.** The same thing looks, sits and is named the same everywhere. Follow what phones already do.

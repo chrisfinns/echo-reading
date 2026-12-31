@@ -23,6 +23,7 @@ Designers that suit it: `andy-j-pizza` (ideas and characters), `zenvironments` (
 - Show three or four concepts first, then make mock-ups of the one the teacher picks.
 - Art should feel slightly older: right for 8 and 9, still fine for 6. Go easy on smiley furniture, pink and baby pastels.
 - Bolt's house: the teacher chose the Secret Lab (see `.claude/design-ideas/bolts-house/`). Things not bought yet are a clear shadow: the exact shape, flat and pale, with no inner detail. The first house on the hill looked amateurish: a flat, even box with matching windows.
+- Anything that can be tapped must look like it from the first draft. Bolt's house looked like scenery until the teacher asked for a glow, a first-time tooltip and a hint that there is something to buy inside.
 - The designers in `.claude/designers/` are visual taste. Their work may not be good design for an app screen.
 
 ## When two good ideas clash
@@ -59,4 +60,4 @@ For the home screen, best first. The teacher has not chosen any of these yet.
 
 ## Known problems
 
-- At 320x568 the level button is 44px high, under the 48px rule.
+None at the moment.

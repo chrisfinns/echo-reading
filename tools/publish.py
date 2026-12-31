@@ -7,7 +7,7 @@ results.txt is what "Copy results" on audit.html gives. Each line is
     OK <key>#<version> <key>#<version> ...
     REDO <key>#<version> <note>
     NOPIC <key>#<version> ...
-where key is w:<word>, h:<word> in the Heart voice, p:<passage id> or i:<passage id> for its picture (from pictures.html). Only the exact version that was heard goes live.
+where key is w:<word>, h:<word> in the Heart voice, t:<word> in the teacher's own voice, p:<passage id> or i:<passage id> for its picture (from pictures.html). Only the exact version that was heard goes live.
 A waiting sentence appears in the app once its recording and every word in it are approved.
 """
 import json, re, shutil, sys
@@ -68,7 +68,7 @@ def main(results):
             if m and m.group(1) in live['p']:
                 text = re.search(r",x:'(.*?)'[,}]", line).group(1)
                 missing = sorted({w.lower().replace('’', "'") for w in WORD.findall(text)} - set(live['w'])
-                                 - (set(live.get('h', {})) if live['p'][m.group(1)].get('vo') else set()))
+                                 - set(live.get(live['p'][m.group(1)].get('vo'), {})))
                 if missing:
                     waiting.append(f"{m.group(1)} (needs: {', '.join(missing)})")
                 else:

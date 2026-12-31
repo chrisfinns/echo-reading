@@ -27,6 +27,15 @@ li.on{background:color-mix(in srgb,var(--you) 12%,transparent)}
 .bar>div{max-width:760px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap}.bar button{flex:1 1 150px}
 #msg:empty{display:none}#msg{background:var(--noSoft);color:var(--no);border-radius:8px;padding:10px 14px}
 @media(max-width:600px){.tabs{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px}.tabs button{flex:none}}
+/* one take */
+.mine{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px solid var(--rule);border-radius:12px;background:var(--card);padding:12px 14px;margin:0 0 16px}.mine b{flex:1 1 160px}
+#one{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column}
+#one .script{flex:1;overflow:auto;padding:16px 16px 28px}#one .script>div{max-width:1100px;margin:0 auto}
+#one h2{margin:0 0 8px;font-size:16px;color:var(--mute)}#one h2+ol,#one h2+.words{margin-bottom:22px}
+#one ol{columns:2 380px;column-gap:40px}#one ol li{display:block;border:0;padding:5px 0;font:700 clamp(25px,3vw,34px)/1.25 var(--read);break-inside:avoid}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.words span{font:700 clamp(23px,2.6vw,30px)/1.2 var(--read);background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:8px 12px}.words small{display:block;font:14px/1.3 var(--ui);color:var(--mute)}
+#one .foot{border-top:1px solid var(--rule);background:var(--card);padding:10px 16px calc(12px + env(safe-area-inset-bottom))}#one .foot>div{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+#ot{font-weight:600;font-variant-numeric:tabular-nums;flex:1 1 200px}#ot.bad{color:var(--no)}#one .lvl{flex:1 1 160px}#one .foot button{flex:0 1 auto;min-height:56px;padding:0 20px}#ogo{flex:1 1 200px!important}#ogo.on{background:var(--no);border-color:var(--no);color:var(--bg)}
 /* reading view */
 #live{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;padding:16px 16px calc(16px + env(safe-area-inset-bottom));text-align:center}
 #live .top{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:760px;width:100%;margin:0 auto}
@@ -42,18 +51,23 @@ li.on{background:color-mix(in srgb,var(--you) 12%,transparent)}
 </head>
 <body><main>
 <h1>Record your voice</h1>
-<p class="m">Press Start and read each line aloud. It hears when you stop, saves it and shows the next one. Recordings stay on this device until you download them.</p>
+<p class="m">Read a whole unit in one take, download it and send it to Claude, who cuts and cleans it. Recordings stay on this device until you download them.</p>
 <div class="tabs" id="tabs"></div>
 <div class="mic"><label class="m" for="dev">Microphone</label><select id="dev"><option value="">Default microphone</option></select></div>
 <p class="m">Same spot, same distance and same microphone each time. Turn off fans, and stay about a hand’s width from the mic.</p>
 <p id="msg" role="alert"></p>
+<div class="mine" id="mine" hidden><b id="mt"></b><button id="mplay">▶ Play</button><button id="mdl" class="go">Download</button></div>
 <div id="list"></div>
 </main>
-<div class="bar"><div><button class="go" id="start"></button><button id="all">Play all</button><button id="dl"></button></div></div>
+<div class="bar"><div><button class="go" id="take"></button><button id="start"></button><button id="all">Play all</button><button id="dl"></button></div></div>
 <section id="live" hidden aria-label="Recording">
  <div class="top"><span class="m" id="count"></span><button id="quit">Finish</button></div>
  <div class="mid"><p id="hint"></p><p id="say"></p><p id="stat" role="status"></p><div class="lvl" id="lvl"><i></i></div><p class="m" id="next"></p></div>
  <div class="act"><button id="redo">↶ Redo last</button><button id="pause">Pause</button><button id="skip">Skip</button></div>
+</section>
+<section id="one" hidden aria-label="One take">
+ <div class="script"><div id="lines"></div></div>
+ <div class="foot"><div><span id="ot" role="status"></span><div class="lvl" id="olvl"><i></i></div><button id="ox">Cancel</button><button class="go" id="ogo"></button></div></div>
 </section>
 <script src="passages.js"></script>
 <script src="starter.js"></script>
@@ -80,10 +94,14 @@ function draw(){
  $('#tabs').innerHTML=U.map((x,i)=>{const m=left(x);return `<button data-g="${i}" aria-pressed="${i===g}">${x.label} · ${m?m+' left':'done'}</button>`}).join('');
  const row=i=>{const t=T[i.k];return `<li data-k="${esc(i.k)}" class="${t?'':'none'}"><span class="t">${esc(i.t)}</span>${t?`<button data-a="play" aria-label="Play ${esc(i.t)}">▶ Play</button>`:''}<button data-a="rec" aria-label="${t?'Redo':'Record'} ${esc(i.t)}">${t?'Redo':'Record'}</button>${t&&t.flag?`<span class="bad">${esc(t.flag)}</span>`:''}</li>`};
  $('#list').innerHTML=`<h2>${u.label}: ${esc(u.name)}</h2><p class="m">${u.it.filter(i=>!i.word).length} sentences and ${u.it.filter(i=>i.word).length} new words</p><ol>${u.it.map(row).join('')}</ol>`;
- $('#start').textContent=l===n?`Start ${u.label}`:l?`Record the other ${l}`:g<U.length-1?'Next unit':'All units done';
+ const mine=T['take:'+u.n];$('#mine').hidden=!mine;if(mine)$('#mt').textContent=`Your ${u.label} take, ${clock(mine.pcm.length/mine.sr)}`;
+ $('#take').textContent=mine?'Record it again':`Read ${u.label} in one take`;$('#take').classList.toggle('go',!mine);
+ $('#start').textContent=l===n?'Line by line instead':l?`Record the other ${l}`:g<U.length-1?'Next unit':'All units done';
  $('#start').disabled=!l&&g===U.length-1;
- $('#all').disabled=l===n;$('#dl').disabled=l===n;$('#dl').textContent=l&&l<n?`Download ${n-l} of ${n}`:`Download ${u.label}`;
+ $('#all').hidden=$('#dl').hidden=l===n;$('#dl').textContent=l&&l<n?`Download ${n-l} of ${n}`:`Download ${u.label}`;
 }
+
+const clock=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 
 /* ---------- files */
 function wav(t){const d=t.pcm,b=new ArrayBuffer(44+d.length*2),v=new DataView(b),s=(o,x)=>{for(let i=0;i<x.length;i++)v.setUint8(o+i,x.charCodeAt(i))};
@@ -100,13 +118,17 @@ $('#dl').onclick=()=>{const u=U[g],i=u.it.filter(x=>T[x.k]);
  const m=i.map(x=>({key:x.k,text:x.t,file:x.f,start:T[x.k].a,end:T[x.k].b,flag:T[x.k].flag||''}));
  const a=document.createElement('a');a.href=URL.createObjectURL(zip([['manifest.json',new TextEncoder().encode(JSON.stringify({unit:u.n,takes:m},null,1))],...i.map(x=>[x.f,wav(T[x.k])])]));a.download=`echo-${u.label.toLowerCase().replace(' ','-')}.zip`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
 
+$('#mdl').onclick=()=>{const u=U[g],a=document.createElement('a');a.href=URL.createObjectURL(new Blob([wav(T['take:'+u.n])],{type:'audio/wav'}));a.download=`echo-${u.label.toLowerCase().replace(' ','-')}-one-take.wav`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+
 /* ---------- playback */
 const P=new Audio();let pq=[],purl='';
-function playNext(){document.querySelectorAll('li.on').forEach(x=>x.classList.remove('on'));if(purl)URL.revokeObjectURL(purl);purl='';const k=pq.shift();$('#all').textContent=k?'Stop':'Play all';if(!k)return;
+function playNext(){document.querySelectorAll('li.on').forEach(x=>x.classList.remove('on'));if(purl)URL.revokeObjectURL(purl);purl='';const k=pq.shift(),tk=!!k&&k.startsWith('take:');$('#all').textContent=k&&!tk?'Stop':'Play all';$('#mplay').textContent=tk?'Stop':'▶ Play';if(!k)return;
  const li=[...document.querySelectorAll('li')].find(x=>x.dataset.k===k);if(li){li.classList.add('on');if(pq.length)li.scrollIntoView({block:'center'})}
  P.src=purl=URL.createObjectURL(new Blob([wav(T[k])],{type:'audio/wav'}));P.play().catch(()=>stopPlay())}
 P.onended=playNext;const stopPlay=()=>{P.pause();pq=[];playNext()};
 $('#all').onclick=()=>{if(purl)return stopPlay();pq=U[g].it.filter(i=>T[i.k]).map(i=>i.k);playNext()};
+
+$('#mplay').onclick=()=>{if(purl)return stopPlay();pq=['take:'+U[g].n];playNext()};
 
 /* ---------- microphone */
 let ctx=null,stream=null,node=null,src=null,lock=null;
@@ -117,7 +139,7 @@ async function micOn(){
  ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();
  const url=URL.createObjectURL(new Blob([WK],{type:'text/javascript'}));await ctx.audioWorklet.addModule(url);URL.revokeObjectURL(url);
  src=ctx.createMediaStreamSource(stream);node=new AudioWorkletNode(ctx,'tap');const z=ctx.createGain();z.gain.value=0;src.connect(node).connect(z).connect(ctx.destination);
- node.port.onmessage=e=>block(e.data);const tr=stream.getAudioTracks()[0];tr.onended=()=>{if(run){micOff();quit();msg('The microphone was disconnected. Your finished recordings are saved.')}};
+ node.port.onmessage=e=>block(e.data);const tr=stream.getAudioTracks()[0];tr.onended=()=>{if(one){oneStop('The microphone was disconnected. What you read so far is saved.');return}if(run){micOff();quit();msg('The microphone was disconnected. Your finished recordings are saved.')}};
  const st=tr.getSettings();if(st.sampleRate&&st.sampleRate<32000)msg('This looks like a Bluetooth microphone, which records at low quality. Use a wired or built-in one if you can.');
  try{lock=await navigator.wakeLock.request('screen')}catch(e){}
  devs()}
@@ -130,6 +152,7 @@ $('#dev').onchange=e=>{try{localStorage.setItem('echo.record.mic',e.target.value
 let run=null;   // {q: items to read, i, mode: quiet|wait|talk|pause}
 const PRE=.35;
 function block(x){
+ if(one)return oneBlock(x);
  if(!run)return;const R=run,sr=ctx.sampleRate,dt=x.length/sr;
  /* level without low rumble, for hearing speech; the recording itself is left untouched */
  let e=0,pk=0,h=R.h,p=R.p;const c=Math.exp(-2*Math.PI*110/sr);for(let i=0;i<x.length;i++){const v=x[i];h=c*(h+v-p);p=v;e+=h*h;const a=Math.abs(v);if(a>pk)pk=a}R.h=h;R.p=p;const lv=Math.sqrt(e/x.length);
@@ -174,12 +197,32 @@ async function start(q){
   msg(e.name==='NotAllowedError'?'The microphone is blocked. Allow it for this page in your browser settings, then press Start again.':e.name==='NotFoundError'?'No microphone was found. Plug one in, then press Start again.':'The microphone didn’t start. Close other apps that use it, then press Start again.');return}
  run={q,i:0,h:0,p:0,cal:[],floor:1e-3,done:[],tries:0,note:'',flash:0};$('#live').hidden=false;document.body.style.overflow='hidden';setMode('quiet');$('#pause').focus({preventScroll:true})}
 function quit(){const R=run;run=null;micOff();$('#live').hidden=true;document.body.style.overflow='';draw();if(R&&R.noisy)msg('The room sounded noisy. Listen to a few recordings before you go on.')}
+/* ---------- one take: the whole script on one screen, recorded straight through and cut up later by tools/cut-take.mjs */
+let one=null;
+const oneText=(t,bad)=>{$('#ot').textContent=t;$('#ot').className=bad?'bad':''};
+function oneOpen(){stopPlay();msg('');const u=U[g],s=u.it.filter(i=>!i.word),w=u.it.filter(i=>i.word);
+ $('#lines').innerHTML=`<p class="m">Pause for about a second after each line and each word. Slipped? Pause, then say it again. The last one is kept.</p><h2>1. Sentences</h2><ol>${s.map(i=>`<li>${esc(i.t)}</li>`).join('')}</ol>${w.length?`<h2>2. Words, left to right</h2><div class="words">${w.map(i=>`<span>${esc(i.t)}${i.hint?`<small>${esc(i.hint)}</small>`:''}</span>`).join('')}</div>`:''}`;
+ $('#one').hidden=false;document.body.style.overflow='hidden';$('#one .script').scrollTop=0;oneText('Ready when you are');$('#ogo').textContent='● Record';$('#ogo').classList.remove('on');$('#ogo').disabled=false;$('#ox').hidden=false;$('#olvl').firstElementChild.style.transform='scaleX(0)';$('#ogo').focus({preventScroll:true})}
+const onePcm=()=>{const pcm=new Int16Array(one.n);let o=0;for(const b of one.buf){pcm.set(b,o);o+=b.length}return{sr:one.sr,pcm}};
+function oneBlock(x){const O=one,b=new Int16Array(x.length);let pk=0;for(let i=0;i<x.length;i++){const a=Math.abs(x[i]);if(a>pk)pk=a;b[i]=Math.max(-32768,Math.min(32767,Math.round(x[i]*32767)))}
+ O.buf.push(b);O.n+=b.length;const t=O.n/O.sr,L=$('#olvl');L.firstElementChild.style.transform=`scaleX(${Math.min(1,Math.max(0,1+20*Math.log10(pk+1e-6)/48)).toFixed(3)})`;L.classList.toggle('hot',pk>.97);
+ if(pk>.985)O.hot=t;if(pk>.06)O.heard=t;
+ const note=O.hot!=null&&t-O.hot<3?'Too loud. Move back a little.':t-(O.heard||0)>8?'I can’t hear you. Check the microphone.':'';const s=note||`Recording ${clock(t)}`;if(s!==O.s){O.s=s;oneText(s,!!note)}}
+async function oneGo(){if(one)return oneStop();$('#ogo').disabled=true;oneText('Starting the microphone');
+ try{await micOn()}catch(e){micOff();$('#ogo').disabled=false;oneText(e.name==='NotAllowedError'?'The microphone is blocked. Allow it for this page in your browser settings.':'The microphone didn’t start. Check that it is plugged in.',true);return}
+ if($('#one').hidden){micOff();return}
+ one={sr:ctx.sampleRate,buf:[],n:0};$('#ogo').disabled=false;$('#ogo').textContent='■ Stop and save';$('#ogo').classList.add('on');oneText('Recording 0:00')}
+async function oneStop(m){const O=one;if(!O)return;const t=onePcm();one=null;micOff();$('#ogo').disabled=true;oneText('Saving');if(t.pcm.length>O.sr*2)await put('take:'+U[g].n,t);oneClose();if(m)msg(m)}
+function oneClose(){$('#one').hidden=true;document.body.style.overflow='';draw()}
+$('#take').onclick=oneOpen;$('#ogo').onclick=oneGo;
+$('#ox').onclick=()=>{if(one&&one.n>one.sr*10&&!confirm('Throw this take away?'))return;one=null;micOff();oneClose()};
+
 const act={pause(){const R=run;if(R.mode==='end')return;if(R.mode==='pause')setMode(R.was==='quiet'?'quiet':'wait');else{R.was=R.mode;R.mode='pause';R.buf=[];show()}},
  redo(){const R=run;if(!R.i||R.mode==='end')return;R.i--;R.tries=0;R.note='Read it again';setMode('wait')},
  skip(){const R=run;if(R.mode==='end')return;R.tries=0;R.note='';if(++R.i>=R.q.length)quit();else setMode('wait')}};
 for(const k in act)$('#'+k).onclick=()=>run&&act[k]();$('#quit').onclick=quit;
 addEventListener('keydown',e=>{if(!run||e.ctrlKey||e.metaKey||e.altKey)return;const k={' ':'pause',ArrowLeft:'redo',r:'redo',ArrowRight:'skip'}[e.key];if(k){e.preventDefault();if(!e.repeat)act[k]()}else if(e.key==='Escape')quit()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&run.mode!=='pause')act.pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&one&&one.n>one.sr*2)put('take:'+U[g].n,onePcm());if(document.hidden&&run&&run.mode!=='pause')act.pause()});
 $('#start').onclick=()=>{const q=U[g].it.filter(i=>!T[i.k]);if(q.length)start(q);else{stopPlay();g++;draw();scrollTo(0,0)}};
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-g]');if(b){stopPlay();g=+b.dataset.g;draw()}};
 $('#list').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.closest('li').dataset.k;if(b.dataset.a==='rec')start([U[g].it.find(i=>i.k===k)]);else{stopPlay();pq=[k];playNext()}};
