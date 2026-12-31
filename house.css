@@ -69,6 +69,13 @@ body.inhouse{overflow:hidden}
 .hbay .tag .hcoin{width:21px;height:21px}
 .hbay>svg{display:block;width:151px;height:197px}
 .hbay [data-robot]{transition:opacity .1s}.hbay:active [data-robot]{opacity:.6}
+/* the glow of an epic or a legend: it swells and softens, slowly. A legend's is bigger and golden */
+.hbay>svg+svg{position:absolute;left:0;top:0}
+.hbay>svg:nth-of-type(2),#hworld [data-spot] .haura,.hbig .haura{animation:haura 2.6s ease-in-out infinite;transform-origin:50% 82%}
+#hworld [data-spot] .haura,.hbig .haura{transform-box:fill-box;transform-origin:50% 90%}
+.hbay.leg>svg:nth-of-type(2),#hworld [data-spot] .haura.t3,.hbig .haura.t3{animation-name:hauraL;animation-duration:2.2s}
+@keyframes haura{0%,100%{opacity:.45;transform:scale(.98)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes hauraL{0%,100%{opacity:.5;transform:scale(.97)}50%{opacity:1;transform:scale(1.05)}}
 .hbay.sel::after{content:"";position:absolute;inset:5px 6px 34px;border:5px solid #fff;border-radius:66px 66px 6px 6px}
 #hroom .hbay:focus-visible{outline:4px solid #fff;outline-offset:-5px}
 .hbay.hop [data-robot]{animation:hbayhop .5s}

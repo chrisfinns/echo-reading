@@ -168,18 +168,29 @@
     ['king', 3, '왕이에요.', 'Look at its head!', '머리를 보세요!', 0.92, 0]
   ].map(([id, t, lineKo, clue, clueKo, s, dx]) => ({ id, name: DRAW[id][1], line: DRAW[id][2], lineKo, clue, clueKo, tier: TIERS[t].id, price: TIERS[t].price, fit: [s, dx] }));
   /* light behind a legend, for the arch d: rays when it is built, a faint version while it is a shadow. Draw it before the robot */
-  const legendLight = (d, lit) => clip(d, flat('M0 0H150V160H0z', lit ? '#f0b04f' : '#17343c') + Array.from({ length: 9 }, (_, i) => { const a = Math.PI + (i + 0.5) * Math.PI / 9, q = t => `${r1(75 + 190 * Math.cos(t))} ${r1(112 + 190 * Math.sin(t))}`; return flat(`M75 112L${q(a - 0.09)}L${q(a + 0.09)}z`, lit ? '#ffe4a6' : '#24505a'); }).join('') + flat(el(75, 78, 50), lit ? '#fff0c9' : '#24505a'));
+  const legendLight = (d, lit) => clip(d, flat('M0 0H150V160H0z', lit ? '#e08c1f' : '#17343c') + Array.from({ length: 9 }, (_, i) => { const a = Math.PI + (i + 0.5) * Math.PI / 9, q = t => `${r1(75 + 190 * Math.cos(t))} ${r1(112 + 190 * Math.sin(t))}`; return flat(`M75 112L${q(a - 0.09)}L${q(a + 0.09)}z`, lit ? '#ffc04a' : '#24505a'); }).join('') + flat(el(75, 78, 50), lit ? '#ffd57a' : '#24505a'));
   const drawn = (f, state) => { ghost = state === 'shadow' ? SH : null; const s = f(); ghost = null; return s; };
   /* a robot on its own, standing on 0,0, to place inside a scene */
   const figure = (id, x, y, s, state) => `<g data-robot="${id}" transform="translate(${x} ${y}) scale(${s})">${drawn(DRAW[id][3], state)}</g>`;
   const inBox = (id, state) => { const { fit: [s, dx] } = ROBOTS.find(q => q.id === id); return figure(id, 75 + dx, 160, s, state); };
+  /* the glow around an epic or a legend: its own shape in one color, made soft by the filter #hAura (in house.js). It pulses in house.css */
+  const tierNo = id => TIERS.findIndex(t => t.id === ROBOTS.find(q => q.id === id).tier);
+  const spark = (x, y, r) => `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}z`;
+  function aura(id, x, y, s, lit) {
+    const t = tierNo(id); if (t < 2) return '';
+    ghost = t === 3 ? (lit ? '#fff3b8' : '#ffb81f') : lit ? '#e3c4ff' : '#a566ff'; const a = DRAW[id][3](); ghost = null;
+    return `<g class="haura t${t}"><g filter="url(#hAura${t})"><g transform="translate(${x} ${y}) scale(${s})">${a}</g></g>${t === 3 ? flat(spark(x - 50 * s, y - 124 * s, 10) + spark(x + 58 * s, y - 100 * s, 8) + spark(x + 38 * s, y - 146 * s, 7) + spark(x - 64 * s, y - 62 * s, 7), '#fff') : ''}</g>`;
+  }
+
   /* one place on the shelf, 150 x 196: an arch, the board, and under it a strip in the tier's color where the price or the name goes.
-     Side by side they make one long shelf. card = only the arch and the board, for a small picture */
+     Side by side they make one long shelf. card = only the arch and the board, for a small picture.
+     split = three pictures on top of each other, so that only the glow in the middle has to move */
   const BAY = 196, STRIP = ['#854a25', '#2437b8', '#6a3fb5', '#8a5406'];
-  function bay({ lit = false, tier = 0, id, state, card } = {}) {
+  function bay({ lit = false, tier = 0, id, state, card, split } = {}) {
     const d = 'M9 160V62Q9 8 75 8T141 62V160z';
-    return `<svg viewBox="0 0 150 ${card ? 171 : BAY}" aria-hidden="true">` + flat('M0 0H150V160H0z', '#1f4a55') + flat('M3 160V62Q3 2 75 2T147 62V160z', '#183d47') + flat(d, lit ? '#f4cd92' : '#112c33')
-      + (tier === 3 ? legendLight(d, lit) : lit ? clip(d, flat('M9 160V84L120 160z', '#e6b06c')) : '') + (id ? inBox(id, state || (lit ? 'built' : 'shadow')) : '')
+    const open = `<svg viewBox="0 0 150 ${card ? 171 : BAY}" aria-hidden="true">`, cut = split && tier > 1 ? '</svg>' + open : '', f = id && ROBOTS.find(q => q.id === id).fit;
+    return open + flat('M0 0H150V160H0z', '#1f4a55') + flat('M3 160V62Q3 2 75 2T147 62V160z', '#183d47') + flat(d, lit ? (tier === 2 ? '#5a37a8' : '#f4cd92') : '#112c33')
+      + (tier === 3 ? legendLight(d, lit) : lit ? clip(d, flat('M9 160V84L120 160z', tier === 2 ? '#492a8f' : '#e6b06c')) : '') + cut + (id && tier > 1 ? clip('M5 160V64Q5 9 75 9T145 64V160z', aura(id, 75 + f[1], 160, f[0], lit)) : '') + cut + (id ? inBox(id, state || (lit ? 'built' : 'shadow')) : '')
       + flat('M0 160H150V167H0z', W[2]) + flat(`M0 167H150V${BAY}H0z`, STRIP[tier]) + '</svg>';
   }
 
@@ -208,7 +219,7 @@
       + flat(`M0 ${y}H390V${y + 20}H0z`, '#183d47') + flat(`M0 ${y + 78}H390V${h}H0z`, '#3d7078') + flat(`M0 ${y + 70}H390V${y + 79}H0z`, '#132f37') + line(`M150 ${y + 116}H226M16 ${y + 204}H96M190 ${y + 204}H250`, '#33626a', 4);
     /* the spot where a new robot is built */
     s += `<ellipse cx="${bx}" cy="${by + 6}" rx="74" ry="17" fill="${N[1]}"/><ellipse cx="${bx}" cy="${by}" rx="74" ry="17" fill="${T[0]}"/><ellipse cx="${bx}" cy="${by}" rx="58" ry="12" fill="#f4cd92"/>` + tube(`M${bx + 74} ${by - 2}V${by - 128}Q${bx + 74} ${by - 146} ${bx + 52} ${by - 146}`, T, 9) + turn(28, bx + 44, by - 142, p(`M${bx + 32} ${by - 152}H${bx + 56}L${bx + 64} ${by - 130}H${bx + 24}z`, O, 3)) + flat(`M${bx + 24} ${by - 134}L${bx + 52} ${by - 122}L${bx + 50} ${by + 6}L${bx - 56} ${by + 2}z`, '#fff0c4', made ? 0.12 : 0.2);
-    if (made) s += `<g data-spot="build">${figure(made, bx, by + 4, 0.86 * ROBOTS.find(q => q.id === made).fit[0], state)}</g>`; else s += `<g data-spot="build" transform="translate(${bx} ${by + 4})"></g>`;
+    if (made) s += `<g data-spot="build">${state === 'shadow' ? '' : aura(made, bx, by + 4, 0.86 * ROBOTS.find(q => q.id === made).fit[0])}${figure(made, bx, by + 4, 0.86 * ROBOTS.find(q => q.id === made).fit[0], state)}</g>`; else s += `<g data-spot="build" transform="translate(${bx} ${by + 4})"></g>`;
     /* the bench */
     s += shadow(68, y + 196, 62) + line(`M22 ${y + 140}V${y + 194}M114 ${y + 140}V${y + 194}`, N[1], 9) + p(rr(6, y + 128, 126, 14, 3), W, 4) + tube(`M22 ${y + 128}L14 ${y + 92}L40 ${y + 68}`, M, 6) + turn(30, 44, y + 68, p(`M34 ${y + 62}H56L64 ${y + 82}H26z`, O, 3)) + gear(110, y + 113, 14, U) + p(rr(56, y + 106, 34, 22, 6), S, 3) + screen(62, y + 110, 21, 13, 4);
     return `<svg class="llab" viewBox="0 0 390 ${h}" role="img" aria-label="Bolt's lab" style="--bShadow:rgba(10,20,30,.35)">${s}${mood ? bolt(mood, 182, y + 200, 118) : ''}</svg>`;
